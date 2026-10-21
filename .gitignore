@@ -1,1 +1,6 @@
 node_modules
+
+# DHIS2 Platform
+.d2
+build
+school_inspection/src/locales
