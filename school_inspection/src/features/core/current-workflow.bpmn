@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_SchoolInspection"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Inspection" name="Current school inspection process" processRef="Process_Inspection" />
+    <bpmn:textAnnotation id="Ann_Turnover"><bpmn:text>Limited time and high staff turnover: visits rarely build on previous ones</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Ann_Reports"><bpmn:text>Previous reports hard to find or poorly kept</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Ann_Format"><bpmn:text>No standard format, depends on the inspector's preferences</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Ann_ActionPoints"><bpmn:text>Action points often not followed up at the next visit</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Ann_Feedback"><bpmn:text>Feedback mostly oral, printed report only sometimes</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_Turnover" sourceRef="Ann_Turnover" targetRef="Start_Month" />
+    <bpmn:association id="Assoc_Reports" sourceRef="Ann_Reports" targetRef="Task_Plan" />
+    <bpmn:association id="Assoc_Format" sourceRef="Ann_Format" targetRef="Task_Record" />
+    <bpmn:association id="Assoc_ActionPoints" sourceRef="Ann_ActionPoints" targetRef="Task_Agree" />
+    <bpmn:association id="Assoc_Feedback" sourceRef="Ann_Feedback" targetRef="Task_Feedback" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Inspection" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Inspector" name="School Inspector">
+        <bpmn:flowNodeRef>Start_Month</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Plan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Travel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Inspect</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Record</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Report</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_HeadTeacher" name="Head Teacher &amp; Staff">
+        <bpmn:flowNodeRef>Task_Agree</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Feedback</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Cycle</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_DEO" name="District Education Officer">
+        <bpmn:flowNodeRef>Task_Approve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Approved</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_Month" name="New month">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Timer_Month" />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Plan" name="Plan school visits for the month">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DataIn_Plan"><bpmn:sourceRef>Store_Records</bpmn:sourceRef></bpmn:dataInputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_Travel" name="Travel to school">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Inspect" name="Inspect school (observation, documents, interviews)">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Record" name="Record data on paper form or Excel">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOut_Record"><bpmn:targetRef>Store_Records</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_Agree" name="Agree on priority areas and action plan">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Report" name="Write inspection report">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:incoming>Flow_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Approve" name="Review report">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Approved" name="Approved?">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Feedback" name="Receive feedback on school performance">
+      <bpmn:incoming>Flow_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Cycle" name="Inspection done">
+      <bpmn:incoming>Flow_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:dataStoreReference id="Store_Records" name="Paper forms / Excel files" />
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Month" targetRef="Task_Plan" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Plan" targetRef="Task_Travel" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Travel" targetRef="Task_Inspect" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Inspect" targetRef="Task_Record" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_Record" targetRef="Task_Agree" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Agree" targetRef="Task_Report" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_Report" targetRef="Task_Approve" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_Approve" targetRef="Gateway_Approved" />
+    <bpmn:sequenceFlow id="Flow_Yes" name="Yes" sourceRef="Gateway_Approved" targetRef="Task_Feedback" />
+    <bpmn:sequenceFlow id="Flow_No" name="No, revise" sourceRef="Gateway_Approved" targetRef="Task_Report" />
+    <bpmn:sequenceFlow id="Flow_End" sourceRef="Task_Feedback" targetRef="End_Cycle" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_di" bpmnElement="Participant_Inspection" isHorizontal="true">
+        <dc:Bounds x="160" y="150" width="1840" height="540" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Inspector_di" bpmnElement="Lane_Inspector" isHorizontal="true">
+        <dc:Bounds x="190" y="150" width="1810" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_HeadTeacher_di" bpmnElement="Lane_HeadTeacher" isHorizontal="true">
+        <dc:Bounds x="190" y="330" width="1810" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_DEO_di" bpmnElement="Lane_DEO" isHorizontal="true">
+        <dc:Bounds x="190" y="510" width="1810" height="180" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Start_Month_di" bpmnElement="Start_Month">
+        <dc:Bounds x="230" y="222" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="220" y="265" width="56" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Plan_di" bpmnElement="Task_Plan">
+        <dc:Bounds x="300" y="200" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Travel_di" bpmnElement="Task_Travel">
+        <dc:Bounds x="490" y="200" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Inspect_di" bpmnElement="Task_Inspect">
+        <dc:Bounds x="680" y="200" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Record_di" bpmnElement="Task_Record">
+        <dc:Bounds x="870" y="200" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Agree_di" bpmnElement="Task_Agree">
+        <dc:Bounds x="1060" y="380" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Report_di" bpmnElement="Task_Report">
+        <dc:Bounds x="1250" y="200" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Approve_di" bpmnElement="Task_Approve">
+        <dc:Bounds x="1430" y="560" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Approved_di" bpmnElement="Gateway_Approved" isMarkerVisible="true">
+        <dc:Bounds x="1610" y="575" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1600" y="632" width="70" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Feedback_di" bpmnElement="Task_Feedback">
+        <dc:Bounds x="1720" y="380" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Cycle_di" bpmnElement="End_Cycle">
+        <dc:Bounds x="1912" y="402" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1890" y="445" width="80" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Store_Records_di" bpmnElement="Store_Records">
+        <dc:Bounds x="955" y="720" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="920" y="777" width="120" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Ann_Turnover_di" bpmnElement="Ann_Turnover">
+        <dc:Bounds x="40" y="30" width="210" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_Reports_di" bpmnElement="Ann_Reports">
+        <dc:Bounds x="300" y="30" width="200" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_Format_di" bpmnElement="Ann_Format">
+        <dc:Bounds x="840" y="30" width="200" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_ActionPoints_di" bpmnElement="Ann_ActionPoints">
+        <dc:Bounds x="1080" y="720" width="200" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_Feedback_di" bpmnElement="Ann_Feedback">
+        <dc:Bounds x="1690" y="30" width="200" height="70" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="266" y="240" /><di:waypoint x="300" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="440" y="240" /><di:waypoint x="490" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="630" y="240" /><di:waypoint x="680" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="820" y="240" /><di:waypoint x="870" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="940" y="280" /><di:waypoint x="940" y="420" /><di:waypoint x="1060" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="1130" y="380" /><di:waypoint x="1130" y="240" /><di:waypoint x="1250" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="1320" y="280" /><di:waypoint x="1320" y="600" /><di:waypoint x="1430" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="1570" y="600" /><di:waypoint x="1610" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_No_di" bpmnElement="Flow_No">
+        <di:waypoint x="1635" y="575" /><di:waypoint x="1635" y="240" /><di:waypoint x="1390" y="240" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1642" y="300" width="56" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Yes_di" bpmnElement="Flow_Yes">
+        <di:waypoint x="1660" y="600" /><di:waypoint x="1790" y="600" /><di:waypoint x="1790" y="460" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1700" y="582" width="20" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_End_di" bpmnElement="Flow_End">
+        <di:waypoint x="1860" y="420" /><di:waypoint x="1912" y="420" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="DataIn_Plan_di" bpmnElement="DataIn_Plan">
+        <di:waypoint x="955" y="745" /><di:waypoint x="370" y="745" /><di:waypoint x="370" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOut_Record_di" bpmnElement="DataOut_Record">
+        <di:waypoint x="980" y="280" /><di:waypoint x="980" y="720" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Assoc_Turnover_di" bpmnElement="Assoc_Turnover">
+        <di:waypoint x="145" y="100" /><di:waypoint x="240" y="225" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_Reports_di" bpmnElement="Assoc_Reports">
+        <di:waypoint x="400" y="100" /><di:waypoint x="400" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_Format_di" bpmnElement="Assoc_Format">
+        <di:waypoint x="940" y="100" /><di:waypoint x="940" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_ActionPoints_di" bpmnElement="Assoc_ActionPoints">
+        <di:waypoint x="1130" y="720" /><di:waypoint x="1130" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_Feedback_di" bpmnElement="Assoc_Feedback">
+        <di:waypoint x="1790" y="100" /><di:waypoint x="1790" y="380" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
