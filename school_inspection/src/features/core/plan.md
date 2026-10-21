@@ -1,27 +1,81 @@
-# Plan for Core app functionality and screens needed
+# Core app: plan
 
-## Current Workflow and Problems
+What the inspection process looks like today, what goes wrong, and which screens the app needs.
 
-![inspection process as is bpmn](inspection-process-as-is.png)
+## How inspections work today
 
-### Problems
+![inspection process as is bpmn](bpmn/inspection-process-as-is.png)
 
-## Screens (Claude suggestions, needs checking)
+## Problems core solves
 
-### School Page
-The last inspection summary, agreed action points, and a “Start inspection” button.
+**In short:** 
+- Every inspection starts from scratch
+- Nobody checks what was agreed last time
+- The data on paper is hard to use.
 
-### Choosing inspection type
-Routine or follow-up. If the school was inspected within the last 6 months, the app suggests a follow-up.
+### Follow-up (the main problem)
+- Inspectors often skip reading old reports.
+- Action points (the improvements agreed with the school) get lost, so nobody checks them next time.
+- The next visit is sometimes by a new inspector who knows nothing about the last one.
 
-### Inspection form
-Sections that match the paper form (administration, infrastructure, resources and so on). The follow-up version shows last time’s recommendations at the top of each section.
+### Data
+- There is no standard form. Each inspector records things their own way.
+- Paper and Excel lead to mistakes and missing information.
+- Paper records get copied by hand (form, report, printout) and get lost.
+- Nobody compares what inspectors see with the official school data already in DHIS2.
 
-### Validation
-Hard errors for wrong input, like negative numbers or text in number fields. Soft warnings for unlikely values, such as “3 toilets? Last inspection recorded 12.”
+## Constraints
+- Must work on tablets and desktops. Inspectors don't have work phones.
+- Connectivity is unreliable. Offline support is out of scope, but we keep the app lightweight and avoid losing entered data.
+- Must be built on DHIS2, the national education system.
 
-### Review and compare
-New, previous and census values side by side, with % change and flagged warnings. You can jump back to edit from here.
+## Proposed solution
 
-### Submit and confirmation
-clear success message, or a clear explanation if it failed.
+![inspection process to be bpmn](bpmn/inspection-process-to-be.png)
+
+**In short:**
+- The inspector plans visits in the school visit planner, does the inspection in core, and goes through the results with the head teacher in inspection analytics.
+- Everything is saved in DHIS2, so the next visit starts from the last one.
+
+### How core solves the problems
+- Each visit builds on the last one. In a follow-up, the form shows last time's action points in each section.
+- Action points are recorded in the app and stored per school, so they don't get lost, even if a new inspector takes over.
+- Every inspector fills in the same standard form on a tablet while they inspect, instead of on paper.
+- Before submitting, the inspector compares the new values with the previous inspection and the official DHIS2 data, and can go back to fix mistakes.
+
+### Screens
+
+All screens in the order they are used. Each one says which feature it belongs to: core, [visit planner](../visit_planner/plan.md) or [analytics](../inspection_analytics/plan.md).
+
+**Order:** School overview → Plan inspection → Inspection form → Review and compare → Submit → Dashboard and report → Action points
+
+#### 1. School overview (visit planner)
+- Select any school and see data from its previous inspection
+
+#### 2. Plan inspection (visit planner)
+- Pick school, date and time, and type: Regular or Follow-up
+- Suggests follow-up if the school was inspected in the last 6 months
+
+#### 3. Inspection form (core)
+- Opens from a planned inspection
+- Sections match the paper form (administration, infrastructure, resources, …)
+- Follow-up: last time's action points at the top of each section
+- Checks input as you type:
+  - **Errors** for wrong input, like negative numbers or text in number fields
+  - **Warnings** for unlikely values, like "3 toilets? Last inspection recorded 12."
+
+#### 4. Review and compare (core)
+- New, previous and official DHIS2 values side by side
+- % change and warnings
+- Jump back to edit
+
+#### 5. Submit and confirmation (core)
+- Clear success message, or what went wrong if it failed
+
+#### 6. Dashboard and report (analytics)
+- Inspector and head teacher go through the results together
+- Head teacher approves the inspection report
+
+#### 7. Action points (core)
+- Filled in after going through the results with the head teacher
+- Stored per school, shown in the form at the next follow-up
