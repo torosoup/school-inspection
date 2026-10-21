@@ -26,7 +26,7 @@ What the inspection process looks like today, what goes wrong, and which screens
 
 ## Constraints
 - Must work on tablets and desktops. Inspectors don't have work phones.
-- Connectivity is unreliable. The MVP needs a connection. Keeping core working when the connection drops is an [additional goal](#additional-goals).
+- Connectivity is unreliable, but offline work is not one of our chosen requirements, so the app needs a connection.
 - Must be built on DHIS2, the national education system.
 
 ## Proposed solution
@@ -47,7 +47,14 @@ What the inspection process looks like today, what goes wrong, and which screens
 
 All screens in the order they are used. Each one says which feature it belongs to: core, [visit planner](../visit_planner/plan.md) or [analytics](../inspection_analytics/plan.md).
 
-**Order:** Home → School overview → Plan inspection → Inspection form → Review and compare → Submit → Dashboard and report → Action points
+**Order:** Home → School overview → Plan inspection → Inspection form → Review and submit → Dashboard → Action points → Report and approval
+
+**Why this order:**
+- Before the visit, the planner shows which schools need an inspection and what happened last time, so the inspector arrives prepared.
+- At the school, the form and review come first, so the dashboard only shows data that has been checked and submitted.
+- The dashboard comes before the action points, so the inspector and head teacher use the results to agree on what to improve.
+- The report comes last, so it includes both the results and the action points, like the report did in the paper workflow.
+- The head teacher approves the report before the inspector leaves, so the school gets feedback on the day instead of waiting for it.
 
 #### 0. Home (core)
 - Where the app opens. Navigation only, so it's not in the BPMN
@@ -56,10 +63,12 @@ All screens in the order they are used. Each one says which feature it belongs t
 - Links to the visit planner and the analytics dashboard
 
 #### 1. School overview (visit planner)
+- Schools in the inspector's cluster, sorted by which need a visit most
 - Select any school and see data from its previous inspection
 
 #### 2. Plan inspection (visit planner)
 - Pick school, date and time, and type: Regular or Follow-up
+- Shows the school's location
 - Suggests follow-up if the school was inspected in the last 6 months
 
 #### 3. Inspection form (core)
@@ -70,35 +79,22 @@ All screens in the order they are used. Each one says which feature it belongs t
   - **Errors** for wrong input, like negative numbers or text in number fields
   - **Warnings** for unlikely values, like "3 toilets? Last inspection recorded 12."
 
-#### 4. Review and compare (core)
+#### 4. Review and submit (core)
 - New, previous and official DHIS2 values side by side
 - % change and warnings
 - Jump back to edit
+- **Submit** button at the bottom
+- Pop-up to confirm before sending: "Submit inspection? You can't edit it afterwards."
+- After sending: a success message that leads on to the dashboard, or a pop-up saying what went wrong, with the option to try again
 
-#### 5. Submit and confirmation (core)
-- Clear success message, or what went wrong if it failed
-
-#### 6. Dashboard and report (analytics)
+#### 5. Dashboard (analytics)
 - Inspector and head teacher go through the results together
-- Head teacher approves the inspection report
+- Indicators calculated from the inspection, compared over time
 
-#### 7. Action points (core)
-- Filled in after going through the results with the head teacher
+#### 6. Action points (core)
+- Filled in after going through the dashboard with the head teacher
 - Stored per school, shown in the form at the next follow-up
 
-## Additional goals
-
-Not part of the MVP, but something we can consider to add once the MVP works.
-
-### Robust to connection loss
-**Goal:** if the connection drops during an inspection, core keeps working and nothing entered is lost. This is not full offline support: the app is opened and the inspection is started with a connection, before travel. The visit planner and analytics still need a connection.
-
-**What it changes:**
-- Home: shows online status and inspections waiting to be sent. "Start" loads what the inspection needs before travel.
-- Inspection form: saves on the device as you type.
-- Submit and action points: if offline, they're kept and sent automatically when the connection is back, with a clear "waiting to send" or "sent" status.
-
-**Technical notes:**
-- `@dhis2/app-runtime` already has `useOnlineStatus` (online indicator) and `CacheableSection` / `useCacheableSection` (keeps loaded data available offline).
-- `CacheableSection` needs `pwa: { enabled: true }` in [d2.config.js](../../../d2.config.js).
-- app-runtime doesn't queue writes, so drafts and unsent submissions are kept on the device (IndexedDB or localStorage) and sent on reconnect.
+#### 7. Report and approval (analytics)
+- Summary of the results and the action points
+- Head teacher approves it before the inspector leaves

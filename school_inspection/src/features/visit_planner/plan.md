@@ -9,7 +9,14 @@ Problems and ideas for the school visit planner. The current inspection process 
 ## Screens
 
 ### School overview
-Select any school and see data from its previous inspection.
+- Shows the schools in the inspector's cluster (the schools under the same parent org unit), as a map or a list (to decide).
+- Schools that need a visit most come first, based on:
+  - **Needs follow-up:** inspected in the last 6 months, with action points to check
+  - **Never inspected:** no inspection recorded
+  - **Long since last inspection:** sorted by the date of the last inspection
+- Select any school and see data from its previous inspection.
 
 ### Plan inspection
-Pick a school, the date and time, and the inspection type: Regular or Follow-up. If the school was inspected in the last 6 months, the app suggests follow-up.
+- Pick a school, the date and time, and the inspection type: Regular or Follow-up.
+- Shows the school's location (its place in the org unit hierarchy, or on the map).
+- If the school was inspected in the last 6 months, the app suggests follow-up.
