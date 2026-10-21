@@ -31,12 +31,17 @@
         <bpmn:flowNodeRef>Gateway_Corrections</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_Submit</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_RecordActionPoints</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_SplitDEO</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_JoinDEO</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>End_Cycle</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_HeadTeacher" name="Head Teacher &amp; Staff">
         <bpmn:flowNodeRef>Task_Meet</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Call_Analytics</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_Agree</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_DEO" name="District Education Officer">
+        <bpmn:flowNodeRef>Task_DEOApprove</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
 
@@ -89,9 +94,23 @@
     </bpmn:task>
     <bpmn:task id="Task_RecordActionPoints" name="Record action points">
       <bpmn:incoming>Flow_9</bpmn:incoming>
-      <bpmn:outgoing>Flow_End</bpmn:outgoing>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
       <bpmn:dataOutputAssociation id="DataOut_ActionPoints"><bpmn:targetRef>Store_DHIS2</bpmn:targetRef></bpmn:dataOutputAssociation>
     </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_SplitDEO">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_Skip</bpmn:outgoing>
+      <bpmn:outgoing>Flow_DEO</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_DEOApprove" name="Approve report and action points">
+      <bpmn:incoming>Flow_DEO</bpmn:incoming>
+      <bpmn:outgoing>Flow_DEODone</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_JoinDEO">
+      <bpmn:incoming>Flow_Skip</bpmn:incoming>
+      <bpmn:incoming>Flow_DEODone</bpmn:incoming>
+      <bpmn:outgoing>Flow_End</bpmn:outgoing>
+    </bpmn:parallelGateway>
     <bpmn:endEvent id="End_Cycle" name="Next month's plan builds on this visit">
       <bpmn:incoming>Flow_End</bpmn:incoming>
     </bpmn:endEvent>
@@ -109,19 +128,26 @@
     <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_Submit" targetRef="Call_Analytics" />
     <bpmn:sequenceFlow id="Flow_8" sourceRef="Call_Analytics" targetRef="Task_Agree" />
     <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_Agree" targetRef="Task_RecordActionPoints" />
-    <bpmn:sequenceFlow id="Flow_End" sourceRef="Task_RecordActionPoints" targetRef="End_Cycle" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_RecordActionPoints" targetRef="Gateway_SplitDEO" />
+    <bpmn:sequenceFlow id="Flow_Skip" sourceRef="Gateway_SplitDEO" targetRef="Gateway_JoinDEO" />
+    <bpmn:sequenceFlow id="Flow_DEO" sourceRef="Gateway_SplitDEO" targetRef="Task_DEOApprove" />
+    <bpmn:sequenceFlow id="Flow_DEODone" sourceRef="Task_DEOApprove" targetRef="Gateway_JoinDEO" />
+    <bpmn:sequenceFlow id="Flow_End" sourceRef="Gateway_JoinDEO" targetRef="End_Cycle" />
   </bpmn:process>
 
   <bpmndi:BPMNDiagram id="Diagram_1">
     <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
       <bpmndi:BPMNShape id="Participant_di" bpmnElement="Participant_Inspection" isHorizontal="true">
-        <dc:Bounds x="160" y="150" width="2040" height="420" />
+        <dc:Bounds x="160" y="150" width="2360" height="600" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_Inspector_di" bpmnElement="Lane_Inspector" isHorizontal="true">
-        <dc:Bounds x="190" y="150" width="2010" height="240" />
+        <dc:Bounds x="190" y="150" width="2330" height="240" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_HeadTeacher_di" bpmnElement="Lane_HeadTeacher" isHorizontal="true">
-        <dc:Bounds x="190" y="390" width="2010" height="180" />
+        <dc:Bounds x="190" y="390" width="2330" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_DEO_di" bpmnElement="Lane_DEO" isHorizontal="true">
+        <dc:Bounds x="190" y="570" width="2330" height="180" />
       </bpmndi:BPMNShape>
 
       <bpmndi:BPMNShape id="Start_Month_di" bpmnElement="Start_Month">
@@ -159,14 +185,23 @@
       <bpmndi:BPMNShape id="Task_RecordActionPoints_di" bpmnElement="Task_RecordActionPoints">
         <dc:Bounds x="1910" y="200" width="140" height="80" />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_SplitDEO_di" bpmnElement="Gateway_SplitDEO">
+        <dc:Bounds x="2090" y="215" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DEOApprove_di" bpmnElement="Task_DEOApprove">
+        <dc:Bounds x="2165" y="620" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_JoinDEO_di" bpmnElement="Gateway_JoinDEO">
+        <dc:Bounds x="2330" y="215" width="50" height="50" />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="End_Cycle_di" bpmnElement="End_Cycle">
-        <dc:Bounds x="2100" y="222" width="36" height="36" />
-        <bpmndi:BPMNLabel><dc:Bounds x="2063" y="265" width="110" height="27" /></bpmndi:BPMNLabel>
+        <dc:Bounds x="2430" y="222" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2393" y="265" width="110" height="27" /></bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
 
       <bpmndi:BPMNShape id="Store_DHIS2_di" bpmnElement="Store_DHIS2">
-        <dc:Bounds x="1170" y="620" width="50" height="50" />
-        <bpmndi:BPMNLabel><dc:Bounds x="1170" y="677" width="50" height="14" /></bpmndi:BPMNLabel>
+        <dc:Bounds x="1170" y="780" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1170" y="837" width="50" height="14" /></bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
 
       <bpmndi:BPMNShape id="Ann_Planner_di" bpmnElement="Ann_Planner">
@@ -220,27 +255,39 @@
       <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
         <di:waypoint x="1860" y="480" /><di:waypoint x="1980" y="480" /><di:waypoint x="1980" y="280" />
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="2050" y="240" /><di:waypoint x="2090" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Skip_di" bpmnElement="Flow_Skip">
+        <di:waypoint x="2140" y="240" /><di:waypoint x="2330" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DEO_di" bpmnElement="Flow_DEO">
+        <di:waypoint x="2115" y="265" /><di:waypoint x="2115" y="660" /><di:waypoint x="2165" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DEODone_di" bpmnElement="Flow_DEODone">
+        <di:waypoint x="2305" y="660" /><di:waypoint x="2355" y="660" /><di:waypoint x="2355" y="265" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_End_di" bpmnElement="Flow_End">
-        <di:waypoint x="2050" y="240" /><di:waypoint x="2100" y="240" />
+        <di:waypoint x="2380" y="240" /><di:waypoint x="2430" y="240" />
       </bpmndi:BPMNEdge>
 
       <bpmndi:BPMNEdge id="DataIn_Planner_di" bpmnElement="DataIn_Planner">
-        <di:waypoint x="1170" y="645" /><di:waypoint x="370" y="645" /><di:waypoint x="370" y="295" />
+        <di:waypoint x="1170" y="805" /><di:waypoint x="370" y="805" /><di:waypoint x="370" y="295" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataIn_Form_di" bpmnElement="DataIn_Form">
-        <di:waypoint x="1170" y="630" /><di:waypoint x="975" y="630" /><di:waypoint x="975" y="280" />
+        <di:waypoint x="1170" y="790" /><di:waypoint x="975" y="790" /><di:waypoint x="975" y="280" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataIn_Review_di" bpmnElement="DataIn_Review">
-        <di:waypoint x="1185" y="620" /><di:waypoint x="1185" y="280" />
+        <di:waypoint x="1185" y="780" /><di:waypoint x="1185" y="280" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataOut_Submit_di" bpmnElement="DataOut_Submit">
-        <di:waypoint x="1410" y="280" /><di:waypoint x="1410" y="632" /><di:waypoint x="1220" y="632" />
+        <di:waypoint x="1410" y="280" /><di:waypoint x="1410" y="792" /><di:waypoint x="1220" y="792" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataIn_Analytics_di" bpmnElement="DataIn_Analytics">
-        <di:waypoint x="1220" y="650" /><di:waypoint x="1560" y="650" /><di:waypoint x="1560" y="535" />
+        <di:waypoint x="1220" y="810" /><di:waypoint x="1560" y="810" /><di:waypoint x="1560" y="535" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataOut_ActionPoints_di" bpmnElement="DataOut_ActionPoints">
-        <di:waypoint x="2020" y="280" /><di:waypoint x="2020" y="662" /><di:waypoint x="1220" y="662" />
+        <di:waypoint x="2020" y="280" /><di:waypoint x="2020" y="822" /><di:waypoint x="1220" y="822" />
       </bpmndi:BPMNEdge>
 
       <bpmndi:BPMNEdge id="Assoc_Planner_di" bpmnElement="Assoc_Planner">
