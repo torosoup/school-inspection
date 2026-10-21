@@ -1,5 +1,11 @@
 # Plan for Core app functionality and screens needed
 
+## Current Workflow and Problems
+
+![inspection process as is bpmn](inspection-process-as-is.png)
+
+### Problems
+
 ## Screens (Claude suggestions, needs checking)
 
 ### School Page
