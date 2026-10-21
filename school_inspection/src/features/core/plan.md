@@ -26,7 +26,7 @@ What the inspection process looks like today, what goes wrong, and which screens
 
 ## Constraints
 - Must work on tablets and desktops. Inspectors don't have work phones.
-- Connectivity is unreliable. Offline support is out of scope, but we keep the app lightweight and avoid losing entered data.
+- Connectivity is unreliable. The MVP needs a connection. Keeping core working when the connection drops is an [additional goal](#additional-goals).
 - Must be built on DHIS2, the national education system.
 
 ## Proposed solution
@@ -47,7 +47,13 @@ What the inspection process looks like today, what goes wrong, and which screens
 
 All screens in the order they are used. Each one says which feature it belongs to: core, [visit planner](../visit_planner/plan.md) or [analytics](../inspection_analytics/plan.md).
 
-**Order:** School overview → Plan inspection → Inspection form → Review and compare → Submit → Dashboard and report → Action points
+**Order:** Home → School overview → Plan inspection → Inspection form → Review and compare → Submit → Dashboard and report → Action points
+
+#### 0. Home (core)
+- Where the app opens. Navigation only, so it's not in the BPMN
+- Upcoming planned inspections, each with a **Start** button that opens the inspection form
+- Unfinished inspections to continue
+- Links to the visit planner and the analytics dashboard
 
 #### 1. School overview (visit planner)
 - Select any school and see data from its previous inspection
@@ -79,3 +85,20 @@ All screens in the order they are used. Each one says which feature it belongs t
 #### 7. Action points (core)
 - Filled in after going through the results with the head teacher
 - Stored per school, shown in the form at the next follow-up
+
+## Additional goals
+
+Not part of the MVP, but something we can consider to add once the MVP works.
+
+### Robust to connection loss
+**Goal:** if the connection drops during an inspection, core keeps working and nothing entered is lost. This is not full offline support: the app is opened and the inspection is started with a connection, before travel. The visit planner and analytics still need a connection.
+
+**What it changes:**
+- Home: shows online status and inspections waiting to be sent. "Start" loads what the inspection needs before travel.
+- Inspection form: saves on the device as you type.
+- Submit and action points: if offline, they're kept and sent automatically when the connection is back, with a clear "waiting to send" or "sent" status.
+
+**Technical notes:**
+- `@dhis2/app-runtime` already has `useOnlineStatus` (online indicator) and `CacheableSection` / `useCacheableSection` (keeps loaded data available offline).
+- `CacheableSection` needs `pwa: { enabled: true }` in [d2.config.js](../../../d2.config.js).
+- app-runtime doesn't queue writes, so drafts and unsent submissions are kept on the device (IndexedDB or localStorage) and sent on reconnect.
