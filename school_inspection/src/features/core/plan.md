@@ -6,7 +6,7 @@ What the inspection process looks like today, what goes wrong, and which screens
 
 ![inspection process as is bpmn](bpmn/inspection-process-as-is.png)
 
-## Problems core solves
+## Problems core should solve
 
 **In short:** 
 - Every inspection starts from scratch
@@ -24,10 +24,61 @@ What the inspection process looks like today, what goes wrong, and which screens
 - Paper records get copied by hand (form, report, printout) and get lost.
 - Nobody compares what inspectors see with the official school data already in DHIS2.
 
+### Gaps in Data (to be researched more)
+We do not change metadata. The app adapts to the data as it is.
+
+| Missing | Why it matters | Solution in the app | ⭐ Decision |
+|---|---|---|---|
+| **Inspection type** (routine or follow-up) | Needed to tell the two types apart | Derived from data, or chosen by the inspector | ⭐ How we distinguish them (the assignment leaves this to us): (A) completed inspection within 6 months, (B) same, but only if it has action points, or (C) the inspector chooses, with the app suggesting |
+| **Action points** | The follow-up builds on them | Goals linked to form fields (e.g. "Computer lab: Good"), so the follow-up can show "Goal met / not met" automatically | ⭐ Where they are stored (dataStore for structured goals, event notes for free text only) and when they are recorded (before or after the head teacher approves the report) |
+| **No cluster level?** | Too many for one inspector's overview | Search, filters and prioritisation in the planner | ⭐ What the inspector's "cluster" is: a district, schools with the program, or the inspector's own list |
+| **Program not assigned to all schools** | Only 3 schools have the program (Albion LBS, Atta Awun Islamic LBS, Bethel LBS, all in Banjul). Submitting fails with 409 for other schools.| Only the 3 schools can be inspected | How the app handles other schools: (A) hide them entirely, (B) show them for overview (e.g. in the planner) but marked as not set up for inspections, or (C) something else the group suggests |
+| **No exam results** | Cannot prioritise schools by performance | Use other planner parameters | ⭐ Which prioritisation parameters (e.g. time since last inspection, unmet goals, missing census data) |
+| **Planned inspections** | The planner needs to store plans | Events with status SCHEDULE, or the dataStore | |
+| **Administration** | Mentioned in the case as an example of what a routine inspection covers ("such as"), not a requirement. Neither the program nor the census has fields for it | Open | Whether and how we cover administration: (A) leave it out and note it as out of scope, (B) cover it informally, e.g. as comments on action points, or (C) something else the group suggests |
+| **Resources** (books, desks, teachers) | Mentioned in the case as an example ("such as"), not a requirement. The program has no fields for them | Open | Whether and how we cover resources: (A) leave them out, (B) show census figures read-only (e.g. learners per teacher), or (C) something else the group suggests |
+| **Schools without coordinates** | None of the 3 inspectable schools have coordinates, and some other schools lack them too. The planner requirement accepts a map or a landing page | Open | How we show schools: (A) landing page only, no map, (B) a map for schools that have coordinates, with the rest listed beside it, (C) place schools without coordinates approximately, e.g. at their district, clearly marked, or (D) something else the group suggests |
+| **Dirty or missing data** | Values out of range, unknown fields, missing values, missing census data | Handled gracefully: empty states and warnings; new input is validated | |
+
+### Other decisions
+
+#### ⭐ Group decisions
+- [ ] **Analytics indicators and comparisons:** over time, against the other inspected schools (only 3), against district census figures, or against thresholds
+- [ ] **The DEO's role in the to-be:** views the data, or still approves (without blocking feedback)
+- [ ] **Surprise feature:** yes or no
+
+#### Smaller decisions
+- [ ] **Drafts:** saved in DHIS2 as unfinished inspections (status ACTIVE, as in existing data) or only on the tablet
+Map- [ ] **Review comparisons:** previous inspection, census data, or both; which census year to use (2024 not yet checked)
+- [ ] **What counts as a significant change** in the review (e.g. more than ±20%)
+- [ ] **Connectivity:** how far we go (drafts and retry) without implementing offline support
+- [ ] **Threshold values** for analytics, e.g. what counts as too many learners per toilet
+- [ ] **Report approval:** stored somewhere or only verbal
+- [ ] **Chart library** (e.g. Recharts or Highcharts)
+- [ ] **Test and dummy data:** how much, which schools, and how it is labelled; follow-ups need inspections with action points (only 3 schools and 4 inspections exist today)
+- [ ] **Devices:** tablet as default (Android 1280×800), desktop as secondary, mobile out of scope
+- [ ] **Terminology:** e.g. "Routine" or "Regular", "Goals" or "Action points", "To do" / "Completed"; keep a short word list
+- [ ] **Work division and Git workflow:** who does what, branches and pull requests
+
+#### Decided
+- [x] **Form layout:** a table with one row per item (Present, Condition, Comments)
+- [x] **Form built from metadata or hard-coded:** hybrid. A mapping in the code defines each row's display name and which DHIS2 fields belong to it (present, condition, count). Field types and option sets (the 1–4 scale) are read from the API
+
 ## Constraints
 - Must work on tablets and desktops. Inspectors don't have work phones.
 - Connectivity is unreliable, but offline work is not one of our chosen requirements, so the app needs a connection.
 - Must be built on DHIS2, the national education system.
+
+## Requirements checklist
+- [ ] The inspector can carry out a **routine inspection** (administration, infrastructure, resources)
+- [ ] The inspector can carry out a **follow-up inspection** of a school inspected within the last six months
+- [ ] The follow-up builds on the **observations and recommendations** from the previous inspection
+- [ ] It's clear how the two inspection types are distinguished or connected, and the choice is justified
+- [ ] Data is entered in a form linked to the **School Inspection event program** in DHIS2
+- [ ] The form has **basic validation** and gives feedback on wrong or unexpected input
+- [ ] The user can **review all data** before submitting
+- [ ] The user can **assess data quality**, for example by comparing with previous data and trends
+
 
 ## Proposed solution
 
@@ -42,6 +93,13 @@ What the inspection process looks like today, what goes wrong, and which screens
 - Action points are recorded in the app and stored per school, so they don't get lost, even if a new inspector takes over.
 - Every inspector fills in the same standard form on a tablet while they inspect, instead of on paper.
 - Before submitting, the inspector compares the new values with the previous inspection and the official DHIS2 data, and can go back to fix mistakes.
+
+## Validation rules
+- Validation rules we can derive
+- Ask for condition only when the answer is Yes. Hide “Library condition” if “Library available” is No.
+- Clean and secure classrooms can’t exceed the total number of classrooms.
+- Classroom counts must be whole numbers and not negative. The fields are NUMBER type, which DHIS2 allows to be decimals or negative, so your app has to check this.
+- Warn on big changes from the last inspection, for example 12 toilets last time and 3 now.
 
 ### Screens
 
