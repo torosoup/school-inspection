@@ -1,32 +1,45 @@
-import { useDataQuery } from '@dhis2/app-runtime'
-import i18n from '@dhis2/d2-i18n'
-import React from 'react'
+import React, { useState } from 'react'
 import classes from './App.module.css'
-// './locales' will be populated after running start or build scripts
-import './locales'
 
-const query = {
-    me: {
-        resource: 'me',
-    },
-}
+const sections = [
+    { id: 'inspections', label: 'Inspections' },
+    { id: 'visit-planner', label: 'Visit Planner' },
+    { id: 'analytics', label: 'Analytics' },
+]
 
 // Testkommentar
 const MyApp = () => {
-    const { error, loading, data } = useDataQuery(query)
-
-    if (error) {
-        return <span>{i18n.t('ERROR')}</span>
-    }
-
-    if (loading) {
-        return <span>{i18n.t('Loading...')}</span>
-    }
+    const [activeSection, setActiveSection] = useState(sections[0].id)
+    const activeLabel =
+        sections.find((section) => section.id === activeSection)?.label ??
+        sections[0].label
 
     return (
         <div className={classes.container}>
-            <h1>{i18n.t('Hello {{name}}', { name: data.me.name })}</h1>
-            <h3>{i18n.t('Welcome to DHIS2!')}</h3>
+            <aside className={classes.sidebar}>
+                <nav className={classes.navigation} aria-label="Main navigation">
+                    {sections.map((section) => (
+                        <button
+                            key={section.id}
+                            type="button"
+                            className={`${classes.navigationItem} ${
+                                activeSection === section.id
+                                    ? classes.navigationItemActive
+                                    : ''
+                            }`}
+                            aria-current={
+                                activeSection === section.id ? 'page' : undefined
+                            }
+                            onClick={() => setActiveSection(section.id)}
+                        >
+                            {section.label}
+                        </button>
+                    ))}
+                </nav>
+            </aside>
+            <main className={classes.content}>
+                <h1>{activeLabel}</h1>
+            </main>
         </div>
     )
 }
