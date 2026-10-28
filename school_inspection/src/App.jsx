@@ -1,47 +1,35 @@
-import React, { useState } from 'react'
-import classes from './App.module.css'
+import React from "react";
+import classes from "./App.module.css";
+import { useState } from "react";
 
-const sections = [
-    { id: 'inspections', label: 'Inspections' },
-    { id: 'visit-planner', label: 'Visit Planner' },
-    { id: 'analytics', label: 'Analytics' },
-]
+import { VisitPlanner } from "./visitplanner/VisitPlanner";
+import { Analytics } from "./analytics/Analytics";
+import { Inspection } from "./inspection/Inspection";
 
-// Testkommentar
-const MyApp = () => {
-    const [activeSection, setActiveSection] = useState(sections[0].id)
-    const activeLabel =
-        sections.find((section) => section.id === activeSection)?.label ??
-        sections[0].label
+import { Navigation } from "./Navigation";
 
-    return (
-        <div className={classes.container}>
-            <aside className={classes.sidebar}>
-                <nav className={classes.navigation} aria-label="Main navigation">
-                    {sections.map((section) => (
-                        <button
-                            key={section.id}
-                            type="button"
-                            className={`${classes.navigationItem} ${
-                                activeSection === section.id
-                                    ? classes.navigationItemActive
-                                    : ''
-                            }`}
-                            aria-current={
-                                activeSection === section.id ? 'page' : undefined
-                            }
-                            onClick={() => setActiveSection(section.id)}
-                        >
-                            {section.label}
-                        </button>
-                    ))}
-                </nav>
-            </aside>
-            <main className={classes.content}>
-                <h1>{activeLabel}</h1>
-            </main>
-        </div>
-    )
+function MyApp() {
+  const [activePage, setActivePage] = useState("VisitPlanner");
+
+  function activePageHandler(page) {
+    setActivePage(page);
+  }
+
+  return (
+    <div className={classes.container}>
+      <div className={classes.left}>
+        <Navigation
+          activePage={activePage}
+          activePageHandler={activePageHandler}
+        />
+      </div>
+      <div className={classes.right}>
+        {activePage === "VisitPlanner" && <VisitPlanner />}
+        {activePage === "Analytics" && <Analytics />}
+        {activePage === "Inspection" && <Inspection />}
+      </div>
+    </div>
+  );
 }
 
-export default MyApp
+export default MyApp;
