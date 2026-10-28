@@ -11,6 +11,7 @@ const query = {
     },
 }
 
+// Testkommentar
 const MyApp = () => {
     const { error, loading, data } = useDataQuery(query)
 
