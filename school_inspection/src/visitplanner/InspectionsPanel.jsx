@@ -1,0 +1,129 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Button,
+  Pagination,
+  SingleSelect,
+  SingleSelectOption,
+  Table,
+  TableBody,
+  TableCell,
+  TableCellHead,
+  TableHead,
+  TableRow,
+  TableRowHead,
+} from "@dhis2/ui";
+import classes from "./VisitPlanner.module.css";
+import { MoreFilters } from "./MoreFilters";
+import { INSPECTION_TYPES, mockInspections } from "./mockData";
+import { pageCount, paginate } from "./utils";
+
+// Kobler status til CSS-klasse (farge)
+const STATUS_CLASS = {
+  Planned: "statusPlanned",
+  Unfinished: "statusUnfinished",
+  Complete: "statusComplete",
+};
+
+// Høyre kolonne: inspeksjoner for valgt skole
+export function InspectionsPanel({ selectedSchool }) {
+  const [type, setType] = useState("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // Ny skole valgt → tilbake til side 1
+  useEffect(() => setPage(1), [selectedSchool]);
+
+  const all = useMemo(
+    () => mockInspections(selectedSchool?.id),
+    [selectedSchool]
+  );
+  const filtered = type === "all" ? all : all.filter((i) => i.type === type);
+  const rows = paginate(filtered, page, pageSize);
+
+  return (
+    <section className={classes.panel}>
+      <h2 className={classes.panelTitle}>Inspections Overview</h2>
+
+      <div className={classes.schoolBanner}>
+        <strong>School:</strong>{" "}
+        {selectedSchool ? selectedSchool.name : "Ingen skole valgt"}
+      </div>
+
+      <div className={classes.filters}>
+        <div className={classes.select}>
+          <SingleSelect
+            dense
+            prefix="Type"
+            selected={type}
+            onChange={({ selected }) => {
+              setType(selected);
+              setPage(1);
+            }}
+          >
+            <SingleSelectOption label="All" value="all" />
+            {INSPECTION_TYPES.map((t) => (
+              <SingleSelectOption key={t} label={t} value={t} />
+            ))}
+          </SingleSelect>
+        </div>
+        <MoreFilters />
+      </div>
+
+      {selectedSchool ? (
+        <>
+          <Table suppressZebraStriping>
+            <TableHead>
+              <TableRowHead>
+                <TableCellHead dense>Type</TableCellHead>
+                <TableCellHead dense>Inspection Date</TableCellHead>
+                <TableCellHead dense>Status</TableCellHead>
+                <TableCellHead dense align="right">
+                  Report
+                </TableCellHead>
+              </TableRowHead>
+            </TableHead>
+            <TableBody>
+              {rows.map((insp) => (
+                <TableRow key={insp.id}>
+                  <TableCell dense>{insp.type}</TableCell>
+                  <TableCell dense>{insp.date}</TableCell>
+                  <TableCell dense>
+                    <span className={classes[STATUS_CLASS[insp.status]]}>
+                      {insp.status}
+                    </span>
+                  </TableCell>
+                  <TableCell dense align="right">
+                    {insp.status === "Complete" && (
+                      <Button
+                        small
+                        secondary
+                        onClick={() => console.log("View", insp)}
+                      >
+                        View
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <div className={classes.pagination}>
+            <Pagination
+              page={page}
+              pageSize={pageSize}
+              pageCount={pageCount(filtered.length, pageSize)}
+              total={filtered.length}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
+            />
+          </div>
+        </>
+      ) : (
+        <p className={classes.empty}>Velg en skole for å se inspeksjoner.</p>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,178 @@
+/* Farger hentet fra App.module.css:
+   tekst #212934, dempet tekst #4b5966, kantlinjer #d5dce2,
+   flate #f7f9fa, aksent #1d5e8a */
+
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 32px 24px;
+    color: #212934;
+}
+
+.title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 500;
+}
+
+@media (max-width: 600px) {
+    .page {
+        padding: 24px 16px;
+    }
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    color: #4b5966;
+}
+
+.meta strong {
+    color: #212934;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+    margin-top: 8px;
+}
+
+@media (max-width: 1000px) {
+    .columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+.panel {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.panelTitle {
+    margin: 4px 0 8px;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.filters {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+}
+
+.select {
+    width: 180px;
+    max-width: 48%;
+}
+
+.schoolBanner {
+    padding: 8px 10px;
+    font-size: 13px;
+    background: #dfeeed;
+}
+
+/* Markert skole-rad. !important trengs fordi dhis2 TableCell setter egen bakgrunn */
+.selectedRow > td {
+    background-color: #dfeeed !important;
+}
+
+.statusPlanned {
+    color: #1b7a3a;
+    font-weight: 500;
+}
+
+.statusUnfinished {
+    color: #e56a00;
+    font-weight: 500;
+}
+
+.statusComplete {
+    color: #212934;
+}
+
+.pagination {
+    padding: 8px 0;
+}
+
+.empty {
+    margin: 0;
+    padding: 24px;
+    border: 1px solid #d5dce2;
+    background: #f7f9fa;
+    color: #4b5966;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Kart */
+.mapWrapper {
+    padding-top: 4px;
+}
+
+.mapTitle {
+    margin: 0 0 8px;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.mapPlaceholder {
+    height: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed #d5dce2;
+    background: #f7f9fa;
+    color: #4b5966;
+    font-size: 14px;
+}
+
+/* Plan inspection */
+.planSection {
+    margin-top: 16px;
+}
+
+.planTitle {
+    margin: 0 0 6px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.planBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid #d5dce2;
+    border-top: 3px solid #1d5e8a;
+    border-radius: 4px;
+    background: #f7f9fa;
+}
+
+.planField {
+    flex: 1 1 160px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.planLabel {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.planControl {
+    flex: 1;
+    min-width: 0;
+}
