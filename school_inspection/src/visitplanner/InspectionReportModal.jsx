@@ -1,3 +1,5 @@
+// This page shows a list of schools in the district, and for each school, a list of inspections. The user can select a school to see its inspections, and view the inspection report for completed inspections.
+
 import React from "react";
 import {
   Button,
@@ -16,6 +18,7 @@ import {
 } from "@dhis2/ui";
 import classes from "./VisitPlanner.module.css";
 import { CONDITION_LABELS, INSPECTION_AREAS } from "./api";
+import {formatDate, formatTime} from "./utils.js";
 
 // "Present/Count"-cellen: avkrysning for ja/nei, tall for antall
 function PresentCell({ value }) {
@@ -28,6 +31,7 @@ function PresentCell({ value }) {
 // Vindu som viser svarene fra én inspeksjon (View-knappen)
 export function InspectionReportModal({ inspection, schoolName, onClose }) {
   const { values } = inspection;
+  const date = new Date(inspection.date);
 
   return (
     <Modal large onClose={onClose}>
@@ -35,7 +39,7 @@ export function InspectionReportModal({ inspection, schoolName, onClose }) {
       <ModalContent>
         <p className={classes.reportMeta}>
           <strong>School:</strong> {schoolName} | <strong>Date:</strong>{" "}
-          {inspection.date}
+          {formatDate(date)} | <strong>Time:</strong> {formatTime(date)}
         </p>
 
         <Table suppressZebraStriping>

@@ -13,6 +13,7 @@ import {
   TableRowHead,
 } from "@dhis2/ui";
 import classes from "./VisitPlanner.module.css";
+import { InspectionReportModal } from "./InspectionReportModal";
 import { MoreFilters } from "./MoreFilters";
 import { pageCount, paginate } from "./utils";
 
@@ -21,6 +22,14 @@ const STATUS_CLASS = {
   Planned: "statusPlanned",
   Unfinished: "statusUnfinished",
   Complete: "statusComplete",
+};
+
+// DHIS2 event status -> status shown in the table
+const STATUS_LABELS = {
+  SCHEDULE: "Planned",
+  OVERDUE: "Planned",
+  ACTIVE: "Unfinished",
+  COMPLETED: "Complete",
 };
 
 // Høyre kolonne: inspeksjoner for valgt skole
@@ -33,6 +42,7 @@ export function InspectionsPanel({
   const [type, setType] = useState("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [viewing, setViewing] = useState(null);
 
   // Ny skole valgt → tilbake til side 1
   useEffect(() => setPage(1), [selectedSchool]);
@@ -43,9 +53,16 @@ export function InspectionsPanel({
         .filter((inspection) => inspection.orgUnit === selectedSchool?.id)
         .map((inspection) => ({
           ...inspection,
+          id: inspection.event,
           type: "Routine",
           date: inspection.occurredAt ?? inspection.scheduledAt ?? "",
-          status: inspection.status,
+          status: STATUS_LABELS[inspection.status] ?? inspection.status,
+          values: Object.fromEntries(
+            (inspection.dataValues ?? []).map(({ dataElement, value }) => [
+              dataElement,
+              value,
+            ])
+          ),
         })),
     [inspections, selectedSchool]
   );
@@ -102,7 +119,7 @@ export function InspectionsPanel({
               {rows.map((insp) => (
                 <TableRow key={insp.id}>
                   <TableCell dense>{insp.type}</TableCell>
-                  <TableCell dense>{insp.date}</TableCell>
+                  <TableCell dense>{insp.date.slice(0, 10)}</TableCell>
                   <TableCell dense>
                     <span className={classes[STATUS_CLASS[insp.status]]}>
                       {insp.status}
@@ -113,7 +130,7 @@ export function InspectionsPanel({
                       <Button
                         small
                         secondary
-                        onClick={() => console.log("View", insp)}
+                        onClick={() => setViewing(insp)}
                       >
                         View
                       </Button>
@@ -139,6 +156,14 @@ export function InspectionsPanel({
         </>
       ) : (
         <p className={classes.empty}>Velg en skole for å se inspeksjoner.</p>
+      )}
+
+      {viewing && (
+        <InspectionReportModal
+          inspection={viewing}
+          schoolName={selectedSchool?.name}
+          onClose={() => setViewing(null)}
+        />
       )}
     </section>
   );

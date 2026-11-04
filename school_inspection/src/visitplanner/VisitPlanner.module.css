@@ -176,3 +176,11 @@
     flex: 1;
     min-width: 0;
 }
+
+.reportMeta {
+  margin: 0 0 16px;
+}
+
+.areaCell {
+  font-weight: 500;
+}
