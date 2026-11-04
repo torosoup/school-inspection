@@ -16,11 +16,16 @@ import {
 } from "@dhis2/ui";
 import classes from "./VisitPlanner.module.css";
 import { MoreFilters } from "./MoreFilters";
-import { REASONS, SCHOOLS } from "./mockData";
 import { pageCount, paginate } from "./utils";
 
 // Venstre kolonne: liste/kart over skoler med Select/Deselect
-export function SchoolsPanel({ selectedSchool, onToggleSchool }) {
+export function SchoolsPanel({
+  schools = [],
+  loading,
+  error,
+  selectedSchool,
+  onToggleSchool,
+}) {
   const [activeTab, setActiveTab] = useState("list");
   const [reason, setReason] = useState("all");
   const [page, setPage] = useState(1);
@@ -28,8 +33,8 @@ export function SchoolsPanel({ selectedSchool, onToggleSchool }) {
 
   const filtered = useMemo(
     () =>
-      reason === "all" ? SCHOOLS : SCHOOLS.filter((s) => s.reason === reason),
-    [reason]
+      reason === "all" ? schools : schools.filter((s) => s.reason === reason),
+    [reason, schools]
   );
   const rows = paginate(filtered, page, pageSize);
 
@@ -58,7 +63,7 @@ export function SchoolsPanel({ selectedSchool, onToggleSchool }) {
             }}
           >
             <SingleSelectOption label="All" value="all" />
-            {REASONS.map((r) => (
+            {["Follow-up due", "Unfinished", "No previous inspection", "Routine due"].map((r) => (
               <SingleSelectOption key={r} label={r} value={r} />
             ))}
           </SingleSelect>
@@ -66,7 +71,11 @@ export function SchoolsPanel({ selectedSchool, onToggleSchool }) {
         <MoreFilters />
       </div>
 
-      {activeTab === "list" ? (
+      {error ? (
+        <p className={classes.empty}>Could not load schools: {error.message}</p>
+      ) : loading ? (
+        <p className={classes.empty}>Loading schools...</p>
+      ) : activeTab === "list" ? (
         <>
           <Table suppressZebraStriping>
             <TableHead>

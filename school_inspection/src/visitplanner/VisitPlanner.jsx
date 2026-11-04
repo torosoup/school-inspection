@@ -1,17 +1,66 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useDataQuery } from "@dhis2/app-runtime";
 import classes from "./VisitPlanner.module.css";
 import { SchoolsPanel } from "./SchoolsPanel";
 import { InspectionsPanel } from "./InspectionsPanel";
-import { PlanInspection } from "./PlanInspection";
-import { DISTRICT } from "./mockData";
+//import { PlanInspection } from "./PlanInspection";
+import {
+  DEFAULT_DISTRICT,
+  districtsQuery,
+  eventList,
+  inspectionsQuery,
+  schoolsQuery,
+} from "./api";
 import { formatDate, formatTime, useNow } from "./utils";
 
-// Hovedsiden: eier valgt skole og setter sammen de tre delene
 export function VisitPlanner() {
   const now = useNow();
   const [selectedSchool, setSelectedSchool] = useState(null);
+  const districts = useDataQuery(districtsQuery);
+  const districtUnits = districts.data?.districts?.organisationUnits ?? [];
+  const district = districtUnits.find(
+    (item) => item.displayName === DEFAULT_DISTRICT
+  );
+  const schools = useDataQuery(schoolsQuery, {
+    variables: { districtName: DEFAULT_DISTRICT },
+  });
+  // useDataQuery only reads `variables` on first render, so the query has to
+  // be started with refetch once the district id is known.
+  const inspections = useDataQuery(inspectionsQuery, { lazy: true });
+  const { refetch: fetchInspections } = inspections;
+  const districtId = district?.id;
 
-  // Samme skole to ganger → fjern valget
+  useEffect(() => {
+    if (districtId) {
+      fetchInspections({ orgUnit: districtId });
+    }
+  }, [districtId, fetchInspections]);
+
+  const inspectionsLoading =
+    inspections.loading || (Boolean(districtId) && !inspections.called);
+
+  const schoolRows = useMemo(() => {
+    const events = eventList(inspections.data);
+    const latestBySchool = new Map();
+
+    events.forEach((event) => {
+      const current = latestBySchool.get(event.orgUnit);
+      if (!current || (event.occurredAt ?? "") > (current.occurredAt ?? "")) {
+        latestBySchool.set(event.orgUnit, event);
+      }
+    });
+
+    return (schools.data?.schools?.organisationUnits ?? []).map((school) => {
+      const latest = latestBySchool.get(school.id);
+      return {
+        id: school.id,
+        name: school.displayName,
+        lastInspection: latest?.occurredAt?.slice(0, 10) ?? "",
+        reason: latest ? "Routine due" : "No previous inspection",
+      };
+    });
+  }, [inspections.data, schools.data]);
+
   function toggleSchool(school) {
     setSelectedSchool((current) => (current?.id === school.id ? null : school));
   }
@@ -22,7 +71,7 @@ export function VisitPlanner() {
 
       <div className={classes.meta}>
         <span>
-          <strong>District:</strong> {DISTRICT}
+          <strong>District:</strong> {DEFAULT_DISTRICT}
         </span>
         <span>
           <strong>Date:</strong> {formatDate(now)} | <strong>Time:</strong>{" "}
@@ -32,16 +81,28 @@ export function VisitPlanner() {
 
       <div className={classes.columns}>
         <SchoolsPanel
+          schools={schoolRows}
+          loading={districts.loading || schools.loading || inspectionsLoading}
+          error={districts.error || schools.error || inspections.error}
           selectedSchool={selectedSchool}
           onToggleSchool={toggleSchool}
         />
-        <InspectionsPanel selectedSchool={selectedSchool} />
+        <InspectionsPanel
+          inspections={eventList(inspections.data)}
+          loading={inspectionsLoading}
+          error={inspections.error}
+          selectedSchool={selectedSchool}
+        />
       </div>
 
-      <PlanInspection
+      {/* <PlanInspection
+        districts={districtUnits}
+        schools={schoolRows}
+        loading={districts.loading}
+        error={districts.error}
         selectedSchool={selectedSchool}
         onSelectSchool={setSelectedSchool}
-      />
+      /> */}
     </div>
   );
 }

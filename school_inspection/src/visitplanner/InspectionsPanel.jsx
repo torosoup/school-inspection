@@ -14,7 +14,6 @@ import {
 } from "@dhis2/ui";
 import classes from "./VisitPlanner.module.css";
 import { MoreFilters } from "./MoreFilters";
-import { INSPECTION_TYPES, mockInspections } from "./mockData";
 import { pageCount, paginate } from "./utils";
 
 // Kobler status til CSS-klasse (farge)
@@ -25,7 +24,12 @@ const STATUS_CLASS = {
 };
 
 // Høyre kolonne: inspeksjoner for valgt skole
-export function InspectionsPanel({ selectedSchool }) {
+export function InspectionsPanel({
+  inspections = [],
+  loading,
+  error,
+  selectedSchool,
+}) {
   const [type, setType] = useState("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -34,8 +38,16 @@ export function InspectionsPanel({ selectedSchool }) {
   useEffect(() => setPage(1), [selectedSchool]);
 
   const all = useMemo(
-    () => mockInspections(selectedSchool?.id),
-    [selectedSchool]
+    () =>
+      inspections
+        .filter((inspection) => inspection.orgUnit === selectedSchool?.id)
+        .map((inspection) => ({
+          ...inspection,
+          type: "Routine",
+          date: inspection.occurredAt ?? inspection.scheduledAt ?? "",
+          status: inspection.status,
+        })),
+    [inspections, selectedSchool]
   );
   const filtered = type === "all" ? all : all.filter((i) => i.type === type);
   const rows = paginate(filtered, page, pageSize);
@@ -61,7 +73,7 @@ export function InspectionsPanel({ selectedSchool }) {
             }}
           >
             <SingleSelectOption label="All" value="all" />
-            {INSPECTION_TYPES.map((t) => (
+            {["Routine", "Follow-up"].map((t) => (
               <SingleSelectOption key={t} label={t} value={t} />
             ))}
           </SingleSelect>
@@ -69,7 +81,11 @@ export function InspectionsPanel({ selectedSchool }) {
         <MoreFilters />
       </div>
 
-      {selectedSchool ? (
+      {error ? (
+        <p className={classes.empty}>Could not load inspections: {error.message}</p>
+      ) : loading ? (
+        <p className={classes.empty}>Loading inspections...</p>
+      ) : selectedSchool ? (
         <>
           <Table suppressZebraStriping>
             <TableHead>
