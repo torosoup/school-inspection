@@ -56,7 +56,7 @@ Map- [ ] **Review comparisons:** previous inspection, census data, or both; whic
 - [ ] **Report approval:** stored somewhere or only verbal
 - [ ] **Chart library** (e.g. Recharts or Highcharts)
 - [ ] **Test and dummy data:** how much, which schools, and how it is labelled; follow-ups need inspections with action points (only 3 schools and 4 inspections exist today)
-- [ ] **Devices:** tablet as default (Android 1280×800), desktop as secondary, mobile out of scope
+- [ ] **Devices:** tablet as default (Android 1280×800), desktop as secondary, mobile out of scope. For now we only build for landscape (1280×800); portrait still needs its own layout
 - [ ] **Terminology:** e.g. "Routine" or "Regular", "Goals" or "Action points", "To do" / "Completed"; keep a short word list
 - [ ] **Work division and Git workflow:** who does what, branches and pull requests
 
