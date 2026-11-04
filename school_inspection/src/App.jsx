@@ -6,6 +6,8 @@ import { VisitPlanner } from "./visitplanner/VisitPlanner";
 import { Analytics } from "./analytics/Analytics";
 import { Inspection } from "./inspection/Inspection";
 
+import { InspectionForm } from "./inspection/InspectionForm";
+
 import { Navigation } from "./Navigation";
 
 function MyApp() {
@@ -26,7 +28,13 @@ function MyApp() {
       <div className={classes.right}>
         {activePage === "VisitPlanner" && <VisitPlanner />}
         {activePage === "Analytics" && <Analytics />}
-        {activePage === "Inspection" && <Inspection />}
+        {activePage === "Inspection" && (<Inspection activePageHandler={activePageHandler} />)}
+        {activePage === "InspectionForm" && (
+        <InspectionForm
+            onCancel={() => activePageHandler("Inspection")}
+            onReview={() => activePageHandler("Inspection")} // placeholder until the Review step exists
+        />
+        )}
       </div>
     </div>
   );
