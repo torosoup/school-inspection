@@ -1,7 +1,6 @@
-
 import React, { useState } from "react";
 import { Menu, MenuItem, Button } from "@dhis2/ui";
-import { ScheduleInspectionModal } from "./inspection/ScheduleInspection";
+import { ScheduleInspectionModal } from "./inspection/components/InspectionList/ScheduleInspectionModal";
 
 export function Navigation(props) {
   const [showModal, setShowModal] = useState(false);
@@ -9,6 +8,12 @@ export function Navigation(props) {
   return (
     <>
       <Menu>
+        <MenuItem
+          label="Inspection"
+          active={props.activePage === "Inspection"}
+          onClick={() => props.activePageHandler("Inspection")}
+        />
+
         <MenuItem
           label="VisitPlanner"
           active={props.activePage === "VisitPlanner"}
@@ -20,19 +25,10 @@ export function Navigation(props) {
           active={props.activePage === "Analytics"}
           onClick={() => props.activePageHandler("Analytics")}
         />
-
-        <MenuItem
-          label="Inspection"
-          active={props.activePage === "Inspection"}
-          onClick={() => props.activePageHandler("Inspection")}
-        />
       </Menu>
 
       <div style={{ padding: "12px" }}>
-        <Button
-          primary
-          onClick={() => setShowModal(true)}
-        >
+        <Button primary onClick={() => setShowModal(true)}>
           + Schedule Inspection
         </Button>
       </div>

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "types": {
+    "a25Q2Alb002": "FOLLOW_UP",
+    "a25Q3Alb003": "FOLLOW_UP",
+    "a25Q4Alb004": "FOLLOW_UP",
+    "b25Q2Bet002": "FOLLOW_UP",
+    "b25Q3Bet003": "FOLLOW_UP",
+    "b25Q4Bet004": "FOLLOW_UP",
+    "c25Q2Att002": "FOLLOW_UP",
+    "c25Q3Att003": "FOLLOW_UP",
+    "c25Q4Att004": "FOLLOW_UP"
+  }
+}

@@ -9,7 +9,7 @@ import { Inspection } from "./inspection/Inspection";
 import { Navigation } from "./Navigation";
 
 function MyApp() {
-  const [activePage, setActivePage] = useState("VisitPlanner");
+  const [activePage, setActivePage] = useState("Inspection");
 
   function activePageHandler(page) {
     setActivePage(page);
@@ -17,13 +17,13 @@ function MyApp() {
 
   return (
     <div className={classes.container}>
-      <div className={classes.left}>
+      <div className={classes.sidebar}>
         <Navigation
           activePage={activePage}
           activePageHandler={activePageHandler}
         />
       </div>
-      <div className={classes.right}>
+      <div className={classes.content}>
         {activePage === "VisitPlanner" && <VisitPlanner />}
         {activePage === "Analytics" && <Analytics />}
         {activePage === "Inspection" && <Inspection />}
