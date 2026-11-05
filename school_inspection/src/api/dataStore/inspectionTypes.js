@@ -2,22 +2,26 @@ import { useEffect, useRef } from "react";
 import { useDataMutation, useDataQuery } from "@dhis2/app-runtime";
 import defaultInspectionTypes from "./defaultInspectionTypes.json";
 
-// All types share one key, so two people saving at once can overwrite each other.
-// After an instance reset, only the defaults come back. Types saved from the app are lost.
-const RESOURCE = "dataStore/school-inspection/inspection-types";
+// All types are stored as one value, and a save replaces the whole value.
+// If two people save at the same time, the last save removes the other person's change.
+// If the instance is reset, only the types in defaultInspectionTypes.json are recreated.
 
-// The wording isn't decided, so the stored value is a code and pages show this label
+const RESOURCE = "dataStore/school-inspection/inspection-types"; // our 'folder' in dataStore
+
+// The stored value is a code, and pages show this label
 export const INSPECTION_TYPE_LABELS = {
   ROUTINE: "Routine",
   FOLLOW_UP: "Follow-up",
 };
 
+// query to find inspectionTypes, searching our 'folder'
 const inspectionTypesQuery = {
   inspectionTypes: { resource: RESOURCE },
 };
 
+// mutation to create inspectionTypes. Only adds to a select few existing inspections
 const createInspectionTypesMutation = {
-  resource: RESOURCE,
+  resource: RESOURCE, //
   type: "create",
   data: defaultInspectionTypes,
 };
@@ -32,20 +36,25 @@ export function useInspectionTypes() {
         console.error("Could not create inspection types:", postError),
     }
   );
-  // A ref, because React StrictMode runs effects twice in development
-  const hasPosted = useRef(false);
+
+  // A ref (store data without triggering re-render)
+  // Makes sure the list is only created once, even if the effect runs again
+  const hasPostedList = useRef(false);
   const keyIsMissing = error?.details?.httpStatusCode === 404;
 
+  // Create the list if it wasn't found and we haven't tried to post it yet
   useEffect(() => {
-    if (keyIsMissing && !hasPosted.current) {
-      hasPosted.current = true;
+    if (keyIsMissing && !hasPostedList.current) {
+      hasPostedList.current = true;
       createInspectionTypes();
     }
   }, [keyIsMissing, createInspectionTypes]);
 
+  // !! Safety net for testing !!: uses the defaults if the list can't be read.
+  // Later, the hook will return an error instead, so pages can show a message.
   const types = data?.inspectionTypes?.types ?? defaultInspectionTypes.types;
 
-  // Gives the type code for an inspection. Inspections not listed count as routine
+  // if no type, assume routine
   function getType(eventId) {
     return types[eventId] ?? "ROUTINE";
   }
