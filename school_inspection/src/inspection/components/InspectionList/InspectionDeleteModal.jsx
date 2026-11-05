@@ -8,12 +8,12 @@ import {
   ModalTitle,
 } from "@dhis2/ui";
 
-export function InspectionListDeleteModal({ count, onConfirm, onCancel }) {
+export function InspectionDeleteModal({ count, onConfirm, onCancel }) {
   const title =
     count === 1 ? "Delete 1 inspection?" : `Delete ${count} inspections?`;
 
   return (
-    <Modal small onClose={onCancel}>
+    <Modal small position="middle" onClose={onCancel}>
       <ModalTitle>{title}</ModalTitle>
       <ModalContent>You can't undo this.</ModalContent>
       <ModalActions>

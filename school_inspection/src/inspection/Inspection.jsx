@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { SegmentedControl } from "@dhis2/ui";
-import { InspectionListContent } from "./components/InspectionList/InspectionListContent";
+import { InspectionContent } from "./components/InspectionList/InspectionContent";
 import {
   COMPLETED_INSPECTIONS,
   UNFINISHED_INSPECTIONS,
   UPCOMING_INSPECTIONS,
 } from "./dummyData";
 import classes from "./Inspection.module.css";
-import listClasses from "./components/InspectionList/InspectionListContent.module.css";
+import listClasses from "./components/InspectionList/InspectionContent.module.css";
 
 const TABS = [
   { label: "Upcoming", value: "Upcoming" },
@@ -46,7 +46,7 @@ export function Inspection() {
 
       {/* Only the active tab's list is shown, so its filter, page and ticks reset when switching tabs */}
       {activeTab === "Upcoming" && (
-        <InspectionListContent
+        <InspectionContent
           rows={upcomingRows}
           actionLabel="Start"
           actionClassName={listClasses.startButton}
@@ -55,7 +55,7 @@ export function Inspection() {
         />
       )}
       {activeTab === "Unfinished" && (
-        <InspectionListContent
+        <InspectionContent
           rows={unfinishedRows}
           actionLabel="Continue"
           actionClassName={listClasses.continueButton}
@@ -64,7 +64,7 @@ export function Inspection() {
         />
       )}
       {activeTab === "Completed" && (
-        <InspectionListContent rows={COMPLETED_INSPECTIONS} actionLabel="View" />
+        <InspectionContent rows={COMPLETED_INSPECTIONS} actionLabel="View" />
       )}
     </div>
   );

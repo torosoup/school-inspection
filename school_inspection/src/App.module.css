@@ -9,7 +9,7 @@
 .sidebar {
   flex: 0 0 220px;
   border-right: 1px solid #d5dce2;
-  background: #f7f9fa;
+  background: #ffffff;
 }
 
 .navigation {
@@ -50,6 +50,7 @@
   flex: 1;
   min-width: 0;
   padding: 32px 24px;
+  background: #f7f9fa;
 }
 
 .content h1 {

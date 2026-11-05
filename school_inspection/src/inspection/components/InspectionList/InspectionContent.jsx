@@ -1,14 +1,14 @@
 import React, { useState } from "react";
 import { Pagination } from "@dhis2/ui";
-import { InspectionListDeleteModal } from "./InspectionListDeleteModal";
-import { InspectionListTable } from "./InspectionListTable";
-import { InspectionListToolbar } from "./InspectionListToolbar";
-import classes from "./InspectionListContent.module.css";
+import { InspectionDeleteModal } from "./InspectionDeleteModal";
+import { InspectionTable } from "./InspectionTable";
+import { InspectionToolbar } from "./InspectionToolbar";
+import classes from "./InspectionContent.module.css";
 
 const PAGE_SIZE = 6;
 
 // Holds the filter, page and ticks, and shows the toolbar, table and paging for one list
-export function InspectionListContent({
+export function InspectionContent({
   rows,
   actionLabel,
   actionClassName,
@@ -59,14 +59,14 @@ export function InspectionListContent({
 
   return (
     <div className={classes.list}>
-      <InspectionListToolbar
+      <InspectionToolbar
         selectedCount={selectedIds.length}
         typeFilter={typeFilter}
         onTypeFilterChange={handleTypeFilterChange}
         onDeselectAll={() => setSelectedIds([])}
         onDeleteClick={() => setIsDeleteModalOpen(true)}
       />
-      <InspectionListTable
+      <InspectionTable
         rows={pageRows}
         actionLabel={actionLabel}
         actionClassName={actionClassName}
@@ -85,7 +85,7 @@ export function InspectionListContent({
         />
       </div>
       {isDeleteModalOpen && (
-        <InspectionListDeleteModal
+        <InspectionDeleteModal
           count={selectedIds.length}
           onConfirm={handleConfirmDelete}
           onCancel={() => setIsDeleteModalOpen(false)}

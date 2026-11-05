@@ -6,10 +6,10 @@ import {
   SingleSelectOption,
 } from "@dhis2/ui";
 import { INSPECTION_TYPES } from "../../dummyData";
-import classes from "./InspectionListContent.module.css";
+import classes from "./InspectionContent.module.css";
 
 // Shows the mass-action bar when rows are ticked, otherwise the Type filter
-export function InspectionListToolbar({
+export function InspectionToolbar({
   selectedCount,
   typeFilter,
   onTypeFilterChange,
@@ -18,7 +18,7 @@ export function InspectionListToolbar({
 }) {
   if (selectedCount > 0) {
     return (
-      <DataTableToolbar className={`${classes.toolbar} ${classes.selectionBar}`}>
+      <DataTableToolbar className={classes.toolbar}>
         <div className={classes.selectionInfo}>
           <span>{selectedCount} selected</span>
           <Button small onClick={onDeselectAll}>

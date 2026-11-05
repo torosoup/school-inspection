@@ -1,11 +1,11 @@
+.list {
+  background: #ffffff;
+}
+
 .toolbar {
   align-items: center;
   justify-content: space-between;
   min-height: 57px;
-}
-
-.selectionBar {
-  background-color: #e4f4f0;
 }
 
 .selectionInfo {

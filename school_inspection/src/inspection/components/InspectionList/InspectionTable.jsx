@@ -26,7 +26,7 @@ function HeaderCell({ children, width }) {
 }
 
 // Draws the table from its props, and keeps no state of its own
-export function InspectionListTable({
+export function InspectionTable({
   rows,
   actionLabel,
   actionClassName,
