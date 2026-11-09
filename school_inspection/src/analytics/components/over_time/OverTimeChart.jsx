@@ -11,7 +11,7 @@ import {
     ResponsiveContainer,
 } from 'recharts'
 import { Card, SingleSelectField, SingleSelectOption } from '@dhis2/ui'
-import { dummyInspections, conditionHistory, DE, SCHOOLS } from './dummyData'
+import { dummyInspections, conditionHistory, DE, SCHOOLS } from '../../dummyData'
 
 // Which items can be picked, and their display names
 const ITEMS = [
@@ -22,6 +22,7 @@ const ITEMS = [
     { label: 'Clean water', id: DE.waterCondition },
     { label: 'Playground or yard', id: DE.playgroundCondition },
     { label: 'Toilets', id: DE.toiletsCondition },
+
 ]
 
 const LEVELS = ['', 'Inadequate', 'Needs improvement', 'Good', 'Outstanding']
