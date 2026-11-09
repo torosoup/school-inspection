@@ -124,7 +124,7 @@ export const census = {
 // The 15 Sep 2026 inspections and the 3 Sep draft match the real instance.
 // ---------------------------------------------------------------
 
-// Builds a values object from readable keys
+// Readable names -> DHIS2 IDs, so dummy data matches the API's format
 const v = (o) => Object.fromEntries(Object.entries(o).map(([k, val]) => [DE[k], val]))
 
 export const dummyInspections = [

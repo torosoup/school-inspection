@@ -9,7 +9,7 @@ import {
 } from "@dhis2/ui";
 import { Essential } from './components/essential/Essential';
 import { OverTimeCard } from './components/over_time/OverTimeChart';
-import { ThresholdChart } from './components/threshold/ThresholdChart';
+import { ThresholdCard } from './components/threshold/ThresholdChart';
 import { SCHOOLS, DISTRICT } from '../api/dummyData'
 
 const schools = [
@@ -52,7 +52,7 @@ export function Analytics() {
 
 		<Essential schoolId={school.id}/>
 		<OverTimeCard schoolId={school.id}/>
-		<ThresholdChart schoolId={school.id}/>
+		<ThresholdCard schoolId={school.id}/>
 
 		</>
 	);

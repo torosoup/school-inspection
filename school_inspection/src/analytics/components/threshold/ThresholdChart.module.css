@@ -3,10 +3,54 @@
     margin: 1rem 0;
 }
 
+.content {
+    padding: 1rem;
+}
+
 .title {
     font-weight: 400;
 }
 
-.content {
-    padding: 1rem;
+.note {
+    font-size: 13px;
+    color: #4a5768;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 200px 1fr 240px;
+    gap: 16px;
+    align-items: center;
+    min-height: 32px;
+}
+
+.track {
+    position: relative;
+    height: 16px;
+    background: #eef1f4;
+    border-radius: 3px;
+}
+
+.bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: 3px;
+}
+
+.marker {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 2px;
+    background: #212934;
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
 }

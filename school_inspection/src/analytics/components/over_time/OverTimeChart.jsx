@@ -11,7 +11,7 @@ import {
     ResponsiveContainer,
 } from 'recharts'
 import { Card, SingleSelectField, SingleSelectOption } from '@dhis2/ui'
-import { dummyInspections, conditionHistory, DE, SCHOOLS } from '../../../api/dummyData'
+import { dummyInspections, conditionHistory, DE } from '../../../api/dummyData'
 
 // Which items can be picked, and their display names
 const ITEMS = [
