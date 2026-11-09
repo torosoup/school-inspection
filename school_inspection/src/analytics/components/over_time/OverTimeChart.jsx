@@ -42,7 +42,7 @@ function Chart({ data, minimum = 3 }) {
     )
 }
 
-export function OverTimeCard({ schoolId = SCHOOLS.albion }) {
+export function OverTimeCard({ schoolId }) {
     const [item, setItem] = useState(ITEMS[0].id)
 
     // Recalculated whenever the school or the picked item changes

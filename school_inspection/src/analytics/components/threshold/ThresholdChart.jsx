@@ -5,7 +5,7 @@ import {
 } from "@dhis2/ui";
 
 
-export function ThresholdChart() {
+export function ThresholdChart({ schoolId }) {
     return (
         <div className={classes.container}>
             <Card>

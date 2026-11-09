@@ -19,7 +19,7 @@ const ITEMS = [
     { label: 'Anti-bullying policy', id: DE.antiBullying },
 ]
 
-export function Essential({ schoolId = SCHOOLS.albion }) {
+export function Essential({ schoolId }) {
     // Latest completed inspection for the school
     const inspection = dummyInspections
         .filter((i) => i.schoolId === schoolId && i.status === 'COMPLETED')
