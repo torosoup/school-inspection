@@ -8,7 +8,7 @@ import {
   IconQuestion16
 } from "@dhis2/ui";
 
-import { dummyInspections, DE, SCHOOLS } from '../../dummyData'
+import { dummyInspections, DE, SCHOOLS } from '../../../api/dummyData'
 
 // Which items can be picked, and their display names
 const ITEMS = [

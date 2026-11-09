@@ -10,7 +10,7 @@ import {
 import { Essential } from './components/essential/Essential';
 import { OverTimeCard } from './components/over_time/OverTimeChart';
 import { ThresholdChart } from './components/threshold/ThresholdChart';
-import { SCHOOLS, DISTRICT } from './dummyData'
+import { SCHOOLS, DISTRICT } from '../api/dummyData'
 
 const schools = [
 	{ label:"Albion LBS", id:SCHOOLS.albion },

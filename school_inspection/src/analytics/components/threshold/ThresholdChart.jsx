@@ -9,7 +9,7 @@ export function ThresholdChart({ schoolId }) {
     return (
         <div className={classes.container}>
             <Card>
-                <h2>Aganist minimum standard</h2>
+                <h2 className={classes.title} >Aganist minimum standard</h2>
             </Card>
         </div>
     )
