@@ -4,7 +4,7 @@ import {
   Button
 } from "@dhis2/ui";
 import { Essential } from './components/essential/Essential';
-import { OverTimeChart } from './components/over_time/OverTimeChart';
+import { OverTimeCard } from './components/over_time/OverTimeChart';
 import { ThresholdChart } from './components/threshold/ThresholdChart';
 
 export function Analytics() {
@@ -23,7 +23,7 @@ export function Analytics() {
 		</div>
 
 		<Essential/>
-		<OverTimeChart/>
+		<OverTimeCard/>
 		<ThresholdChart/>
 
 		</>
