@@ -1,3 +1,5 @@
+// AI generated based on the actual API
+
 // Dummy data for the whole app, until the API layer is ready.
 // Every object has the same shape as the API layer will return,
 // so switching to real data means replacing the import, not the pages.
