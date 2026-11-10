@@ -31,13 +31,12 @@ export const INSPECTION_AREAS = [
   { label: "Anti-bullying policies and intervention for learners", present: "nKaKsAC77ZF" },
 ];
 
-// Assumption: there is 5 degrees of conditions.
+// Assumption: there is 4 degrees of conditions.
 export const CONDITION_LABELS = {
-  1: "Horrible",
-  2: "Inadequate",
-  3: "Needs improvement",
-  4: "Good",
-  5: "Outstanding",
+  1: "Inadequate",
+  2: "Needs improvement",
+  3: "Good",
+  4: "Outstanding",
 };
 
 

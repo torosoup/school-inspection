@@ -8,13 +8,13 @@ import {
   ModalActions,
   ModalContent,
   ModalTitle,
-  Table,
-  TableBody,
-  TableCell,
-  TableCellHead,
-  TableHead,
-  TableRow,
-  TableRowHead,
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableToolbar,
 } from "@dhis2/ui";
 import classes from "./VisitPlanner.module.css";
 import { CONDITION_LABELS, INSPECTION_AREAS } from "./api";
@@ -37,41 +37,42 @@ export function InspectionReportModal({ inspection, schoolName, onClose }) {
     <Modal large onClose={onClose}>
       <ModalTitle>Inspection</ModalTitle>
       <ModalContent>
-        <p className={classes.reportMeta}>
-          <strong>School:</strong> {schoolName} | <strong>Date:</strong>{" "}
-          {formatDate(date)} | <strong>Time:</strong> {formatTime(date)}
-        </p>
-
-        <Table suppressZebraStriping>
-          <TableHead>
-            <TableRowHead>
-              <TableCellHead dense>Area</TableCellHead>
-              <TableCellHead dense>Present/Count</TableCellHead>
-              <TableCellHead dense>Condition</TableCellHead>
-              <TableCellHead dense>Comments</TableCellHead>
-            </TableRowHead>
-          </TableHead>
-          <TableBody>
+        <DataTableToolbar>
+          <span>
+            <strong>School:</strong> {schoolName} | <strong>Date:</strong>{" "}
+            {formatDate(date)} | <strong>Time:</strong> {formatTime(date)}
+          </span>
+        </DataTableToolbar>
+        <DataTable>
+          <DataTableHead>
+            <DataTableRow>
+              <DataTableColumnHeader>Area</DataTableColumnHeader>
+              <DataTableColumnHeader>Present/Count</DataTableColumnHeader>
+              <DataTableColumnHeader>Condition</DataTableColumnHeader>
+              <DataTableColumnHeader>Comments</DataTableColumnHeader>
+            </DataTableRow>
+          </DataTableHead>
+          <DataTableBody>
             {INSPECTION_AREAS.map((area) => {
               const condition = area.condition ? values[area.condition] : null;
               return (
-                <TableRow key={area.label}>
-                  <TableCell dense className={classes.areaCell}>
+                <DataTableRow key={area.label}>
+                  <DataTableCell className={classes.areaCell}>
                     {area.label}
-                  </TableCell>
-                  <TableCell dense>
+                  </DataTableCell>
+                  <DataTableCell>
                     <PresentCell value={values[area.present]} />
-                  </TableCell>
-                  <TableCell dense>
+                  </DataTableCell>
+                  <DataTableCell>
                     {condition ? CONDITION_LABELS[condition] ?? condition : "–"}
-                  </TableCell>
+                  </DataTableCell>
                   {/* Programmet har ikke kommentarfelt ennå */}
-                  <TableCell dense>–</TableCell>
-                </TableRow>
+                  <DataTableCell>-</DataTableCell>
+                </DataTableRow>
               );
             })}
-          </TableBody>
-        </Table>
+          </DataTableBody>
+        </DataTable>
       </ModalContent>
       <ModalActions>
         <Button primary onClick={onClose}>

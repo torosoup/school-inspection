@@ -4,18 +4,18 @@ import {
   Pagination,
   SingleSelect,
   SingleSelectOption,
-  Table,
-  TableBody,
-  TableCell,
-  TableCellHead,
-  TableHead,
-  TableRow,
-  TableRowHead,
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableToolbar,
 } from "@dhis2/ui";
 import classes from "./VisitPlanner.module.css";
 import { InspectionReportModal } from "./InspectionReportModal";
 import { MoreFilters } from "./MoreFilters";
-import { pageCount, paginate } from "./utils";
+import { paginate } from "./utils";
 
 // Kobler status til CSS-klasse (farge)
 const STATUS_CLASS = {
@@ -67,7 +67,7 @@ export function InspectionsPanel({
     [inspections, selectedSchool]
   );
   const filtered = type === "all" ? all : all.filter((i) => i.type === type);
-  const rows = paginate(filtered, page, pageSize);
+  const { rows, currentPage, totalPages } = paginate(filtered, page, pageSize);
 
   return (
     <section className={classes.panel}>
@@ -78,7 +78,7 @@ export function InspectionsPanel({
         {selectedSchool ? selectedSchool.name : "Ingen skole valgt"}
       </div>
 
-      <div className={classes.filters}>
+      <DataTableToolbar className={classes.filters}>
         <div className={classes.select}>
           <SingleSelect
             dense
@@ -96,7 +96,7 @@ export function InspectionsPanel({
           </SingleSelect>
         </div>
         <MoreFilters />
-      </div>
+      </DataTableToolbar>
 
       {error ? (
         <p className={classes.empty}>Could not load inspections: {error.message}</p>
@@ -104,28 +104,28 @@ export function InspectionsPanel({
         <p className={classes.empty}>Loading inspections...</p>
       ) : selectedSchool ? (
         <>
-          <Table suppressZebraStriping>
-            <TableHead>
-              <TableRowHead>
-                <TableCellHead dense>Type</TableCellHead>
-                <TableCellHead dense>Inspection Date</TableCellHead>
-                <TableCellHead dense>Status</TableCellHead>
-                <TableCellHead dense align="right">
+          <DataTable>
+            <DataTableHead>
+              <DataTableRow>
+                <DataTableColumnHeader>Type</DataTableColumnHeader>
+                <DataTableColumnHeader>Inspection Date</DataTableColumnHeader>
+                <DataTableColumnHeader>Status</DataTableColumnHeader>
+                <DataTableColumnHeader align="right">
                   Report
-                </TableCellHead>
-              </TableRowHead>
-            </TableHead>
-            <TableBody>
+                </DataTableColumnHeader>
+              </DataTableRow>
+            </DataTableHead>
+            <DataTableBody>
               {rows.map((insp) => (
-                <TableRow key={insp.id}>
-                  <TableCell dense>{insp.type}</TableCell>
-                  <TableCell dense>{insp.date.slice(0, 10)}</TableCell>
-                  <TableCell dense>
+                <DataTableRow key={insp.id}>
+                  <DataTableCell>{insp.type}</DataTableCell>
+                  <DataTableCell>{insp.date.slice(0, 10)}</DataTableCell>
+                  <DataTableCell>
                     <span className={classes[STATUS_CLASS[insp.status]]}>
                       {insp.status}
                     </span>
-                  </TableCell>
-                  <TableCell dense align="right">
+                  </DataTableCell>
+                  <DataTableCell align="right">
                     {insp.status === "Complete" && (
                       <Button
                         small
@@ -135,16 +135,16 @@ export function InspectionsPanel({
                         View
                       </Button>
                     )}
-                  </TableCell>
-                </TableRow>
+                  </DataTableCell>
+                </DataTableRow>
               ))}
-            </TableBody>
-          </Table>
+            </DataTableBody>
+          </DataTable>
           <div className={classes.pagination}>
             <Pagination
-              page={page}
+              page={currentPage}
               pageSize={pageSize}
-              pageCount={pageCount(filtered.length, pageSize)}
+              pageCount={totalPages}
               total={filtered.length}
               onPageChange={setPage}
               onPageSizeChange={(size) => {

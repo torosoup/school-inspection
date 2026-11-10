@@ -6,17 +6,17 @@ import {
   SingleSelectOption,
   Tab,
   TabBar,
-  Table,
-  TableBody,
-  TableCell,
-  TableCellHead,
-  TableHead,
-  TableRow,
-  TableRowHead,
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableToolbar,
 } from "@dhis2/ui";
 import classes from "./VisitPlanner.module.css";
 import { MoreFilters } from "./MoreFilters";
-import { pageCount, paginate } from "./utils";
+import { paginate } from "./utils";
 
 // Venstre kolonne: liste/kart over skoler med Select/Deselect
 export function SchoolsPanel({
@@ -36,7 +36,7 @@ export function SchoolsPanel({
       reason === "all" ? schools : schools.filter((s) => s.reason === reason),
     [reason, schools]
   );
-  const rows = paginate(filtered, page, pageSize);
+  const { rows, currentPage, totalPages } = paginate(filtered, page, pageSize);
 
   return (
     <section className={classes.panel}>
@@ -51,7 +51,7 @@ export function SchoolsPanel({
         </Tab>
       </TabBar>
 
-      <div className={classes.filters}>
+      <DataTableToolbar className={classes.filters}>
         <div className={classes.select}>
           <SingleSelect
             dense
@@ -69,7 +69,7 @@ export function SchoolsPanel({
           </SingleSelect>
         </div>
         <MoreFilters />
-      </div>
+      </DataTableToolbar>
 
       {error ? (
         <p className={classes.empty}>Could not load schools: {error.message}</p>
@@ -77,27 +77,27 @@ export function SchoolsPanel({
         <p className={classes.empty}>Loading schools...</p>
       ) : activeTab === "list" ? (
         <>
-          <Table suppressZebraStriping>
-            <TableHead>
-              <TableRowHead>
-                <TableCellHead dense>Schools</TableCellHead>
-                <TableCellHead dense>Last inspection</TableCellHead>
-                <TableCellHead dense>Reason</TableCellHead>
-                <TableCellHead dense />
-              </TableRowHead>
-            </TableHead>
-            <TableBody>
+          <DataTable>
+            <DataTableHead>
+              <DataTableRow>
+                <DataTableColumnHeader>Schools</DataTableColumnHeader>
+                <DataTableColumnHeader>Last inspection</DataTableColumnHeader>
+                <DataTableColumnHeader>Reason</DataTableColumnHeader>
+                <DataTableColumnHeader />
+              </DataTableRow>
+            </DataTableHead>
+            <DataTableBody>
               {rows.map((school) => {
                 const isSelected = selectedSchool?.id === school.id;
                 return (
-                  <TableRow
+                  <DataTableRow
                     key={school.id}
-                    className={isSelected ? classes.selectedRow : undefined}
+                    selected={isSelected}
                   >
-                    <TableCell dense>{school.name}</TableCell>
-                    <TableCell dense>{school.lastInspection || "–"}</TableCell>
-                    <TableCell dense>{school.reason}</TableCell>
-                    <TableCell dense align="right">
+                    <DataTableCell>{school.name}</DataTableCell>
+                    <DataTableCell>{school.lastInspection || "–"}</DataTableCell>
+                    <DataTableCell>{school.reason}</DataTableCell>
+                    <DataTableCell align="right">
                       <Button
                         small
                         primary={!isSelected}
@@ -106,17 +106,17 @@ export function SchoolsPanel({
                       >
                         {isSelected ? "Deselect" : "Select"}
                       </Button>
-                    </TableCell>
-                  </TableRow>
+                    </DataTableCell>
+                  </DataTableRow>
                 );
               })}
-            </TableBody>
-          </Table>
+            </DataTableBody>
+          </DataTable>
           <div className={classes.pagination}>
             <Pagination
-              page={page}
+              page={currentPage}
               pageSize={pageSize}
-              pageCount={pageCount(filtered.length, pageSize)}
+              pageCount={totalPages}
               total={filtered.length}
               onPageChange={setPage}
               onPageSizeChange={(size) => {
