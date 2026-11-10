@@ -1,0 +1,85 @@
+import { useDataQuery } from "@dhis2/app-runtime";
+import { DISTRICT, PROGRAM_ID } from "./constants";
+import { useInspectionTypes } from "./dataStore/inspectionTypes";
+
+// All inspections (events) for every school in the district
+const inspectionsQuery = {
+  events: {
+    resource: "tracker/events",
+    params: {
+      program: PROGRAM_ID,
+      orgUnit: DISTRICT.id,
+      orgUnitMode: "DESCENDANTS",
+      fields:
+        "event,orgUnit,status,occurredAt,scheduledAt,dataValues[dataElement,value]",
+      paging: false,
+    },
+  },
+};
+
+// DHIS2 sends every value as text, so "3" becomes 3 and "true" becomes true
+function toValue(text) {
+  if (text === "true") return true;
+  if (text === "false") return false;
+  if (text !== "" && !isNaN(text)) return Number(text);
+  return text;
+}
+
+// One DHIS2 event -> one inspection in the shape our pages use
+function toInspection(event, getType) {
+  const dateTime = event.occurredAt ?? event.scheduledAt ?? "";
+
+  const values = {};
+  (event.dataValues ?? []).forEach(({ dataElement, value }) => {
+    values[dataElement] = toValue(value);
+  });
+
+  return {
+    id: event.event,
+    schoolId: event.orgUnit,
+    status: event.status, // SCHEDULE, OVERDUE, ACTIVE or COMPLETED
+    type: getType(event.event), // ROUTINE or FOLLOW_UP
+    date: dateTime.slice(0, 10), // "2026-09-15"
+    time: dateTime.slice(11, 16), // "09:00"
+    values, // { [data element id]: value }
+  };
+}
+
+// All inspections in the district, with their type from the dataStore
+export function useInspections() {
+  const { data, loading, error } = useDataQuery(inspectionsQuery);
+  const { getType, loading: typesLoading } = useInspectionTypes();
+
+  const events = data?.events?.instances ?? [];
+  const inspections = events.map((event) => toInspection(event, getType));
+
+  return { inspections, loading: loading || typesLoading, error };
+}
+
+// ---------- Helpers ----------
+
+export function inspectionsForSchool(inspections, schoolId) {
+  return inspections.filter((i) => i.schoolId === schoolId);
+}
+
+// The school's newest completed inspection, or undefined
+export function latestCompleted(inspections, schoolId) {
+  return inspectionsForSchool(inspections, schoolId)
+    .filter((i) => i.status === "COMPLETED")
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+}
+
+// For charts: one row per completed inspection, oldest first.
+// Each row looks like { date, [data element id]: value, ... }
+export function conditionsHistory(inspections, schoolId, dataElementIds) {
+  return inspectionsForSchool(inspections, schoolId)
+    .filter((i) => i.status === "COMPLETED")
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((i) => {
+      const row = { date: i.date };
+      dataElementIds.forEach((id) => {
+        row[id] = i.values[id];
+      });
+      return row;
+    });
+}
