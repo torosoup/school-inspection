@@ -371,6 +371,18 @@ export const conditionHistory = (inspections, schoolId, dataElementId) =>
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((i) => ({ date: i.date, value: i.values[dataElementId], dummy: i.dummy }))
 
+export const conditionsHistory = (inspections, schoolId, dataElementIds) =>
+  inspections
+    .filter((i) => i.schoolId === schoolId && i.status === 'COMPLETED')
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((i) => {
+      const row = { date: i.date }
+      dataElementIds.forEach((id) => {
+        row[id] = i.values[id]
+      })
+      return row
+    })
+
 export const censusFor = (schoolId) => census[schoolId] ?? null
 
 export const goalsFor = (inspectionId) => goals[inspectionId] ?? null
