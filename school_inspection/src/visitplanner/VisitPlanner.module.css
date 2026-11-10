@@ -5,8 +5,7 @@
 .page {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 32px 24px;
+    gap: 5px;
     color: #212934;
 }
 
@@ -14,12 +13,6 @@
     margin: 0;
     font-size: 1.5rem;
     font-weight: 500;
-}
-
-@media (max-width: 600px) {
-    .page {
-        padding: 24px 16px;
-    }
 }
 
 .meta {
@@ -72,7 +65,12 @@
 }
 
 .schoolBanner {
-    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-sizing: border-box;
+    height: 48px;
+    padding: 0 10px;
     font-size: 13px;
     background: #dfeeed;
 }

@@ -15,7 +15,6 @@ import {
   DataTableToolbar,
 } from "@dhis2/ui";
 import classes from "./VisitPlanner.module.css";
-import { MoreFilters } from "./MoreFilters";
 import { paginate } from "./utils";
 
 // Venstre kolonne: liste/kart over skoler med Select/Deselect
@@ -68,7 +67,6 @@ export function SchoolsPanel({
             ))}
           </SingleSelect>
         </div>
-        <MoreFilters />
       </DataTableToolbar>
 
       {error ? (

@@ -14,7 +14,6 @@ import {
 } from "@dhis2/ui";
 import classes from "./VisitPlanner.module.css";
 import { InspectionReportModal } from "./InspectionReportModal";
-import { MoreFilters } from "./MoreFilters";
 import { paginate } from "./utils";
 
 // Kobler status til CSS-klasse (farge)
@@ -95,7 +94,6 @@ export function InspectionsPanel({
             ))}
           </SingleSelect>
         </div>
-        <MoreFilters />
       </DataTableToolbar>
 
       {error ? (
