@@ -12,3 +12,8 @@
   justify-content: center;
   margin: 16px 0;
 }
+
+.selection {
+  display: flex;
+  gap: 8px;
+}

@@ -5,7 +5,8 @@ import {
   DropdownButton,
   Button,
   FlyoutMenu,
-  MenuItem
+  MenuItem,
+  Checkbox,
 } from "@dhis2/ui";
 import { Essential } from './components/essential/Essential';
 import { OverTimeCard } from './components/over_time/OverTimeChart';
@@ -20,6 +21,7 @@ export function Analytics() {
 	const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections()
 	const [schoolId, setSchoolId] = useState(null)
 	const [menuOpen, setMenuOpen] = useState(false)
+	const [onlyInspected, setOnlyInspected] = useState(true)
 
 	const error = schoolsError || inspectionsError
 	if (error) {
@@ -29,8 +31,13 @@ export function Analytics() {
 		return <p>Loading...</p>
 	}
 
+	// filter for schools with inspection
+	const shownSchools = onlyInspected
+	? schools.filter((s) => inspectionsForSchool(inspections, s.id).length > 0)
+	: schools
+
 	// Until a school is picked, show the first one
-	const school = schools.find((s) => s.id === schoolId) ?? schools[0]
+	const school = shownSchools.find((s) => s.id === schoolId) ?? shownSchools[0]
 	if (!school) {
 		return <p>No schools found in {DISTRICT.name}.</p>
 	}
@@ -44,12 +51,13 @@ export function Analytics() {
 		<>
 		<div>
 			<h1 className={classes.title}>Inspection Analytics: {school.name}</h1>
-			<DropdownButton
+			<div className={classes.selection}>
+				<DropdownButton
 					open = { menuOpen }
 					onClick={({ open }) => setMenuOpen(open) }
 					component={
 						<FlyoutMenu maxHeight="400px">
-							{schools.map((s) => (
+							{shownSchools.map((s) => (
 								<MenuItem
 									key={s.id}
 									label={s.name}
@@ -61,9 +69,15 @@ export function Analytics() {
 							))}
 						</FlyoutMenu>
 					}
-			>
-				Change school
-			</DropdownButton>
+				>
+					Change school
+				</DropdownButton>
+				<Checkbox
+					label="Only schools with inspections"
+					checked={onlyInspected}
+					onChange={({ checked }) => setOnlyInspected(checked)}
+				/>
+			</div>
 			<Button>Create report for head teacher</Button>
 		</div>
 
