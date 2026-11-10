@@ -64,7 +64,11 @@ export function InspectionReportModal({ inspection, schoolName, onClose }) {
                     <PresentCell value={values[area.present]} />
                   </DataTableCell>
                   <DataTableCell>
-                    {condition ? CONDITION_LABELS[condition] ?? condition : "–"}
+                    {!condition
+                      ? "–"
+                      : area.conditionSuffix
+                        ? `${condition} ${area.conditionSuffix}`
+                        : CONDITION_LABELS[condition] ?? condition}
                   </DataTableCell>
                   {/* Programmet har ikke kommentarfelt ennå */}
                   <DataTableCell>-</DataTableCell>
