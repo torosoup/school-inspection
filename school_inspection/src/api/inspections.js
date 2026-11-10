@@ -50,7 +50,8 @@ export function useInspections() {
   const { data, loading, error } = useDataQuery(inspectionsQuery);
   const { getType, loading: typesLoading } = useInspectionTypes();
 
-  const events = data?.events?.instances ?? [];
+  // With paging: false, DHIS2 puts the list in "events" (with paging it's "instances")
+  const events = data?.events?.events ?? data?.events?.instances ?? [];
   const inspections = events.map((event) => toInspection(event, getType));
 
   return { inspections, loading: loading || typesLoading, error };

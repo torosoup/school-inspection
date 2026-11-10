@@ -48,7 +48,7 @@ export function Analytics() {
 					open = { menuOpen }
 					onClick={({ open }) => setMenuOpen(open) }
 					component={
-						<FlyoutMenu>
+						<FlyoutMenu maxHeight="400px">
 							{schools.map((s) => (
 								<MenuItem
 									key={s.id}
