@@ -15,6 +15,10 @@ import {
 import classes from "./VisitPlanner.module.css";
 import { InspectionReportModal } from "./InspectionReportModal";
 import { paginate } from "./utils";
+import {
+  INSPECTION_TYPE_LABELS,
+  useInspectionTypes,
+} from "../api/dataStore/inspectionTypes";
 
 // Kobler status til CSS-klasse (farge)
 const STATUS_CLASS = {
@@ -42,6 +46,7 @@ export function InspectionsPanel({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [viewing, setViewing] = useState(null);
+  const { getType, loading: typesLoading } = useInspectionTypes();
 
   // Ny skole valgt → tilbake til side 1
   useEffect(() => setPage(1), [selectedSchool]);
@@ -53,7 +58,7 @@ export function InspectionsPanel({
         .map((inspection) => ({
           ...inspection,
           id: inspection.event,
-          type: "Routine",
+          type: INSPECTION_TYPE_LABELS[getType(inspection.event)],
           date: inspection.occurredAt ?? inspection.scheduledAt ?? "",
           status: STATUS_LABELS[inspection.status] ?? inspection.status,
           values: Object.fromEntries(
@@ -63,7 +68,7 @@ export function InspectionsPanel({
             ])
           ),
         })),
-    [inspections, selectedSchool]
+    [inspections, selectedSchool, getType]
   );
   const filtered = type === "all" ? all : all.filter((i) => i.type === type);
   const { rows, currentPage, totalPages } = paginate(filtered, page, pageSize);
@@ -74,7 +79,7 @@ export function InspectionsPanel({
 
       <div className={classes.schoolBanner}>
         <strong>School:</strong>{" "}
-        {selectedSchool ? selectedSchool.name : "Ingen skole valgt"}
+        {selectedSchool ? selectedSchool.name : "No school selected"}
       </div>
 
       <DataTableToolbar className={classes.filters}>
@@ -89,7 +94,7 @@ export function InspectionsPanel({
             }}
           >
             <SingleSelectOption label="All" value="all" />
-            {["Routine", "Follow-up"].map((t) => (
+            {Object.values(INSPECTION_TYPE_LABELS).map((t) => (
               <SingleSelectOption key={t} label={t} value={t} />
             ))}
           </SingleSelect>
@@ -98,7 +103,7 @@ export function InspectionsPanel({
 
       {error ? (
         <p className={classes.empty}>Could not load inspections: {error.message}</p>
-      ) : loading ? (
+      ) : loading || typesLoading ? (
         <p className={classes.empty}>Loading inspections...</p>
       ) : selectedSchool ? (
         <>
@@ -153,7 +158,7 @@ export function InspectionsPanel({
           </div>
         </>
       ) : (
-        <p className={classes.empty}>Velg en skole for å se inspeksjoner.</p>
+        <p className={classes.empty}>Select a school to see its inspections.</p>
       )}
 
       {viewing && (

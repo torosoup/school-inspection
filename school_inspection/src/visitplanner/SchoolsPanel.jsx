@@ -128,7 +128,7 @@ export function SchoolsPanel({
         <div className={classes.mapWrapper}>
           <h3 className={classes.mapTitle}>Map</h3>
           {/* TODO: bytt ut med react-leaflet + skolenes koordinater fra API */}
-          <div className={classes.mapPlaceholder}>Kartet kommer her</div>
+          <div className={classes.mapPlaceholder}>Map coming soon</div>
         </div>
       )}
     </section>

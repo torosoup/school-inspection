@@ -40,8 +40,25 @@ export function VisitPlanner() {
     inspections.loading || (Boolean(districtId) && !inspections.called);
 
   const schoolRows = useMemo(() => {
-    const events = eventList(inspections.data);
+    // Only completed inspections count as "last inspection"
+    const events = eventList(inspections.data).filter(
+      (event) => event.status === "COMPLETED"
+    );
     const latestBySchool = new Map();
+
+    // Inspected within the last 6 months -> follow-up is due
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
+    function reasonFor(latest) {
+      if (!latest) {
+        return "No previous inspection";
+      }
+      if (new Date(latest.occurredAt) > sixMonthsAgo) {
+        return "Follow-up due";
+      }
+      return "Routine due";
+    }
 
     events.forEach((event) => {
       const current = latestBySchool.get(event.orgUnit);
@@ -56,7 +73,7 @@ export function VisitPlanner() {
         id: school.id,
         name: school.displayName,
         lastInspection: latest?.occurredAt?.slice(0, 10) ?? "",
-        reason: latest ? "Routine due" : "No previous inspection",
+        reason: reasonFor(latest),
       };
     });
   }, [inspections.data, schools.data]);
