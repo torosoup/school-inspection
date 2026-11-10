@@ -5,11 +5,19 @@ import { InspectionsPanel } from "./InspectionsPanel";
 //import { PlanInspection } from "./PlanInspection";
 import { DISTRICT } from "../api/constants";
 import { useSchools } from "../api/schools";
-import { latestCompleted, useInspections } from "../api/inspections";
+import {
+  inspectionsForSchool,
+  latestCompleted,
+  useInspections,
+} from "../api/inspections";
 import { formatDate, formatTime, useNow } from "./utils";
 
-// Why the school should be inspected, based on its newest completed inspection
-function reasonFor(latest) {
+// Why the school should be inspected.
+// latest = newest completed inspection, hasUnfinished = one was started but not completed
+function reasonFor(latest, hasUnfinished) {
+  if (hasUnfinished) {
+    return "Unfinished";
+  }
   if (!latest) {
     return "No previous inspection";
   }
@@ -30,11 +38,13 @@ export function VisitPlanner() {
   const inspections = useInspections();
 
   const schoolRows = schools.schools.map((school) => {
-    const latest = latestCompleted(inspections.inspections, school.id);
+    const forSchool = inspectionsForSchool(inspections.inspections, school.id);
+    const latest = latestCompleted(forSchool, school.id);
+    const hasUnfinished = forSchool.some((i) => i.status === "ACTIVE");
     return {
       ...school,
       lastInspection: latest?.date ?? "",
-      reason: reasonFor(latest),
+      reason: reasonFor(latest, hasUnfinished),
     };
   });
 
