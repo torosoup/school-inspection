@@ -8,7 +8,8 @@ import {
   IconQuestion16
 } from "@dhis2/ui";
 
-import { dummyInspections, DE, SCHOOLS } from '../../../api/dummyData'
+import { DE } from '../../../api/constants'
+import { latestCompleted } from '../../../api/inspections'
 
 // Which items can be picked, and their display names
 const ITEMS = [
@@ -19,11 +20,9 @@ const ITEMS = [
     { label: 'Anti-bullying policy', id: DE.antiBullying },
 ]
 
-export function Essential({ schoolId }) {
+export function Essential({ inspections, schoolId }) {
     // Latest completed inspection for the school
-    const inspection = dummyInspections
-        .filter((i) => i.schoolId === schoolId && i.status === 'COMPLETED')
-        .sort((a, b) => b.date.localeCompare(a.date))[0]
+    const inspection = latestCompleted(inspections, schoolId)
 
     return (
         <div className={classes.container}>

@@ -12,7 +12,8 @@ import {
     ResponsiveContainer,
 } from 'recharts'
 import { Card, MultiSelectField, MultiSelectOption } from '@dhis2/ui'
-import { dummyInspections, conditionsHistory, DE } from '../../../api/dummyData'
+import { CONDITION_LABELS, DE } from '../../../api/constants'
+import { conditionsHistory } from '../../../api/inspections'
 
 
 // Which items can be picked, and their display names
@@ -26,8 +27,6 @@ const ITEMS = [
     { label: 'Toilets', id: DE.toiletsCondition },
 ]
 
-const LEVELS = { 1: 'Inadequate', 2: 'Needs improvement', 3: 'Good', 4: 'Outstanding' }
-
 const COLORS = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2']
 
 
@@ -37,9 +36,9 @@ function Chart({ data, items, minimum = 3 }) {
             <LineChart data={data} margin={{ top: 20, right: 15 }}>
                 <CartesianGrid />
                 <XAxis dataKey="date" tickMargin={10} />
-                <YAxis domain={[1, 4]} ticks={[1, 2, 3, 4]} tickFormatter={(v) => LEVELS[v]} width={130} />
+                <YAxis domain={[1, 4]} ticks={[1, 2, 3, 4]} tickFormatter={(v) => CONDITION_LABELS[v]} width={130} />
                 <ReferenceLine y={minimum} strokeDasharray="4 4" label="Minimum" />
-                <Tooltip formatter={(v) => LEVELS[v]} />
+                <Tooltip formatter={(v) => CONDITION_LABELS[v]} />
                 <Legend />
                 {items.map((id, index) => (
                     <Line
@@ -58,12 +57,12 @@ function Chart({ data, items, minimum = 3 }) {
     )
 }
 
-export function OverTimeCard({ schoolId }) {
+export function OverTimeCard({ inspections, schoolId }) {
     const [items, setItems] = useState([ITEMS[0].id])
 
     // Recalculated whenever the school or the picked item changes
     // Each element will have this structure: {date:"", conditionIDs:""++}
-    const data = conditionsHistory(dummyInspections, schoolId, items)
+    const data = conditionsHistory(inspections, schoolId, items)
 
     return (
         <div className={classes.container}>

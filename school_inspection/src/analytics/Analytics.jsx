@@ -10,38 +10,51 @@ import {
 import { Essential } from './components/essential/Essential';
 import { OverTimeCard } from './components/over_time/OverTimeChart';
 import { ThresholdCard } from './components/threshold/ThresholdChart';
-import { SCHOOLS, DISTRICT, dummyInspections, latestCompleted, inspectionsForSchool } from '../api/dummyData'
-
-const schools = [
-	{ label:"Albion LBS", id:SCHOOLS.albion },
-	{ label:"Atta Awun Islamic LBS", id:SCHOOLS.attaAwun },
-	{ label:"Bethel LBS", id:SCHOOLS.bethel },
-]
+import { DISTRICT } from '../api/constants'
+import { useSchools } from '../api/schools'
+import { useInspections, latestCompleted, inspectionsForSchool } from '../api/inspections'
 
 
 export function Analytics() {
-	const [school, setSchool] = useState(schools[0])
+	const { schools, loading: schoolsLoading, error: schoolsError } = useSchools()
+	const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections()
+	const [schoolId, setSchoolId] = useState(null)
 	const [menuOpen, setMenuOpen] = useState(false)
-	const lastInspection = latestCompleted(dummyInspections, school.id)
-	const completedCount = inspectionsForSchool(dummyInspections, school.id)
-    .filter((i) => i.status === 'COMPLETED')
-    .length
+
+	const error = schoolsError || inspectionsError
+	if (error) {
+		return <p>Could not load data: {error.message}</p>
+	}
+	if (schoolsLoading || inspectionsLoading) {
+		return <p>Loading...</p>
+	}
+
+	// Until a school is picked, show the first one
+	const school = schools.find((s) => s.id === schoolId) ?? schools[0]
+	if (!school) {
+		return <p>No schools found in {DISTRICT.name}.</p>
+	}
+
+	const lastInspection = latestCompleted(inspections, school.id)
+	const completedCount = inspectionsForSchool(inspections, school.id)
+		.filter((i) => i.status === 'COMPLETED')
+		.length
 
 	return (
 		<>
 		<div>
-			<h1 className={classes.title}>Inspection Analytics: {school.label}</h1>
+			<h1 className={classes.title}>Inspection Analytics: {school.name}</h1>
 			<DropdownButton
 					open = { menuOpen }
 					onClick={({ open }) => setMenuOpen(open) }
 					component={
 						<FlyoutMenu>
-							{Object.values(schools).map((school) => (
+							{schools.map((s) => (
 								<MenuItem
-									key={school.label}
-									label={school.label}
+									key={s.id}
+									label={s.name}
 									onClick={() => {
-										setSchool(school)
+										setSchoolId(s.id)
 										setMenuOpen(false)
 									}}
 								/>
@@ -60,9 +73,9 @@ export function Analytics() {
 			<span><b>Completed:</b> {completedCount}</span>
 		</div>
 
-		<Essential schoolId={school.id}/>
-		<OverTimeCard schoolId={school.id}/>
-		<ThresholdCard schoolId={school.id}/>
+		<Essential inspections={inspections} schoolId={school.id}/>
+		<OverTimeCard inspections={inspections} schoolId={school.id}/>
+		<ThresholdCard inspections={inspections} schoolId={school.id}/>
 
 		</>
 	);

@@ -1,6 +1,7 @@
 import React from 'react'
 import classes from "./ThresholdChart.module.css";
-import { dummyInspections, DE, conditionName, latestCompleted } from '../../../api/dummyData'
+import { CONDITION_LABELS, DE } from '../../../api/constants'
+import { latestCompleted } from '../../../api/inspections'
 import {
   Card,
 colors,
@@ -47,7 +48,7 @@ function conditionRow(item, values) {
         ...row,
         percent: value * 25,
         status: met ? 'met' : 'notMet',
-        text: `${met ? 'Met' : 'Not met'} · ${conditionName(value)} (${value} of 4)`,
+        text: `${met ? 'Met' : 'Not met'} · ${CONDITION_LABELS[value]} (${value} of 4)`,
     }
 }
 
@@ -91,8 +92,8 @@ function Row({ label, percent, marker, status, text }) {
 }
 
 
-function ThresholdChart({ schoolId }) {
-    const inspection = latestCompleted(dummyInspections, schoolId)
+function ThresholdChart({ inspections, schoolId }) {
+    const inspection = latestCompleted(inspections, schoolId)
 
     if (!inspection) {
         return <Card><p className={classes.content}>No completed inspection yet.</p></Card>
@@ -114,13 +115,13 @@ function ThresholdChart({ schoolId }) {
 }
 
 
-export function ThresholdCard({ schoolId }) {
+export function ThresholdCard({ inspections, schoolId }) {
     return (
         <div className={classes.container}>
             <Card>
                 <div className={classes.content}>
                     <h2 className={classes.title} >Aganist minimum standard</h2>
-                    <ThresholdChart schoolId={schoolId}/>
+                    <ThresholdChart inspections={inspections} schoolId={schoolId}/>
                 </div>
             </Card>
         </div>
