@@ -32,11 +32,11 @@ function MyApp() {
         {activePage === "Analytics" && <Analytics />}
         {activePage === "Inspection" && (<Inspection activePageHandler={activePageHandler} />)}
         {activePage === "InspectionForm" && (
-        <InspectionForm
-          inspection={selectedInspection}
+          <InspectionForm
+            inspection={selectedInspection}
             onCancel={() => activePageHandler("Inspection")}
-            onReview={() => activePageHandler("Inspection")} // placeholder until the Review step exists
-        />
+            onFinish={() => activePageHandler("Inspection")}
+          />
         )}
       </div>
     </div>

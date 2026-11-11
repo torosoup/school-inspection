@@ -8,10 +8,26 @@ import {
 } from "@dhis2/ui";
 import classes from "./InspectionContent.module.css";
 
-export function Table({ columns, rows, rowKey, rowProps, emptyMessage }) {
+export function Table({ columns, rows, rowKey, rowProps, emptyMessage, columnGroups }) {
   return (
     <DataTable className={classes.table}>
       <DataTableHead>
+        {columnGroups && (
+          <DataTableRow>
+            {columnGroups.map((group) => (
+              <DataTableCell
+                key={group.key ?? group.label}
+                tag="th"
+                scope="colgroup"
+                colSpan={String(group.colSpan)}
+                align="center"
+                backgroundColor="#cbe5ff"
+              >
+                {group.label}
+              </DataTableCell>
+            ))}
+          </DataTableRow>
+        )}
         <DataTableRow>
           {columns.map((column) => (
             <DataTableCell
@@ -38,7 +54,11 @@ export function Table({ columns, rows, rowKey, rowProps, emptyMessage }) {
         {rows.map((row) => (
           <DataTableRow key={rowKey(row)} {...rowProps?.(row)}>
             {columns.map((column) => (
-              <DataTableCell key={column.key} align={column.cellAlign}>
+              <DataTableCell
+                key={column.key}
+                align={column.cellAlign}
+                {...column.cellProps?.(row)}
+              >
                 {column.render ? column.render(row) : row[column.key]}
               </DataTableCell>
             ))}
