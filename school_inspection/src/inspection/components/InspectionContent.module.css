@@ -1,0 +1,92 @@
+.title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.subtitle {
+  margin: 4px 0 16px;
+  color: #4a5768;
+  font-size: 13px;
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0;
+}
+
+.form {
+  padding: 16px;
+  border: 1px solid #e8edf2;
+  background: #ffffff;
+}
+
+.filter {
+  width: 200px;
+  margin-bottom: 8px;
+}
+
+.placeholder {
+  padding: 24px;
+  color: #6c7787;
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.table {
+  width: 100%;
+}
+
+.list {
+  background: #ffffff;
+}
+
+.toolbar {
+  align-items: center;
+  justify-content: space-between;
+  min-height: 57px;
+}
+
+.selectionInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pagination {
+  padding: 12px;
+  border: 1px solid #e8edf2;
+  border-top: none;
+  color: #4a5768;
+  font-size: 12px;
+  text-align: right;
+}
+
+.list .startButton,
+.list .startButton:focus {
+  background-color: #d8ece9;
+}
+
+.list .startButton:hover {
+  background-color: #c6e2de;
+}
+
+.list .continueButton,
+.list .continueButton:focus {
+  background-color: #fde8b3;
+}
+
+.list .continueButton:hover {
+  background-color: #fbdd93;
+}
+
+@media (max-width: 700px) {
+  .form {
+    padding: 8px;
+  }
+}

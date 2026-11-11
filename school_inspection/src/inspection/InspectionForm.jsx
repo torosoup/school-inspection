@@ -4,28 +4,30 @@ import {
     ButtonStrip,
     Checkbox,
     Input,
+    Pagination,
+    SegmentedControl,
     SingleSelect,
     SingleSelectOption,
-    Tab,
-    TabBar,
-    Table,
-    TableBody,
-    TableCell,
-    TableCellHead,
-    TableHead,
-    TableRow,
-    TableRowHead,
 } from '@dhis2/ui'
+import { Filter } from './components/Filter'
+import { Table } from './components/Table'
+import { Toolbar } from './components/Toolbar'
+import classes from './components/InspectionContent.module.css'
+
+const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
+const CONDITIONS = ['Outstanding', 'Good', 'Needs Improvements', 'Inadequate']
+const PAGE_SIZE = 6
+const TABS = [
+    { label: 'Inspection', value: 'inspection' },
+    { label: 'Review', value: 'review' },
+    { label: 'Priority Areas', value: 'priority' },
+]
 
 // ---------------------------------------------------------------------------
 // DUMMY DATA – replace with data from the DHIS2 API later.
 // Each area will map to ONE data element in the inspection program stage:
 //   area.id  ->  dataElement id (placeholder ids for now)
 // ---------------------------------------------------------------------------
-const CONDITIONS = ['Outstanding', 'Good', 'Needs Improvements', 'Inadequate']
-
-const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
-
 const DUMMY_SCHOOL = { name: 'Atta Awun Islamic LBS', district: 'A district' }
 
 const DUMMY_AREAS = [
@@ -45,22 +47,95 @@ const DUMMY_AREAS = [
 // Props are optional so the page also works standalone with dummy data.
 // ---------------------------------------------------------------------------
 export function InspectionForm({
-    school = DUMMY_SCHOOL,
+    school,
+    inspection,
     initialAreas = DUMMY_AREAS,
     onCancel = () => console.log('Cancel clicked'),
     onReview = (payload) => console.log('Review clicked', payload),
 }) {
     const [activeTab, setActiveTab] = useState('inspection')
-    const [typeFilter, setTypeFilter] = useState('All')
     const [areas, setAreas] = useState(initialAreas)
+    const [typeFilter, setTypeFilter] = useState('All')
+    const [requestedPage, setRequestedPage] = useState(1)
 
     const visibleAreas = useMemo(
-        () => areas.filter((a) => typeFilter === 'All' || a.type === typeFilter),
+        () => areas.filter((area) => typeFilter === 'All' || area.type === typeFilter),
         [areas, typeFilter]
     )
+    const pageCount = Math.max(1, Math.ceil(visibleAreas.length / PAGE_SIZE))
+    const page = Math.min(requestedPage, pageCount)
+    const pageAreas = visibleAreas.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+
+    function handleTabChange(value) {
+        setActiveTab(value)
+        setRequestedPage(1)
+    }
 
     const updateArea = (id, changes) =>
         setAreas((prev) => prev.map((a) => (a.id === id ? { ...a, ...changes } : a)))
+
+    const displaySchool = school ?? {
+        ...DUMMY_SCHOOL,
+        name: inspection?.school ?? DUMMY_SCHOOL.name,
+    }
+
+    const columns = [
+        { key: 'name', label: 'Area' },
+        {
+            key: 'presence',
+            label: 'Present/ Count',
+            width: '100px',
+            render: (area) => area.usesCount ? (
+                <Input
+                    dense
+                    type="number"
+                    min="0"
+                    value={String(area.count)}
+                    onChange={({ value }) => updateArea(area.id, {
+                        count: Number(value),
+                        present: Number(value) > 0,
+                    })}
+                />
+            ) : (
+                <Checkbox
+                    checked={area.present}
+                    onChange={({ checked }) => updateArea(area.id, {
+                        present: checked,
+                        condition: checked ? area.condition : '',
+                    })}
+                />
+            ),
+        },
+        {
+            key: 'condition',
+            label: 'Condition',
+            width: '150px',
+            render: (area) => (
+                <SingleSelect
+                    dense
+                    disabled={!area.present}
+                    selected={area.condition}
+                    onChange={({ selected }) => updateArea(area.id, { condition: selected })}
+                >
+                    {CONDITIONS.map((condition) => (
+                        <SingleSelectOption key={condition} value={condition} label={condition} />
+                    ))}
+                </SingleSelect>
+            ),
+        },
+        {
+            key: 'comment',
+            label: 'Comments',
+            render: (area) => (
+                <Input
+                    dense
+                    placeholder="Write comment here"
+                    value={area.comment}
+                    onChange={({ value }) => updateArea(area.id, { comment: value })}
+                />
+            ),
+        },
+    ]
 
     // Placeholder: later this will build the dataValues array for the DHIS2 event
     const buildDataValues = () =>
@@ -70,138 +145,73 @@ export function InspectionForm({
         }))
 
     return (
-        <div style={styles.page}>
-            <h1 style={styles.title}>Routine Inspection</h1>
-            <p style={styles.subtitle}>
-                <strong>School:</strong> {school.name} | <strong>District:</strong> {school.district}
+        <div>
+            <h1 className={classes.title}>Routine Inspection</h1>
+            <p className={classes.subtitle}>
+                <strong>School:</strong> {displaySchool.name} | <strong>District:</strong> {displaySchool.district}
             </p>
 
-            <div style={styles.card}>
-                <div style={styles.tabWrap}>
-                    <TabBar>
-                        <Tab selected={activeTab === 'inspection'} onClick={() => setActiveTab('inspection')}>Inspection</Tab>
-                        <Tab selected={activeTab === 'review'} onClick={() => setActiveTab('review')}>Review</Tab>
-                        <Tab selected={activeTab === 'priority'} onClick={() => setActiveTab('priority')}>Priority Areas</Tab>
-                    </TabBar>
-                </div>
-
-                {activeTab === 'inspection' && (
-                    <>
-                        <h2 style={styles.sectionTitle}>Inspection Areas</h2>
-
-                        <div style={styles.filter}>
-                            <SingleSelect
-                                dense
-                                prefix="Type"
-                                selected={typeFilter}
-                                onChange={({ selected }) => setTypeFilter(selected)}
-                            >
-                                {AREA_TYPES.map((t) => (
-                                    <SingleSelectOption key={t} value={t} label={t} />
-                                ))}
-                            </SingleSelect>
-                        </div>
-
-                        <Table>
-                            <TableHead>
-                                <TableRowHead>
-                                    <TableCellHead>Area</TableCellHead>
-                                    <TableCellHead>Present/ Count</TableCellHead>
-                                    <TableCellHead>Condition</TableCellHead>
-                                    <TableCellHead>Comments</TableCellHead>
-                                </TableRowHead>
-                            </TableHead>
-                            <TableBody>
-                                {visibleAreas.map((area) => (
-                                    <TableRow key={area.id}>
-                                        <TableCell>{area.name}</TableCell>
-
-                                        <TableCell>
-                                            {area.usesCount ? (
-                                                <Input
-                                                    dense
-                                                    type="number"
-                                                    min="0"
-                                                    value={String(area.count)}
-                                                    onChange={({ value }) =>
-                                                        updateArea(area.id, {
-                                                            count: Number(value),
-                                                            present: Number(value) > 0,
-                                                        })
-                                                    }
-                                                />
-                                            ) : (
-                                                <Checkbox
-                                                    checked={area.present}
-                                                    onChange={({ checked }) =>
-                                                        updateArea(area.id, {
-                                                            present: checked,
-                                                            // not present -> no condition can be given
-                                                            condition: checked ? area.condition : '',
-                                                        })
-                                                    }
-                                                />
-                                            )}
-                                        </TableCell>
-
-                                        <TableCell>
-                                            <SingleSelect
-                                                dense
-                                                disabled={!area.present}
-                                                selected={area.condition}
-                                                onChange={({ selected }) => updateArea(area.id, { condition: selected })}
-                                            >
-                                                {CONDITIONS.map((c) => (
-                                                    <SingleSelectOption key={c} value={c} label={c} />
-                                                ))}
-                                            </SingleSelect>
-                                        </TableCell>
-
-                                        <TableCell>
-                                            <Input
-                                                dense
-                                                placeholder="Write comment here"
-                                                value={area.comment}
-                                                onChange={({ value }) => updateArea(area.id, { comment: value })}
-                                            />
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-
-                        {/* Placeholder pagination footer (wireframe) */}
-                        <div style={styles.pagination}>
-                            Page 1 of 1, Items 1-{visibleAreas.length} of {visibleAreas.length}
-                        </div>
-                    </>
-                )}
-
-                {activeTab === 'review' && <p style={styles.placeholder}>Review tab – placeholder</p>}
-                {activeTab === 'priority' && <p style={styles.placeholder}>Priority Areas tab – placeholder</p>}
+            <div className={classes.tabs}>
+                <SegmentedControl
+                    ariaLabel="Inspection form"
+                    options={TABS}
+                    selected={activeTab}
+                    onChange={({ value }) => handleTabChange(value)}
+                />
             </div>
 
-            <div style={styles.footer}>
+            {activeTab === "inspection" && (
+                <div className={classes.list}>
+                    <Toolbar>
+                        <Filter
+                            label="Type"
+                            inputWidth="160px"
+                            options={AREA_TYPES.map((type) => ({ value: type, label: type }))}
+                            selected={typeFilter}
+                            onChange={(value) => {
+                                setTypeFilter(value)
+                                setRequestedPage(1)
+                            }}
+                        />
+                    </Toolbar>
+                    <Table
+                        columns={columns}
+                        rows={pageAreas}
+                        rowKey={(area) => area.id}
+                        emptyMessage="No inspection areas to show."
+                    />
+                    <div className={classes.pagination}>
+                        <Pagination
+                            hidePageSizeSelect
+                            page={page}
+                            pageCount={pageCount}
+                            pageSize={PAGE_SIZE}
+                            total={visibleAreas.length}
+                            onPageChange={setRequestedPage}
+                        />
+                    </div>
+                </div>
+            )}
+
+            {activeTab === "review" && (
+                <div className={classes.form}>
+                    <p className={classes.placeholder}>Review tab – placeholder</p>
+                </div>
+            )}
+            {activeTab === "priority" && (
+                <div className={classes.form}>
+                    <p className={classes.placeholder}>Priority Areas tab – placeholder</p>
+                </div>
+            )}
+
+            <div className={classes.footer}>
                 <ButtonStrip>
                     <Button destructive secondary onClick={onCancel}>Cancel</Button>
                     <Button primary onClick={() => onReview(buildDataValues())}>Review</Button>
                 </ButtonStrip>
             </div>
         </div>
-    )
-}
-
-const styles = {
-    page: { padding: '16px 24px' },
-    title: { margin: 0, fontSize: 24, fontWeight: 500 },
-    subtitle: { margin: '4px 0 16px', fontSize: 13, color: '#4a5768' },
-    card: { border: '1px dashed #a0adba', borderRadius: 4, padding: 16, background: '#fff' },
-    tabWrap: { display: 'flex', justifyContent: 'center', marginBottom: 12 },
-    sectionTitle: { fontSize: 18, fontWeight: 600, margin: '8px 0' },
-    filter: { width: 160, marginBottom: 8 },
-    pagination: { textAlign: 'right', fontSize: 12, color: '#4a5768', marginTop: 8 },
-    placeholder: { padding: 24, color: '#6c7787' },
-    footer: { display: 'flex', justifyContent: 'center', marginTop: 24 },
+    );
 }
 
 export default InspectionForm
