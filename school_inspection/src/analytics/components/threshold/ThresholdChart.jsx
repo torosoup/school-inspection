@@ -120,7 +120,7 @@ export function ThresholdCard({ inspections, schoolId }) {
         <div className={classes.container}>
             <Card>
                 <div className={classes.content}>
-                    <h2 className={classes.title} >Aganist minimum standard</h2>
+                    <h2 className={classes.title} >Against minimum standard</h2>
                     <ThresholdChart inspections={inspections} schoolId={schoolId}/>
                 </div>
             </Card>
