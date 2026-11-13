@@ -28,7 +28,7 @@ const STYLE = {
     met: { color: colors.green600, icon: <IconCheckmark16 color={colors.green600} /> },
     notMet: { color: colors.red600, icon: <IconCross16 color={colors.red600} /> },
     noData: { color: colors.grey500, icon: null },
-    invalid: { color: colors.grey500, icon: null },
+    invalid: { color: colors.grey900, icon: null },
 }
 
 // Helperfunction for creating condition row (1–4 scale)
