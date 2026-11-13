@@ -63,7 +63,7 @@ const query = {
 
 | File | What it does |
 | --- | --- |
-| [constants.js](constants.js) | IDs from our instance: program, district, data elements, and the 1–4 condition labels |
+| [constants.js](constants.js) | IDs from our instance: program, district, data elements, the 1–4 condition labels, and `isValidCondition` to catch values outside 1–4 |
 | [schools.js](schools.js) | `useSchools()`: the schools in the district |
 | [inspections.js](inspections.js) | `useInspections()` and helpers for one school's inspections |
 | [dataStore/inspectionTypes.js](dataStore/inspectionTypes.js) | Whether an inspection is routine or a follow-up |

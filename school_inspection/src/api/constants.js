@@ -35,3 +35,8 @@ export const CONDITION_LABELS = {
   3: "Good",
   4: "Outstanding",
 };
+
+// DHIS2 does not stop other values (like 5), so check before using one
+export function isValidCondition(value) {
+  return Number.isInteger(value) && value >= 1 && value <= 4;
+}
