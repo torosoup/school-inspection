@@ -7,8 +7,10 @@ import {
     YAxis,
     CartesianGrid,
     ReferenceLine,
+    ReferenceArea,
     Tooltip,
     Legend,
+    DefaultLegendContent,
     ResponsiveContainer,
 } from 'recharts'
 import { Card, MultiSelectField, MultiSelectOption } from '@dhis2/ui'
@@ -30,16 +32,28 @@ const ITEMS = [
 const COLORS = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2']
 
 
+// Adds "Minimum" after the data lines in the legend
+function LegendWithMinimum(props) {
+    const minimumItem = {
+        value: 'Minimum (Good)',
+        type: 'plainline',
+        color: '#212934',
+        payload: { strokeDasharray: '6 4' },
+    }
+    return <DefaultLegendContent {...props} payload={[...props.payload, minimumItem]} />
+}
+
 function Chart({ data, items, minimum = 3 }) {
     return (
         <ResponsiveContainer width="100%" height={300}>
             <LineChart data={data} margin={{ top: 20, right: 15 }}>
-                <CartesianGrid />
+                <CartesianGrid stroke="#e8edf2" />
                 <XAxis dataKey="date" tickMargin={10} />
                 <YAxis domain={[1, 4]} ticks={[1, 2, 3, 4]} tickFormatter={(v) => CONDITION_LABELS[v]} width={130} />
-                <ReferenceLine y={minimum} strokeDasharray="4 4" label="Minimum" />
+                <ReferenceArea y1={1} y2={minimum} fill="#d32f2f" fillOpacity={0.07} />
+                <ReferenceLine y={minimum} stroke="#212934" strokeDasharray="6 4" />
                 <Tooltip formatter={(v) => CONDITION_LABELS[v]} />
-                <Legend />
+                <Legend content={LegendWithMinimum} />
                 {items.map((id, index) => (
                     <Line
                         key={id}
