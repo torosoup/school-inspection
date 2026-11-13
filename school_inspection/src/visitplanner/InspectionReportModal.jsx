@@ -4,6 +4,8 @@ import React from "react";
 import {
   Button,
   Checkbox,
+  colors,
+  IconWarningFilled16,
   Modal,
   ModalActions,
   ModalContent,
@@ -49,7 +51,12 @@ function conditionText(area, value) {
     return `${value} ${area.conditionSuffix}`;
   }
   if (!isValidCondition(value)) {
-    return `Invalid value (${value})`;
+    return (
+      <span className={classes.invalidCondition} style={{ color: colors.red700 }}>
+        <IconWarningFilled16 color={colors.red700} />
+        Invalid value ({value})
+      </span>
+    );
   }
   return CONDITION_LABELS[value];
 }
