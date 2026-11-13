@@ -10,3 +10,8 @@
 .content {
     padding: 1rem;
 }
+
+.note {
+    font-size: 13px;
+    color: #4a5768;
+}

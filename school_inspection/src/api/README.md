@@ -119,6 +119,10 @@ inspectionsForSchool(inspections, schoolId)  // all of one school's inspections
 latestCompleted(inspections, schoolId)       // the newest completed one, or undefined
 conditionsHistory(inspections, schoolId, [DE.labCondition, DE.waterCondition])
 // for charts: [{ date: "2026-01-20", gzhjCMe7OyS: 2, SGbTS4E9ou3: 3 }, ...], oldest first
+// values outside 1–4 are left out
+
+invalidConditions(inspections, schoolId, [DE.labCondition, DE.waterCondition])
+// the values that were left out: [{ date: "2026-03-10", id: "gzhjCMe7OyS", value: 5 }, ...]
 ```
 
 ## dataStore

@@ -15,7 +15,7 @@ import {
 } from 'recharts'
 import { Card, MultiSelectField, MultiSelectOption } from '@dhis2/ui'
 import { CONDITION_LABELS, DE } from '../../../api/constants'
-import { conditionsHistory } from '../../../api/inspections'
+import { conditionsHistory, invalidConditions } from '../../../api/inspections'
 
 
 // Which items can be picked, and their display names
@@ -77,6 +77,7 @@ export function OverTimeCard({ inspections, schoolId }) {
     // Recalculated whenever the school or the picked item changes
     // Each element will have this structure: {date:"", conditionIDs:""++}
     const data = conditionsHistory(inspections, schoolId, items)
+    const invalid = invalidConditions(inspections, schoolId, items)
 
     return (
         <div className={classes.container}>
@@ -97,6 +98,15 @@ export function OverTimeCard({ inspections, schoolId }) {
                     {items.length > 0 && data.length > 0
                         ? <Chart data={data} items={items} />
                         : <p>No data for the selected items yet.</p>}
+
+                    {invalid.length > 0 && (
+                        <p className={classes.note}>
+                            Not shown in the chart because the value is outside 1–4:{' '}
+                            {invalid
+                                .map((v) => `${ITEMS.find((i) => i.id === v.id).label} on ${v.date} (${v.value})`)
+                                .join(', ')}
+                        </p>
+                    )}
 
                 </div>
             </Card>

@@ -1,5 +1,5 @@
 import { useDataQuery } from "@dhis2/app-runtime";
-import { DISTRICT, PROGRAM_ID } from "./constants";
+import { DISTRICT, PROGRAM_ID, isValidCondition } from "./constants";
 import { useInspectionTypes } from "./dataStore/inspectionTypes";
 
 // All inspections (events) for every school in the district
@@ -72,6 +72,7 @@ export function latestCompleted(inspections, schoolId) {
 
 // For charts: one row per completed inspection, oldest first.
 // Each row looks like { date, [data element id]: value, ... }
+// Values outside 1–4 are left out (see invalidConditions)
 export function conditionsHistory(inspections, schoolId, dataElementIds) {
   return inspectionsForSchool(inspections, schoolId)
     .filter((i) => i.status === "COMPLETED")
@@ -79,8 +80,27 @@ export function conditionsHistory(inspections, schoolId, dataElementIds) {
     .map((i) => {
       const row = { date: i.date };
       dataElementIds.forEach((id) => {
-        row[id] = i.values[id];
+        const value = i.values[id];
+        row[id] = isValidCondition(value) ? value : undefined;
       });
       return row;
     });
+}
+
+// The condition values outside 1–4, oldest first.
+// Each one looks like { date, id, value }
+export function invalidConditions(inspections, schoolId, dataElementIds) {
+  const found = [];
+  inspectionsForSchool(inspections, schoolId)
+    .filter((i) => i.status === "COMPLETED")
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .forEach((i) => {
+      dataElementIds.forEach((id) => {
+        const value = i.values[id];
+        if (value !== undefined && !isValidCondition(value)) {
+          found.push({ date: i.date, id, value });
+        }
+      });
+    });
+  return found;
 }
