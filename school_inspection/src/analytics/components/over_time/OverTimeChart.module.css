@@ -11,7 +11,11 @@
     padding: 1rem;
 }
 
-.note {
-    font-size: 13px;
-    color: #4a5768;
+.notice {
+    margin-top: 12px;
+}
+
+.list {
+    margin: 4px 0 0;
+    padding-left: 18px;
 }

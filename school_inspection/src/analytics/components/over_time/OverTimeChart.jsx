@@ -13,7 +13,7 @@ import {
     DefaultLegendContent,
     ResponsiveContainer,
 } from 'recharts'
-import { Card, MultiSelectField, MultiSelectOption } from '@dhis2/ui'
+import { Card, MultiSelectField, MultiSelectOption, NoticeBox } from '@dhis2/ui'
 import { CONDITION_LABELS, DE } from '../../../api/constants'
 import { conditionsHistory, invalidConditions } from '../../../api/inspections'
 
@@ -100,12 +100,18 @@ export function OverTimeCard({ inspections, schoolId }) {
                         : <p>No data for the selected items yet.</p>}
 
                     {invalid.length > 0 && (
-                        <p className={classes.note}>
-                            Not shown in the chart because the value is outside 1–4:{' '}
-                            {invalid
-                                .map((v) => `${ITEMS.find((i) => i.id === v.id).label} on ${v.date} (${v.value})`)
-                                .join(', ')}
-                        </p>
+                        <div className={classes.notice}>
+                            <NoticeBox error title="Some values are not shown">
+                                These conditions are outside 1–4, so they are left out of the chart:
+                                <ul className={classes.list}>
+                                    {invalid.map((v) => (
+                                        <li key={`${v.id}-${v.date}`}>
+                                            {ITEMS.find((i) => i.id === v.id).label} on {v.date} ({v.value})
+                                        </li>
+                                    ))}
+                                </ul>
+                            </NoticeBox>
+                        </div>
                     )}
 
                 </div>
