@@ -17,7 +17,7 @@ import {
   DataTableToolbar,
 } from "@dhis2/ui";
 import classes from "./VisitPlanner.module.css";
-import { CONDITION_LABELS, DE } from "../api/constants";
+import { CONDITION_LABELS, DE, isValidCondition } from "../api/constants";
 
 // The rows in the report: what is present (or how many), and its condition
 const INSPECTION_AREAS = [
@@ -48,7 +48,10 @@ function conditionText(area, value) {
   if (area.conditionSuffix) {
     return `${value} ${area.conditionSuffix}`;
   }
-  return CONDITION_LABELS[value] ?? value;
+  if (!isValidCondition(value)) {
+    return `Invalid value (${value})`;
+  }
+  return CONDITION_LABELS[value];
 }
 
 export function InspectionReportModal({ inspection, schoolName, onClose }) {
