@@ -1,6 +1,6 @@
 import React from 'react'
 import classes from "./ThresholdChart.module.css";
-import { CONDITION_LABELS, DE } from '../../../api/constants'
+import { CONDITION_LABELS, DE, isValidCondition } from '../../../api/constants'
 import { latestCompleted } from '../../../api/inspections'
 import {
   Card,
@@ -23,11 +23,12 @@ const ITEMS = [
     { label: 'Toilets', available: null, condition: DE.toiletsCondition },
 ]
 
-// Status: 'met' | 'notMet' | 'noData'
+// Status: 'met' | 'notMet' | 'noData' | 'invalid'
 const STYLE = {
     met: { color: colors.green600, icon: <IconCheckmark16 color={colors.green600} /> },
     notMet: { color: colors.red600, icon: <IconCross16 color={colors.red600} /> },
     noData: { color: colors.grey500, icon: null },
+    invalid: { color: colors.grey500, icon: null },
 }
 
 // Helperfunction for creating condition row (1–4 scale)
@@ -41,6 +42,9 @@ function conditionRow(item, values) {
     const value = values[item.condition]
     if (value === undefined) {
         return { ...row, status: 'noData', text: 'No data' }
+    }
+    if (!isValidCondition(value)) {
+        return { ...row, status: 'invalid', text: `Invalid value (${value})` }
     }
 
     const met = value >= MINIMUM_CONDITION
