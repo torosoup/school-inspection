@@ -1,0 +1,81 @@
+.list {
+  background: #ffffff;
+}
+
+/* Top-aligned so text under a field (help or error) doesn't push the field up */
+.list td {
+  vertical-align: top;
+}
+
+.comparison {
+  overflow-x: auto;
+}
+
+/* An element selector, because the table's own class comes from Shared.module.css */
+.goalComparison table {
+  min-width: 930px;
+}
+
+.goalArrow {
+  color: #536273;
+  font-size: 28px;
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.hint {
+  margin: 8px 0 0;
+  color: #9f3543;
+  font-size: 13px;
+  text-align: center;
+}
+
+.priorityFooter {
+  justify-content: flex-start;
+}
+
+.priorityActions {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 700px) {
+  .priorityActions {
+    flex-wrap: wrap;
+  }
+}
+
+.differenceIcon {
+  display: inline-flex;
+  min-width: 24px;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.improved,
+.unchanged {
+  color: #536f78;
+}
+
+.attention {
+  color: #9f3543;
+}
+
+.decreased {
+  color: #8a6413;
+}
+
+.neutral {
+  color: #6c7787;
+}

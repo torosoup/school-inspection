@@ -4,15 +4,19 @@ import { useState } from "react";
 
 import { VisitPlanner } from "./visitplanner/VisitPlanner";
 import { Analytics } from "./analytics/Analytics";
-import { Inspection } from "./inspection/Inspection";
+import { InspectionOverview } from "./inspection/InspectionOverview";
+
+import { InspectionForm } from "./inspection/InspectionForm";
 
 import { Navigation } from "./Navigation";
 
 function MyApp() {
   const [activePage, setActivePage] = useState("Inspection");
+  const [selectedInspection, setSelectedInspection] = useState(null);
 
-  function activePageHandler(page) {
+  function activePageHandler(page, inspection = null) {
     setActivePage(page);
+    setSelectedInspection(page === "InspectionForm" ? inspection : null);
   }
 
   return (
@@ -26,7 +30,14 @@ function MyApp() {
       <div className={classes.content}>
         {activePage === "VisitPlanner" && <VisitPlanner />}
         {activePage === "Analytics" && <Analytics />}
-        {activePage === "Inspection" && <Inspection />}
+        {activePage === "Inspection" && (<InspectionOverview activePageHandler={activePageHandler} />)}
+        {activePage === "InspectionForm" && (
+          <InspectionForm
+            inspection={selectedInspection}
+            onCancel={() => activePageHandler("Inspection")}
+            onFinish={() => activePageHandler("Inspection")}
+          />
+        )}
       </div>
     </div>
   );

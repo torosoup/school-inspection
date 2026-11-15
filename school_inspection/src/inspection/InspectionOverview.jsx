@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { SegmentedControl } from "@dhis2/ui";
-import { InspectionContent } from "./components/InspectionList/InspectionContent";
+import { InspectionContent } from "./components/InspectionOverview/InspectionContent";
 import {
   COMPLETED_INSPECTIONS,
   UNFINISHED_INSPECTIONS,
   UPCOMING_INSPECTIONS,
 } from "./dummyData";
-import classes from "./Inspection.module.css";
-import listClasses from "./components/InspectionList/InspectionContent.module.css";
+import classes from "./InspectionOverview.module.css";
+import listClasses from "./components/InspectionOverview/InspectionContent.module.css";
 
 const TABS = [
   { label: "Upcoming", value: "Upcoming" },
@@ -15,7 +15,7 @@ const TABS = [
   { label: "Completed", value: "Completed" },
 ];
 
-export function Inspection() {
+export function InspectionOverview({ activePageHandler }) {
   const [activeTab, setActiveTab] = useState("Upcoming");
   const [upcomingRows, setUpcomingRows] = useState(UPCOMING_INSPECTIONS);
   const [unfinishedRows, setUnfinishedRows] = useState(UNFINISHED_INSPECTIONS);
@@ -52,6 +52,7 @@ export function Inspection() {
           actionClassName={listClasses.startButton}
           selectable
           onDelete={deleteUpcomingRows}
+          onAction={(row) => activePageHandler("InspectionForm", row)}
         />
       )}
       {activeTab === "Unfinished" && (
