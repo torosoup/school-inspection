@@ -1,0 +1,19 @@
+.title {
+  font-weight: 400;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: #4a5768;
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0;
+}
+
+.selection {
+  display: flex;
+  gap: 8px;
+}
