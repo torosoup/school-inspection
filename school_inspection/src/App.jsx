@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { VisitPlanner } from "./visitplanner/VisitPlanner";
 import { Analytics } from "./analytics/Analytics";
-import { Inspection } from "./inspection/Inspection";
+import { InspectionOverview } from "./inspection/InspectionOverview";
 
 import { InspectionForm } from "./inspection/InspectionForm";
 
@@ -30,7 +30,7 @@ function MyApp() {
       <div className={classes.content}>
         {activePage === "VisitPlanner" && <VisitPlanner />}
         {activePage === "Analytics" && <Analytics />}
-        {activePage === "Inspection" && (<Inspection activePageHandler={activePageHandler} />)}
+        {activePage === "Inspection" && (<InspectionOverview activePageHandler={activePageHandler} />)}
         {activePage === "InspectionForm" && (
           <InspectionForm
             inspection={selectedInspection}
