@@ -3,6 +3,7 @@ import { SegmentedControl } from '@dhis2/ui'
 import { GoalsStep } from './components/InspectionForm/GoalsStep'
 import { InspectionStep } from './components/InspectionForm/InspectionStep'
 import { ReviewStep } from './components/InspectionForm/ReviewStep'
+import { ConfirmationModal } from './components/shared/ConfirmationModal'
 import { conditionCountError, isValidCount } from './components/InspectionForm/validation'
 import classes from './InspectionForm.module.css'
 import { DUMMY_AREAS, DUMMY_PREVIOUS_AREAS, DUMMY_SCHOOL } from './dummyData'
@@ -25,6 +26,7 @@ export function InspectionForm({
     const [areas, setAreas] = useState(initialAreas)
     // Goals are made when the Goals tab is first opened, see openTab
     const [goals, setGoals] = useState(null)
+    const [isCancelModalOpen, setIsCancelModalOpen] = useState(false)
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
 
     // values is either the area itself or its goal, since both have count, present and condition
@@ -103,6 +105,15 @@ export function InspectionForm({
         setHasUnsavedChanges(false)
     }
 
+    // Asks first if there are changes that would be lost
+    function handleCancel() {
+        if (hasUnsavedChanges) {
+            setIsCancelModalOpen(true)
+        } else {
+            onCancel()
+        }
+    }
+
     function handleFinish() {
         onFinish({ inspection: buildDataValues(), goals: buildGoalValues() })
         setHasUnsavedChanges(false)
@@ -139,7 +150,7 @@ export function InspectionForm({
                     areas={areas}
                     hasInvalidCounts={hasInvalidCounts}
                     onAreaChange={updateArea}
-                    onCancel={onCancel}
+                    onCancel={handleCancel}
                     onReview={() => openTab('review')}
                 />
             )}
@@ -161,6 +172,16 @@ export function InspectionForm({
                     onPreview={() => openTab('review')}
                     onSave={handleSaveGoals}
                     onFinish={handleFinish}
+                />
+            )}
+
+            {isCancelModalOpen && (
+                <ConfirmationModal
+                    title="Discard changes?"
+                    message="Your changes to this inspection will be lost."
+                    confirmLabel="Discard"
+                    onConfirm={onCancel}
+                    onCancel={() => setIsCancelModalOpen(false)}
                 />
             )}
         </div>
