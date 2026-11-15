@@ -27,7 +27,8 @@ export const UNFINISHED_INSPECTIONS = createDummyRows("unfinished", "2026-11-03"
 export const COMPLETED_INSPECTIONS = createDummyRows("completed", "2026-10-15", -5);
 
 // Dummy data for the inspection form, replace with data from the DHIS2 API later.
-// area.id will be the dataElement id (placeholder ids for now)
+// area.id will be the dataElement id (placeholder ids for now).
+// Areas with a conditionSuffix have a count as their condition, like in visitplanner/api.js.
 export const DUMMY_SCHOOL = { name: "Atta Awun Islamic LBS", district: "A district" };
 
 export const DUMMY_AREAS = [
@@ -35,7 +36,7 @@ export const DUMMY_AREAS = [
   { id: "de_electricity", name: "Electricity supply", type: "Facilities", usesCount: false, present: true, count: 1, condition: "Good", comment: "" },
   { id: "de_handwashing", name: "Handwashing facilities", type: "Facilities", usesCount: false, present: true, count: 1, condition: "Outstanding", comment: "" },
   { id: "de_library", name: "School library", type: "Learning", usesCount: false, present: true, count: 1, condition: "Outstanding", comment: "" },
-  { id: "de_classrooms", name: "Classrooms that are clean and secure", type: "Facilities", usesCount: true, present: true, count: 10, condition: "Outstanding", comment: "Very good!" },
+  { id: "de_classrooms", name: "Classrooms", type: "Facilities", usesCount: true, conditionSuffix: "clean and secure", present: true, count: 10, condition: 8, comment: "Very good!" },
   { id: "de_water", name: "Clean water to drink for learners", type: "Facilities", usesCount: false, present: true, count: 1, condition: "Needs Improvements", comment: "" },
   { id: "de_playground", name: "Playground or yard", type: "Safety", usesCount: false, present: true, count: 1, condition: "Inadequate", comment: "" },
   { id: "de_toilets", name: "Toilets", type: "Facilities", usesCount: true, present: true, count: 10, condition: "Outstanding", comment: "" },
@@ -46,5 +47,6 @@ export const DUMMY_PREVIOUS_AREAS = DUMMY_AREAS.map((area) => ({
   ...area,
   ...(area.id === "de_computerLab" ? { condition: "Needs Improvements" } : {}),
   ...(area.id === "de_water" ? { condition: "Outstanding" } : {}),
+  ...(area.id === "de_classrooms" ? { condition: 9 } : {}),
   ...(area.id === "de_antiBullying" ? { present: true, condition: "Good" } : {}),
 }));

@@ -1,7 +1,20 @@
 export const MAX_COUNT = 999
 export const COUNT_ERROR = `Whole number from 0 to ${MAX_COUNT}`
+export const CONDITION_COUNT_ERROR = "Can't be more than the total"
 
 // Counts must be whole numbers from 0 to MAX_COUNT
 export function isValidCount(count) {
     return /^\d+$/.test(String(count)) && Number(count) <= MAX_COUNT
+}
+
+// A condition count (like clean classrooms) must be a valid count and not more than the total.
+// Returns the error message, or undefined when the value is fine.
+export function conditionCountError(condition, total) {
+    if (!isValidCount(condition)) {
+        return COUNT_ERROR
+    }
+    if (Number(condition) > Number(total)) {
+        return CONDITION_COUNT_ERROR
+    }
+    return undefined
 }

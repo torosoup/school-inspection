@@ -9,7 +9,8 @@ import {
 import { Table } from '../shared/Table'
 import { TablePagination } from '../shared/TablePagination'
 import { CONDITIONS, PAGE_SIZE } from './constants'
-import { COUNT_ERROR, isValidCount, MAX_COUNT } from './validation'
+import { conditionText } from './conditionText'
+import { conditionCountError, COUNT_ERROR, isValidCount, MAX_COUNT } from './validation'
 import classes from './FormSteps.module.css'
 
 export function GoalsStep({ areas, goals, hasInvalidGoals, onGoalChange, onPreview, onSave, onFinish }) {
@@ -40,7 +41,7 @@ export function GoalsStep({ areas, goals, hasInvalidGoals, onGoalChange, onPrevi
             key: 'currentCondition',
             label: 'Condition',
             width: '130px',
-            render: (area) => (area.present && area.condition) || '—',
+            render: (area) => conditionText(area),
             cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
@@ -99,6 +100,24 @@ export function GoalsStep({ areas, goals, hasInvalidGoals, onGoalChange, onPrevi
                 const goal = goalsById.get(area.id)
                 if (!goal) {
                     return null
+                }
+                if (area.conditionSuffix) {
+                    const error = goal.present ? conditionCountError(goal.condition, goal.count) : undefined
+                    return (
+                        <InputField
+                            dense
+                            type="number"
+                            min="0"
+                            max={goal.count}
+                            disabled={!goal.present}
+                            value={goal.present ? String(goal.condition) : ''}
+                            aria-label={`Goal ${area.conditionSuffix} for ${area.name}`}
+                            helpText={area.conditionSuffix}
+                            error={Boolean(error)}
+                            validationText={error}
+                            onChange={({ value }) => onGoalChange(area.id, { condition: value })}
+                        />
+                    )
                 }
                 return (
                     <SingleSelect

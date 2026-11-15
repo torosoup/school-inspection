@@ -3,6 +3,7 @@ import { Button, ButtonStrip, Checkbox } from '@dhis2/ui'
 import { Table } from '../shared/Table'
 import { TablePagination } from '../shared/TablePagination'
 import { PAGE_SIZE } from './constants'
+import { conditionText } from './conditionText'
 import { getDifference } from './getDifference'
 import classes from './FormSteps.module.css'
 
@@ -40,10 +41,7 @@ export function ReviewStep({ areas, previousAreas, onBack, onSave, onSetGoals })
             key: 'previousCondition',
             label: 'Condition',
             width: '130px',
-            render: (area) => {
-                const previous = previousAreasById.get(area.id)
-                return (previous?.present && previous.condition) || '—'
-            },
+            render: (area) => conditionText(previousAreasById.get(area.id)),
             cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
@@ -65,7 +63,7 @@ export function ReviewStep({ areas, previousAreas, onBack, onSave, onSetGoals })
             key: 'currentCondition',
             label: 'Condition',
             width: '130px',
-            render: (area) => (area.present && area.condition) || '—',
+            render: (area) => conditionText(area),
         },
         {
             key: 'currentComment',

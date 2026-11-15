@@ -3,7 +3,7 @@ import { SegmentedControl } from '@dhis2/ui'
 import { GoalsStep } from './components/InspectionForm/GoalsStep'
 import { InspectionStep } from './components/InspectionForm/InspectionStep'
 import { ReviewStep } from './components/InspectionForm/ReviewStep'
-import { isValidCount } from './components/InspectionForm/validation'
+import { conditionCountError, isValidCount } from './components/InspectionForm/validation'
 import classes from './InspectionForm.module.css'
 import { DUMMY_AREAS, DUMMY_PREVIOUS_AREAS, DUMMY_SCHOOL } from './dummyData'
 
@@ -27,12 +27,20 @@ export function InspectionForm({
         id: area.id,
         present: area.usesCount ? area.count > 0 : area.present,
         count: area.count,
-        condition: 'Outstanding',
+        condition: area.conditionSuffix ? area.count : 'Outstanding',
     })))
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
 
-    const hasInvalidCounts = areas.some((area) => area.usesCount && !isValidCount(area.count))
-    const hasInvalidGoals = goals.some((goal) => !isValidCount(goal.count))
+    // values is either the area itself or its goal, since both have count, present and condition
+    function isInvalid(area, values) {
+        if (area.usesCount && !isValidCount(values.count)) {
+            return true
+        }
+        return Boolean(area.conditionSuffix && values.present && conditionCountError(values.condition, values.count))
+    }
+
+    const hasInvalidCounts = areas.some((area) => isInvalid(area, area))
+    const hasInvalidGoals = goals.some((goal) => isInvalid(areas.find((area) => area.id === goal.id), goal))
 
     // Review and Priority Areas are locked while a count is invalid
     const tabs = [

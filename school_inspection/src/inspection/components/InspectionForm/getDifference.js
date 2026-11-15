@@ -24,6 +24,17 @@ export function getDifference(current, previous) {
         return { label: 'No change', symbol: '✓', status: 'unchanged' }
     }
 
+    // A count condition (like clean classrooms) is compared as numbers
+    if (current.conditionSuffix) {
+        if (Number(current.condition) < Number(previous.condition)) {
+            return { label: `Fewer ${current.conditionSuffix}`, symbol: '⚠', status: 'attention' }
+        }
+        if (Number(current.condition) > Number(previous.condition)) {
+            return { label: `More ${current.conditionSuffix}`, symbol: '✓', status: 'improved' }
+        }
+        return { label: 'No change', symbol: '✓', status: 'unchanged' }
+    }
+
     const previousRank = CONDITION_RANK[previous.condition]
     const currentRank = CONDITION_RANK[current.condition]
     if (previousRank !== undefined && currentRank !== undefined) {

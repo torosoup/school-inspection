@@ -13,7 +13,7 @@ import { Table } from '../shared/Table'
 import { TablePagination } from '../shared/TablePagination'
 import { Toolbar } from '../shared/Toolbar'
 import { CONDITIONS, PAGE_SIZE } from './constants'
-import { COUNT_ERROR, isValidCount, MAX_COUNT } from './validation'
+import { conditionCountError, COUNT_ERROR, isValidCount, MAX_COUNT } from './validation'
 import classes from './FormSteps.module.css'
 
 const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
@@ -58,18 +58,37 @@ export function InspectionStep({ areas, hasInvalidCounts, onAreaChange, onCancel
             key: 'condition',
             label: 'Condition',
             width: '150px',
-            render: (area) => (
-                <SingleSelect
-                    dense
-                    disabled={!area.present}
-                    selected={area.present ? area.condition : ''}
-                    onChange={({ selected }) => onAreaChange(area.id, { condition: selected })}
-                >
-                    {CONDITIONS.map((condition) => (
-                        <SingleSelectOption key={condition} value={condition} label={condition} />
-                    ))}
-                </SingleSelect>
-            ),
+            render: (area) => {
+                if (area.conditionSuffix) {
+                    const error = area.present ? conditionCountError(area.condition, area.count) : undefined
+                    return (
+                        <InputField
+                            dense
+                            type="number"
+                            min="0"
+                            max={area.count}
+                            disabled={!area.present}
+                            value={area.present ? String(area.condition) : ''}
+                            helpText={area.conditionSuffix}
+                            error={Boolean(error)}
+                            validationText={error}
+                            onChange={({ value }) => onAreaChange(area.id, { condition: value })}
+                        />
+                    )
+                }
+                return (
+                    <SingleSelect
+                        dense
+                        disabled={!area.present}
+                        selected={area.present ? area.condition : ''}
+                        onChange={({ selected }) => onAreaChange(area.id, { condition: selected })}
+                    >
+                        {CONDITIONS.map((condition) => (
+                            <SingleSelectOption key={condition} value={condition} label={condition} />
+                        ))}
+                    </SingleSelect>
+                )
+            },
         },
         {
             key: 'comment',
