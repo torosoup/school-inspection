@@ -2,22 +2,10 @@
   background: #ffffff;
 }
 
-.toolbar {
-  align-items: center;
-  justify-content: space-between;
-  min-height: 57px;
-}
-
 .selectionInfo {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.pagination {
-  padding: 12px;
-  border: 1px solid #e8edf2;
-  border-top: none;
 }
 
 /* Nested under .list so these win over DHIS2's own button styles */

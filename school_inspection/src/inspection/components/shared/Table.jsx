@@ -6,7 +6,7 @@ import {
   DataTableHead,
   DataTableRow,
 } from "@dhis2/ui";
-import classes from "../InspectionContent.module.css";
+import classes from "./Shared.module.css";
 
 // The blue header colour from the Figma
 const HEADER_COLOR = "#cbe5ff";

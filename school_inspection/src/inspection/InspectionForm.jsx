@@ -12,7 +12,8 @@ import {
 import { Filter } from './components/shared/Filter'
 import { Table } from './components/shared/Table'
 import { Toolbar } from './components/shared/Toolbar'
-import classes from './components/InspectionContent.module.css'
+import classes from './InspectionForm.module.css'
+import sharedClasses from './components/shared/Shared.module.css'
 
 const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
 const CONDITIONS = ['Outstanding', 'Good', 'Needs Improvements', 'Inadequate']
@@ -464,7 +465,7 @@ export function InspectionForm({
                         rowKey={(area) => area.id}
                         emptyMessage="No inspection areas to show."
                     />
-                    <div className={classes.pagination}>
+                    <div className={sharedClasses.pagination}>
                         <Pagination
                             hidePageSizeSelect
                             page={page}
@@ -490,7 +491,7 @@ export function InspectionForm({
                             { label: 'Improved?', colSpan: 1 },
                         ]}
                     />
-                    <div className={classes.pagination}>
+                    <div className={sharedClasses.pagination}>
                         <Pagination
                             hidePageSizeSelect
                             page={page}
@@ -516,7 +517,7 @@ export function InspectionForm({
                             { key: 'goals-group', label: 'Goals', colSpan: 2 },
                         ]}
                     />
-                    <div className={classes.pagination}>
+                    <div className={sharedClasses.pagination}>
                         <Pagination
                             hidePageSizeSelect
                             page={page}

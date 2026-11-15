@@ -3,6 +3,7 @@ import { Button, Checkbox, Pagination } from "@dhis2/ui";
 import { ConfirmationModal } from "../shared/ConfirmationModal";
 import { Table } from "../shared/Table";
 import { InspectionToolbar } from "./InspectionToolbar";
+import sharedClasses from "../shared/Shared.module.css";
 import classes from "./InspectionContent.module.css";
 
 const PAGE_SIZE = 6;
@@ -110,7 +111,7 @@ export function InspectionContent({
         rowProps={(row) => ({ selected: selectedIds.includes(row.id) })}
         emptyMessage="No inspections to show."
       />
-      <div className={classes.pagination}>
+      <div className={sharedClasses.pagination}>
         <Pagination
           hidePageSizeSelect
           page={page}
