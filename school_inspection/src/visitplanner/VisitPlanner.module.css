@@ -171,3 +171,9 @@
 .areaCell {
   font-weight: 500;
 }
+
+.invalidCondition {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

@@ -1,0 +1,79 @@
+import { useEffect, useRef } from "react";
+import { useDataMutation, useDataQuery } from "@dhis2/app-runtime";
+
+// Goals (action points) agreed with the head teacher after an inspection.
+// All goals are stored as one value, the same way as the inspection types:
+//
+// {
+//   version: 1,
+//   goals: {
+//     "<inspection id>": [
+//       { item: "<condition data element id>", target: 4, comment: "Repair the computers" }
+//     ]
+//   }
+// }
+//
+// A save replaces the whole value. If two people save at the same time,
+// the last save removes the other person's change.
+
+const RESOURCE = "dataStore/school-inspection/goals";
+const EMPTY_LIST = { version: 1, goals: {} };
+
+const goalsQuery = {
+  goals: { resource: RESOURCE },
+};
+
+const createGoalsMutation = {
+  resource: RESOURCE,
+  type: "create",
+  data: EMPTY_LIST,
+};
+
+const updateGoalsMutation = {
+  resource: RESOURCE,
+  type: "update",
+  data: ({ list }) => list,
+};
+
+// Reads all goals, and creates an empty list if it's missing
+export function useGoals() {
+  const { data, error, loading, refetch } = useDataQuery(goalsQuery);
+  const [createGoals] = useDataMutation(createGoalsMutation);
+  const [updateGoals, { loading: saving, error: saveError }] =
+    useDataMutation(updateGoalsMutation);
+
+  // Makes sure the empty list is only created once
+  const hasCreatedList = useRef(false);
+  const keyIsMissing = error?.details?.httpStatusCode === 404;
+
+  useEffect(() => {
+    if (keyIsMissing && !hasCreatedList.current) {
+      hasCreatedList.current = true;
+      createGoals().then(() => refetch());
+    }
+  }, [keyIsMissing, createGoals, refetch]);
+
+  const allGoals = data?.goals?.goals ?? {};
+
+  // The goals for one inspection, or [] if none are saved
+  function getGoals(inspectionId) {
+    return allGoals[inspectionId] ?? [];
+  }
+
+  // Replaces the goals for one inspection, and keeps everyone else's
+  async function saveGoals(inspectionId, goals) {
+    const list = { ...EMPTY_LIST, goals: { ...allGoals, [inspectionId]: goals } };
+    await updateGoals({ list });
+    refetch();
+  }
+
+  return {
+    getGoals,
+    saveGoals,
+    loading,
+    saving,
+    // A missing list isn't an error: it's being created
+    error: keyIsMissing ? null : error,
+    saveError,
+  };
+}

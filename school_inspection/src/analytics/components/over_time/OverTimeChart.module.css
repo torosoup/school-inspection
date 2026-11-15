@@ -1,0 +1,21 @@
+.container {
+    height: auto;
+    margin: 1rem 0;
+}
+
+.title {
+    font-weight: 400;
+}
+
+.content {
+    padding: 1rem;
+}
+
+.notice {
+    margin-top: 12px;
+}
+
+.list {
+    margin: 4px 0 0;
+    padding-left: 18px;
+}
