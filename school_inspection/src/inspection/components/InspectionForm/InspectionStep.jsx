@@ -13,7 +13,7 @@ import { Table } from '../shared/Table'
 import { TablePagination } from '../shared/TablePagination'
 import { Toolbar } from '../shared/Toolbar'
 import { CONDITIONS, PAGE_SIZE } from './constants'
-import { isValidCount } from './validation'
+import { COUNT_ERROR, isValidCount, MAX_COUNT } from './validation'
 import classes from './FormSteps.module.css'
 
 const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
@@ -38,9 +38,10 @@ export function InspectionStep({ areas, hasInvalidCounts, onAreaChange, onCancel
                     dense
                     type="number"
                     min="0"
+                    max={MAX_COUNT}
                     value={String(area.count)}
                     error={!isValidCount(area.count)}
-                    validationText={isValidCount(area.count) ? undefined : 'Whole number, 0 or more'}
+                    validationText={isValidCount(area.count) ? undefined : COUNT_ERROR}
                     onChange={({ value }) => onAreaChange(area.id, {
                         count: value,
                         present: isValidCount(value) ? Number(value) > 0 : area.present,

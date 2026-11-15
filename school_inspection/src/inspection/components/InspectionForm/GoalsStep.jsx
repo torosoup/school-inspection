@@ -9,7 +9,7 @@ import {
 import { Table } from '../shared/Table'
 import { TablePagination } from '../shared/TablePagination'
 import { CONDITIONS, PAGE_SIZE } from './constants'
-import { isValidCount } from './validation'
+import { COUNT_ERROR, isValidCount, MAX_COUNT } from './validation'
 import classes from './FormSteps.module.css'
 
 export function GoalsStep({ areas, goals, hasInvalidGoals, onGoalChange, onPreview, onSave, onFinish }) {
@@ -72,10 +72,11 @@ export function GoalsStep({ areas, goals, hasInvalidGoals, onGoalChange, onPrevi
                         dense
                         type="number"
                         min="0"
+                        max={MAX_COUNT}
                         value={String(goal.count)}
                         aria-label={`Goal count for ${area.name}`}
                         error={!isValidCount(goal.count)}
-                        validationText={isValidCount(goal.count) ? undefined : 'Whole number, 0 or more'}
+                        validationText={isValidCount(goal.count) ? undefined : COUNT_ERROR}
                         onChange={({ value }) => onGoalChange(area.id, {
                             count: value,
                             present: isValidCount(value) ? Number(value) > 0 : goal.present,
