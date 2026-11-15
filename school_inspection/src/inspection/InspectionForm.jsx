@@ -23,12 +23,8 @@ export function InspectionForm({
 }) {
     const [activeTab, setActiveTab] = useState('inspection')
     const [areas, setAreas] = useState(initialAreas)
-    const [goals, setGoals] = useState(() => initialAreas.map((area) => ({
-        id: area.id,
-        present: area.usesCount ? area.count > 0 : area.present,
-        count: area.count,
-        condition: area.conditionSuffix ? area.count : 'Outstanding',
-    })))
+    // Goals are made when the Goals tab is first opened, see openTab
+    const [goals, setGoals] = useState(null)
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
 
     // values is either the area itself or its goal, since both have count, present and condition
@@ -40,7 +36,8 @@ export function InspectionForm({
     }
 
     const hasInvalidCounts = areas.some((area) => isInvalid(area, area))
-    const hasInvalidGoals = goals.some((goal) => isInvalid(areas.find((area) => area.id === goal.id), goal))
+    const hasInvalidGoals = goals !== null
+        && goals.some((goal) => isInvalid(areas.find((area) => area.id === goal.id), goal))
 
     // Review and Priority Areas are locked while a count is invalid
     const tabs = [
@@ -48,6 +45,20 @@ export function InspectionForm({
         { label: 'Review', value: 'review', disabled: hasInvalidCounts },
         { label: 'Priority Areas', value: 'priority', disabled: hasInvalidCounts },
     ]
+
+    // The first time the Goals tab opens, the goals start as a copy of this inspection's values.
+    // After that they are the inspector's own, so later changes to the inspection don't overwrite them.
+    function openTab(tab) {
+        if (tab === 'priority' && goals === null) {
+            setGoals(areas.map((area) => ({
+                id: area.id,
+                present: area.present,
+                count: area.count,
+                condition: area.condition,
+            })))
+        }
+        setActiveTab(tab)
+    }
 
     const updateArea = (id, changes) => {
         setHasUnsavedChanges(true)
@@ -118,7 +129,7 @@ export function InspectionForm({
                     ariaLabel="Inspection form"
                     options={tabs}
                     selected={activeTab}
-                    onChange={({ value }) => setActiveTab(value)}
+                    onChange={({ value }) => openTab(value)}
                 />
             </div>
 
@@ -129,16 +140,16 @@ export function InspectionForm({
                     hasInvalidCounts={hasInvalidCounts}
                     onAreaChange={updateArea}
                     onCancel={onCancel}
-                    onReview={() => setActiveTab('review')}
+                    onReview={() => openTab('review')}
                 />
             )}
             {activeTab === 'review' && (
                 <ReviewStep
                     areas={areas}
                     previousAreas={previousAreas}
-                    onBack={() => setActiveTab('inspection')}
+                    onBack={() => openTab('inspection')}
                     onSave={handleSave}
-                    onSetGoals={() => setActiveTab('priority')}
+                    onSetGoals={() => openTab('priority')}
                 />
             )}
             {activeTab === 'priority' && (
@@ -147,7 +158,7 @@ export function InspectionForm({
                     goals={goals}
                     hasInvalidGoals={hasInvalidGoals}
                     onGoalChange={updateGoal}
-                    onPreview={() => setActiveTab('review')}
+                    onPreview={() => openTab('review')}
                     onSave={handleSaveGoals}
                     onFinish={handleFinish}
                 />
