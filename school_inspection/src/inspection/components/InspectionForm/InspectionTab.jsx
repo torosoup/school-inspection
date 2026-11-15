@@ -14,11 +14,11 @@ import { TablePagination } from '../shared/TablePagination'
 import { Toolbar } from '../shared/Toolbar'
 import { CONDITIONS, PAGE_SIZE } from './constants'
 import { conditionCountError, COUNT_ERROR, isValidCount, MAX_COUNT } from './validation'
-import classes from './FormSteps.module.css'
+import classes from './FormTabs.module.css'
 
 const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
 
-export function InspectionStep({ areas, hasInvalidCounts, onAreaChange, onCancel, onReview }) {
+export function InspectionTab({ areas, hasInvalidAreas, onAreaChange, onCancel, onReview }) {
     const [typeFilter, setTypeFilter] = useState('All')
     const [requestedPage, setRequestedPage] = useState(1)
 
@@ -137,10 +137,10 @@ export function InspectionStep({ areas, hasInvalidCounts, onAreaChange, onCancel
             <div className={classes.footer}>
                 <ButtonStrip>
                     <Button destructive secondary onClick={onCancel}>Cancel</Button>
-                    <Button primary disabled={hasInvalidCounts} onClick={onReview}>Review</Button>
+                    <Button primary disabled={hasInvalidAreas} onClick={onReview}>Review</Button>
                 </ButtonStrip>
             </div>
-            {hasInvalidCounts && (
+            {hasInvalidAreas && (
                 <p className={classes.hint}>Fix the counts marked in red to continue.</p>
             )}
         </>

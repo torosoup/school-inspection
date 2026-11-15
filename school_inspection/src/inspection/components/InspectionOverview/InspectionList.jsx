@@ -2,14 +2,14 @@ import React, { useState } from "react";
 import { Button, Checkbox, Pagination } from "@dhis2/ui";
 import { ConfirmationModal } from "../shared/ConfirmationModal";
 import { Table } from "../shared/Table";
-import { InspectionToolbar } from "./InspectionToolbar";
+import { InspectionListToolbar } from "./InspectionListToolbar";
 import sharedClasses from "../shared/Shared.module.css";
-import classes from "./InspectionContent.module.css";
+import classes from "./InspectionList.module.css";
 
 const PAGE_SIZE = 6;
 
 // Holds the filter, page and ticks, and shows the toolbar, table and paging for one list
-export function InspectionContent({
+export function InspectionList({
   rows,
   actionLabel,
   actionClassName,
@@ -97,7 +97,7 @@ export function InspectionContent({
 
   return (
     <div className={classes.list}>
-      <InspectionToolbar
+      <InspectionListToolbar
         selectedCount={selectedIds.length}
         typeFilter={typeFilter}
         onTypeFilterChange={handleTypeFilterChange}

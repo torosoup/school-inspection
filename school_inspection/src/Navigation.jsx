@@ -6,8 +6,8 @@ export function Navigation(props) {
     <Menu>
       <MenuItem
         label="Inspection"
-        active={props.activePage === "Inspection" || props.activePage === "InspectionForm"}
-        onClick={() => props.activePageHandler("Inspection")}
+        active={props.activePage === "InspectionOverview" || props.activePage === "InspectionForm"}
+        onClick={() => props.activePageHandler("InspectionOverview")}
       />
       <MenuItem
         label="VisitPlanner"

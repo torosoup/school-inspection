@@ -3,7 +3,7 @@ import { Button } from "@dhis2/ui";
 import { Filter } from "../shared/Filter";
 import { Toolbar } from "../shared/Toolbar";
 import { INSPECTION_TYPES } from "../../dummyData";
-import classes from "./InspectionContent.module.css";
+import classes from "./InspectionList.module.css";
 
 const TYPE_OPTIONS = [
   { value: "All", label: "All" },
@@ -11,7 +11,7 @@ const TYPE_OPTIONS = [
 ];
 
 // Shows the mass-action bar when rows are ticked, otherwise the Type filter
-export function InspectionToolbar({
+export function InspectionListToolbar({
   selectedCount,
   typeFilter,
   onTypeFilterChange,
