@@ -1,12 +1,14 @@
 import React from "react";
-import {
-  Button,
-  DataTableToolbar,
-  SingleSelectField,
-  SingleSelectOption,
-} from "@dhis2/ui";
+import { Button } from "@dhis2/ui";
+import { Filter } from "../Filter";
+import { Toolbar } from "../Toolbar";
 import { INSPECTION_TYPES } from "../../dummyData";
 import classes from "./InspectionContent.module.css";
+
+const TYPE_OPTIONS = [
+  { value: "All", label: "All" },
+  ...INSPECTION_TYPES.map((type) => ({ value: type, label: type })),
+];
 
 // Shows the mass-action bar when rows are ticked, otherwise the Type filter
 export function InspectionToolbar({
@@ -18,7 +20,7 @@ export function InspectionToolbar({
 }) {
   if (selectedCount > 0) {
     return (
-      <DataTableToolbar className={classes.toolbar}>
+      <Toolbar>
         <div className={classes.selectionInfo}>
           <span>{selectedCount} selected</span>
           <Button small onClick={onDeselectAll}>
@@ -28,24 +30,18 @@ export function InspectionToolbar({
         <Button small destructive onClick={onDeleteClick}>
           Delete
         </Button>
-      </DataTableToolbar>
+      </Toolbar>
     );
   }
 
   return (
-    <DataTableToolbar className={classes.toolbar}>
-      <SingleSelectField
-        dense
-        prefix="Type"
-        inputWidth="200px"
+    <Toolbar>
+      <Filter
+        label="Type"
+        options={TYPE_OPTIONS}
         selected={typeFilter}
-        onChange={({ selected }) => onTypeFilterChange(selected)}
-      >
-        <SingleSelectOption value="All" label="All" />
-        {INSPECTION_TYPES.map((type) => (
-          <SingleSelectOption key={type} value={type} label={type} />
-        ))}
-      </SingleSelectField>
-    </DataTableToolbar>
+        onChange={onTypeFilterChange}
+      />
+    </Toolbar>
   );
 }
