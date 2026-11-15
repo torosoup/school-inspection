@@ -1,0 +1,98 @@
+import React, { useState } from "react";
+import { Pagination } from "@dhis2/ui";
+import { InspectionDeleteModal } from "./InspectionDeleteModal";
+import { InspectionTable } from "./InspectionTable";
+import { InspectionToolbar } from "./InspectionToolbar";
+import classes from "./InspectionContent.module.css";
+
+const PAGE_SIZE = 6;
+
+// Holds the filter, page and ticks, and shows the toolbar, table and paging for one list
+export function InspectionContent({
+  rows,
+  actionLabel,
+  actionClassName,
+  selectable = false,
+  onDelete,
+  onAction = () => {},
+}) {
+  const [typeFilter, setTypeFilter] = useState("All");
+  const [requestedPage, setRequestedPage] = useState(1);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+  const filteredRows =
+    typeFilter === "All"
+      ? rows
+      : rows.filter((row) => row.type === typeFilter);
+  const pageCount = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+  // A Delete can remove the last page, and DHIS2's page dropdown crashes on a page that doesn't exist.
+  const page = Math.min(requestedPage, pageCount);
+  const pageRows = filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  // Sets the filter and goes back to page 1
+  function handleTypeFilterChange(newFilter) {
+    setTypeFilter(newFilter);
+    setRequestedPage(1);
+  }
+
+  // Changes page and clears the ticks, so Delete only affects rows on screen
+  function handlePageChange(newPage) {
+    setRequestedPage(newPage);
+    setSelectedIds([]);
+  }
+
+  // Ticks the row, or unticks it if it's already ticked
+  function handleToggleRow(id) {
+    if (selectedIds.includes(id)) {
+      setSelectedIds(selectedIds.filter((selectedId) => selectedId !== id));
+    } else {
+      setSelectedIds([...selectedIds, id]);
+    }
+  }
+
+  // Runs after the user confirms: deletes the ticked rows, clears the ticks and closes the popup
+  function handleConfirmDelete() {
+    onDelete(selectedIds);
+    setSelectedIds([]);
+    setIsDeleteModalOpen(false);
+  }
+
+  return (
+    <div className={classes.list}>
+      <InspectionToolbar
+        selectedCount={selectedIds.length}
+        typeFilter={typeFilter}
+        onTypeFilterChange={handleTypeFilterChange}
+        onDeselectAll={() => setSelectedIds([])}
+        onDeleteClick={() => setIsDeleteModalOpen(true)}
+      />
+      <InspectionTable
+        rows={pageRows}
+        actionLabel={actionLabel}
+        actionClassName={actionClassName}
+        selectable={selectable}
+        selectedIds={selectedIds}
+        onToggleRow={handleToggleRow}
+        onAction={onAction}
+      />
+      <div className={classes.pagination}>
+        <Pagination
+          hidePageSizeSelect
+          page={page}
+          pageCount={pageCount}
+          pageSize={PAGE_SIZE}
+          total={filteredRows.length}
+          onPageChange={handlePageChange}
+        />
+      </div>
+      {isDeleteModalOpen && (
+        <InspectionDeleteModal
+          count={selectedIds.length}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setIsDeleteModalOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
