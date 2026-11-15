@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
 import { SegmentedControl } from '@dhis2/ui'
-import { GoalsStep } from './components/InspectionForm/GoalsStep'
-import { InspectionStep } from './components/InspectionForm/InspectionStep'
-import { ReviewStep } from './components/InspectionForm/ReviewStep'
+import { GoalsTab } from './components/InspectionForm/GoalsTab'
+import { InspectionTab } from './components/InspectionForm/InspectionTab'
+import { ReviewTab } from './components/InspectionForm/ReviewTab'
 import { ConfirmationModal } from './components/shared/ConfirmationModal'
 import { conditionCountError, isValidCount } from './components/InspectionForm/validation'
 import classes from './InspectionForm.module.css'
@@ -41,17 +41,17 @@ export function InspectionForm({
     const hasInvalidGoals = goals !== null
         && goals.some((goal) => isInvalid(areas.find((area) => area.id === goal.id), goal))
 
-    // Review and Priority Areas are locked while a count is invalid
+    // Review and Goals are locked while a count is invalid
     const tabs = [
         { label: 'Inspection', value: 'inspection' },
         { label: 'Review', value: 'review', disabled: hasInvalidCounts },
-        { label: 'Priority Areas', value: 'priority', disabled: hasInvalidCounts },
+        { label: 'Goals', value: 'goals', disabled: hasInvalidCounts },
     ]
 
     // The first time the Goals tab opens, the goals start as a copy of this inspection's values.
     // After that they are the inspector's own, so later changes to the inspection don't overwrite them.
     function openTab(tab) {
-        if (tab === 'priority' && goals === null) {
+        if (tab === 'goals' && goals === null) {
             setGoals(areas.map((area) => ({
                 id: area.id,
                 present: area.present,
@@ -124,7 +124,7 @@ export function InspectionForm({
             <h1 className={classes.title}>
                 {activeTab === 'review'
                     ? 'Review and Compare Inspections'
-                    : activeTab === 'priority'
+                    : activeTab === 'goals'
                         ? 'Set Goals for Next Inspection'
                         : 'Routine Inspection'}
             </h1>
@@ -144,9 +144,9 @@ export function InspectionForm({
                 />
             </div>
 
-            {/* Only the active step is shown, so its filter and page reset when switching tabs */}
+            {/* Only the active tab is shown, so its filter and page reset when switching tabs */}
             {activeTab === 'inspection' && (
-                <InspectionStep
+                <InspectionTab
                     areas={areas}
                     hasInvalidCounts={hasInvalidCounts}
                     onAreaChange={updateArea}
@@ -155,21 +155,21 @@ export function InspectionForm({
                 />
             )}
             {activeTab === 'review' && (
-                <ReviewStep
+                <ReviewTab
                     areas={areas}
                     previousAreas={previousAreas}
                     onBack={() => openTab('inspection')}
                     onSave={handleSave}
-                    onSetGoals={() => openTab('priority')}
+                    onSetGoals={() => openTab('goals')}
                 />
             )}
-            {activeTab === 'priority' && (
-                <GoalsStep
+            {activeTab === 'goals' && (
+                <GoalsTab
                     areas={areas}
                     goals={goals}
                     hasInvalidGoals={hasInvalidGoals}
                     onGoalChange={updateGoal}
-                    onPreview={() => openTab('review')}
+                    onBack={() => openTab('review')}
                     onSave={handleSaveGoals}
                     onFinish={handleFinish}
                 />

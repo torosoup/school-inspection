@@ -34,11 +34,11 @@
   text-align: center;
 }
 
-.priorityFooter {
+.goalsFooter {
   justify-content: flex-start;
 }
 
-.priorityActions {
+.goalsActions {
   display: flex;
   width: 100%;
   align-items: center;
@@ -47,7 +47,7 @@
 }
 
 @media (max-width: 700px) {
-  .priorityActions {
+  .goalsActions {
     flex-wrap: wrap;
   }
 }

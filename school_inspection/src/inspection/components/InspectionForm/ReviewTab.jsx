@@ -5,9 +5,9 @@ import { TablePagination } from '../shared/TablePagination'
 import { PAGE_SIZE } from './constants'
 import { conditionText } from './conditionText'
 import { getDifference } from './getDifference'
-import classes from './FormSteps.module.css'
+import classes from './FormTabs.module.css'
 
-export function ReviewStep({ areas, previousAreas, onBack, onSave, onSetGoals }) {
+export function ReviewTab({ areas, previousAreas, onBack, onSave, onSetGoals }) {
     const [requestedPage, setRequestedPage] = useState(1)
 
     const pageCount = Math.max(1, Math.ceil(areas.length / PAGE_SIZE))

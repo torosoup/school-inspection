@@ -14,11 +14,11 @@ import { TablePagination } from '../shared/TablePagination'
 import { Toolbar } from '../shared/Toolbar'
 import { CONDITIONS, PAGE_SIZE } from './constants'
 import { conditionCountError, COUNT_ERROR, isValidCount, MAX_COUNT } from './validation'
-import classes from './FormSteps.module.css'
+import classes from './FormTabs.module.css'
 
 const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
 
-export function InspectionStep({ areas, hasInvalidCounts, onAreaChange, onCancel, onReview }) {
+export function InspectionTab({ areas, hasInvalidCounts, onAreaChange, onCancel, onReview }) {
     const [typeFilter, setTypeFilter] = useState('All')
     const [requestedPage, setRequestedPage] = useState(1)
 

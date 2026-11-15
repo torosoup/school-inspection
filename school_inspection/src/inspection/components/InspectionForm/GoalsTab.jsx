@@ -11,9 +11,9 @@ import { TablePagination } from '../shared/TablePagination'
 import { CONDITIONS, PAGE_SIZE } from './constants'
 import { conditionText } from './conditionText'
 import { conditionCountError, COUNT_ERROR, isValidCount, MAX_COUNT } from './validation'
-import classes from './FormSteps.module.css'
+import classes from './FormTabs.module.css'
 
-export function GoalsStep({ areas, goals, hasInvalidGoals, onGoalChange, onPreview, onSave, onFinish }) {
+export function GoalsTab({ areas, goals, hasInvalidGoals, onGoalChange, onBack, onSave, onFinish }) {
     const [requestedPage, setRequestedPage] = useState(1)
 
     const pageCount = Math.max(1, Math.ceil(areas.length / PAGE_SIZE))
@@ -21,7 +21,7 @@ export function GoalsStep({ areas, goals, hasInvalidGoals, onGoalChange, onPrevi
     const pageAreas = areas.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
     const goalsById = new Map(goals.map((goal) => [goal.id, goal]))
 
-    const priorityColumns = [
+    const goalColumns = [
         {
             key: 'name',
             label: 'Area',
@@ -139,7 +139,7 @@ export function GoalsStep({ areas, goals, hasInvalidGoals, onGoalChange, onPrevi
         <>
             <div className={`${classes.list} ${classes.comparison} ${classes.goalComparison}`}>
                 <Table
-                    columns={priorityColumns}
+                    columns={goalColumns}
                     rows={pageAreas}
                     rowKey={(area) => area.id}
                     emptyMessage="No inspection areas to set goals for."
@@ -158,9 +158,9 @@ export function GoalsStep({ areas, goals, hasInvalidGoals, onGoalChange, onPrevi
                 />
             </div>
 
-            <div className={`${classes.footer} ${classes.priorityFooter}`}>
-                <div className={classes.priorityActions}>
-                    <Button secondary onClick={onPreview}>See Preview</Button>
+            <div className={`${classes.footer} ${classes.goalsFooter}`}>
+                <div className={classes.goalsActions}>
+                    <Button secondary onClick={onBack}>Back to Review</Button>
                     <Button disabled={hasInvalidGoals} onClick={onSave}>Save</Button>
                     <Button primary disabled={hasInvalidGoals} onClick={onFinish}>Finish and send to approval</Button>
                 </div>
