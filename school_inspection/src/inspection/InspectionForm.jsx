@@ -3,14 +3,9 @@ import { SegmentedControl } from '@dhis2/ui'
 import { GoalsStep } from './components/InspectionForm/GoalsStep'
 import { InspectionStep } from './components/InspectionForm/InspectionStep'
 import { ReviewStep } from './components/InspectionForm/ReviewStep'
+import { isValidCount } from './components/InspectionForm/validation'
 import classes from './InspectionForm.module.css'
 import { DUMMY_AREAS, DUMMY_PREVIOUS_AREAS, DUMMY_SCHOOL } from './dummyData'
-
-const TABS = [
-    { label: 'Inspection', value: 'inspection' },
-    { label: 'Review', value: 'review' },
-    { label: 'Priority Areas', value: 'priority' },
-]
 
 // ---------------------------------------------------------------------------
 // Component – intended to be used as an `activePage` in the app navigation.
@@ -35,6 +30,16 @@ export function InspectionForm({
         condition: 'Outstanding',
     })))
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+
+    const hasInvalidCounts = areas.some((area) => area.usesCount && !isValidCount(area.count))
+    const hasInvalidGoals = goals.some((goal) => !isValidCount(goal.count))
+
+    // Review and Priority Areas are locked while a count is invalid
+    const tabs = [
+        { label: 'Inspection', value: 'inspection' },
+        { label: 'Review', value: 'review', disabled: hasInvalidCounts },
+        { label: 'Priority Areas', value: 'priority', disabled: hasInvalidCounts },
+    ]
 
     const updateArea = (id, changes) => {
         setHasUnsavedChanges(true)
@@ -103,7 +108,7 @@ export function InspectionForm({
             <div className={classes.tabs}>
                 <SegmentedControl
                     ariaLabel="Inspection form"
-                    options={TABS}
+                    options={tabs}
                     selected={activeTab}
                     onChange={({ value }) => setActiveTab(value)}
                 />
@@ -113,6 +118,7 @@ export function InspectionForm({
             {activeTab === 'inspection' && (
                 <InspectionStep
                     areas={areas}
+                    hasInvalidCounts={hasInvalidCounts}
                     onAreaChange={updateArea}
                     onCancel={onCancel}
                     onReview={() => setActiveTab('review')}
@@ -131,6 +137,7 @@ export function InspectionForm({
                 <GoalsStep
                     areas={areas}
                     goals={goals}
+                    hasInvalidGoals={hasInvalidGoals}
                     onGoalChange={updateGoal}
                     onPreview={() => setActiveTab('review')}
                     onSave={handleSaveGoals}

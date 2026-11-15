@@ -16,7 +16,7 @@ export function getDifference(current, previous) {
     if (!previous.present && current.present) {
         return { label: 'Now present', symbol: '✓', status: 'improved' }
     }
-    if (current.usesCount && previous.usesCount && current.count < previous.count) {
+    if (current.usesCount && previous.usesCount && Number(current.count) < Number(previous.count)) {
         return { label: 'Count decreased', symbol: '×', status: 'decreased' }
     }
 

@@ -4,6 +4,7 @@ import {
     ButtonStrip,
     Checkbox,
     Input,
+    InputField,
     SingleSelect,
     SingleSelectOption,
 } from '@dhis2/ui'
@@ -12,11 +13,12 @@ import { Table } from '../shared/Table'
 import { TablePagination } from '../shared/TablePagination'
 import { Toolbar } from '../shared/Toolbar'
 import { CONDITIONS, PAGE_SIZE } from './constants'
+import { isValidCount } from './validation'
 import classes from './FormSteps.module.css'
 
 const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
 
-export function InspectionStep({ areas, onAreaChange, onCancel, onReview }) {
+export function InspectionStep({ areas, hasInvalidCounts, onAreaChange, onCancel, onReview }) {
     const [typeFilter, setTypeFilter] = useState('All')
     const [requestedPage, setRequestedPage] = useState(1)
 
@@ -30,16 +32,18 @@ export function InspectionStep({ areas, onAreaChange, onCancel, onReview }) {
         {
             key: 'presence',
             label: 'Present/ Count',
-            width: '100px',
+            width: '120px',
             render: (area) => area.usesCount ? (
-                <Input
+                <InputField
                     dense
                     type="number"
                     min="0"
                     value={String(area.count)}
+                    error={!isValidCount(area.count)}
+                    validationText={isValidCount(area.count) ? undefined : 'Whole number, 0 or more'}
                     onChange={({ value }) => onAreaChange(area.id, {
-                        count: Number(value),
-                        present: Number(value) > 0,
+                        count: value,
+                        present: isValidCount(value) ? Number(value) > 0 : area.present,
                     })}
                 />
             ) : (
@@ -116,9 +120,12 @@ export function InspectionStep({ areas, onAreaChange, onCancel, onReview }) {
             <div className={classes.footer}>
                 <ButtonStrip>
                     <Button destructive secondary onClick={onCancel}>Cancel</Button>
-                    <Button primary onClick={onReview}>Review</Button>
+                    <Button primary disabled={hasInvalidCounts} onClick={onReview}>Review</Button>
                 </ButtonStrip>
             </div>
+            {hasInvalidCounts && (
+                <p className={classes.hint}>Fix the counts marked in red to continue.</p>
+            )}
         </>
     )
 }

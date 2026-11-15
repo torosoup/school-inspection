@@ -22,6 +22,13 @@
   margin-top: 24px;
 }
 
+.hint {
+  margin: 8px 0 0;
+  color: #9f3543;
+  font-size: 13px;
+  text-align: center;
+}
+
 .priorityFooter {
   justify-content: flex-start;
 }

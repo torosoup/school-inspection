@@ -2,16 +2,17 @@ import React, { useState } from 'react'
 import {
     Button,
     Checkbox,
-    Input,
+    InputField,
     SingleSelect,
     SingleSelectOption,
 } from '@dhis2/ui'
 import { Table } from '../shared/Table'
 import { TablePagination } from '../shared/TablePagination'
 import { CONDITIONS, PAGE_SIZE } from './constants'
+import { isValidCount } from './validation'
 import classes from './FormSteps.module.css'
 
-export function GoalsStep({ areas, goals, onGoalChange, onPreview, onSave, onFinish }) {
+export function GoalsStep({ areas, goals, hasInvalidGoals, onGoalChange, onPreview, onSave, onFinish }) {
     const [requestedPage, setRequestedPage] = useState(1)
 
     const pageCount = Math.max(1, Math.ceil(areas.length / PAGE_SIZE))
@@ -60,23 +61,25 @@ export function GoalsStep({ areas, goals, onGoalChange, onPreview, onSave, onFin
         {
             key: 'goalPresence',
             label: 'Present/Count',
-            width: '100px',
+            width: '120px',
             render: (area) => {
                 const goal = goalsById.get(area.id)
                 if (!goal) {
                     return null
                 }
                 return area.usesCount ? (
-                    <Input
+                    <InputField
                         dense
                         type="number"
                         min="0"
                         value={String(goal.count)}
                         aria-label={`Goal count for ${area.name}`}
-                        onChange={({ value }) => {
-                            const count = Math.max(0, Number(value) || 0)
-                            onGoalChange(area.id, { count, present: count > 0 })
-                        }}
+                        error={!isValidCount(goal.count)}
+                        validationText={isValidCount(goal.count) ? undefined : 'Whole number, 0 or more'}
+                        onChange={({ value }) => onGoalChange(area.id, {
+                            count: value,
+                            present: isValidCount(value) ? Number(value) > 0 : goal.present,
+                        })}
                     />
                 ) : (
                     <Checkbox
@@ -138,10 +141,13 @@ export function GoalsStep({ areas, goals, onGoalChange, onPreview, onSave, onFin
             <div className={`${classes.footer} ${classes.priorityFooter}`}>
                 <div className={classes.priorityActions}>
                     <Button secondary onClick={onPreview}>See Preview</Button>
-                    <Button onClick={onSave}>Save</Button>
-                    <Button primary onClick={onFinish}>Finish and send to approval</Button>
+                    <Button disabled={hasInvalidGoals} onClick={onSave}>Save</Button>
+                    <Button primary disabled={hasInvalidGoals} onClick={onFinish}>Finish and send to approval</Button>
                 </div>
             </div>
+            {hasInvalidGoals && (
+                <p className={classes.hint}>Fix the goal counts marked in red to continue.</p>
+            )}
         </>
     )
 }
