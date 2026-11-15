@@ -2,6 +2,11 @@
   background: #ffffff;
 }
 
+/* Top-aligned so text under a field (help or error) doesn't push the field up */
+.list td {
+  vertical-align: top;
+}
+
 .comparison {
   overflow-x: auto;
 }
