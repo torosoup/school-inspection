@@ -14,6 +14,7 @@ import { Table } from './components/shared/Table'
 import { Toolbar } from './components/shared/Toolbar'
 import classes from './InspectionForm.module.css'
 import sharedClasses from './components/shared/Shared.module.css'
+import { DUMMY_AREAS, DUMMY_PREVIOUS_AREAS, DUMMY_SCHOOL } from './dummyData'
 
 const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
 const CONDITIONS = ['Outstanding', 'Good', 'Needs Improvements', 'Inadequate']
@@ -23,32 +24,6 @@ const TABS = [
     { label: 'Review', value: 'review' },
     { label: 'Priority Areas', value: 'priority' },
 ]
-
-// ---------------------------------------------------------------------------
-// DUMMY DATA – replace with data from the DHIS2 API later.
-// Each area will map to ONE data element in the inspection program stage:
-//   area.id  ->  dataElement id (placeholder ids for now)
-// ---------------------------------------------------------------------------
-const DUMMY_SCHOOL = { name: 'Atta Awun Islamic LBS', district: 'A district' }
-
-const DUMMY_AREAS = [
-    { id: 'de_computerLab', name: 'Computer lab for learners', type: 'Learning', usesCount: false, present: true, count: 1, condition: 'Outstanding', comment: '' },
-    { id: 'de_electricity', name: 'Electricity supply', type: 'Facilities', usesCount: false, present: true, count: 1, condition: 'Good', comment: '' },
-    { id: 'de_handwashing', name: 'Handwashing facilities', type: 'Facilities', usesCount: false, present: true, count: 1, condition: 'Outstanding', comment: '' },
-    { id: 'de_library', name: 'School library', type: 'Learning', usesCount: false, present: true, count: 1, condition: 'Outstanding', comment: '' },
-    { id: 'de_classrooms', name: 'Classrooms that are clean and secure', type: 'Facilities', usesCount: true, present: true, count: 10, condition: 'Outstanding', comment: 'Very good!' },
-    { id: 'de_water', name: 'Clean water to drink for learners', type: 'Facilities', usesCount: false, present: true, count: 1, condition: 'Needs Improvements', comment: '' },
-    { id: 'de_playground', name: 'Playground or yard', type: 'Safety', usesCount: false, present: true, count: 1, condition: 'Inadequate', comment: '' },
-    { id: 'de_toilets', name: 'Toilets', type: 'Facilities', usesCount: true, present: true, count: 10, condition: 'Outstanding', comment: '' },
-    { id: 'de_antiBullying', name: 'Anti-bullying policies and intervention for learners', type: 'Safety', usesCount: false, present: false, count: 0, condition: '', comment: '' },
-]
-
-const DUMMY_PREVIOUS_AREAS = DUMMY_AREAS.map((area) => ({
-    ...area,
-    ...(area.id === 'de_computerLab' ? { condition: 'Needs Improvements' } : {}),
-    ...(area.id === 'de_water' ? { condition: 'Outstanding' } : {}),
-    ...(area.id === 'de_antiBullying' ? { present: true, condition: 'Good' } : {}),
-}))
 
 const CONDITION_RANK = {
     Outstanding: 0,
