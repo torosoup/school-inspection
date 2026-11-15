@@ -11,7 +11,7 @@ import { InspectionForm } from "./inspection/InspectionForm";
 import { Navigation } from "./Navigation";
 
 function MyApp() {
-  const [activePage, setActivePage] = useState("Inspection");
+  const [activePage, setActivePage] = useState("InspectionOverview");
   const [selectedInspection, setSelectedInspection] = useState(null);
 
   function activePageHandler(page, inspection = null) {
@@ -30,12 +30,12 @@ function MyApp() {
       <div className={classes.content}>
         {activePage === "VisitPlanner" && <VisitPlanner />}
         {activePage === "Analytics" && <Analytics />}
-        {activePage === "Inspection" && (<InspectionOverview activePageHandler={activePageHandler} />)}
+        {activePage === "InspectionOverview" && (<InspectionOverview activePageHandler={activePageHandler} />)}
         {activePage === "InspectionForm" && (
           <InspectionForm
             inspection={selectedInspection}
-            onCancel={() => activePageHandler("Inspection")}
-            onFinish={() => activePageHandler("Inspection")}
+            onCancel={() => activePageHandler("InspectionOverview")}
+            onFinish={() => activePageHandler("InspectionOverview")}
           />
         )}
       </div>

@@ -18,7 +18,6 @@ export function InspectionForm({
     initialAreas = DUMMY_AREAS,
     previousAreas = DUMMY_PREVIOUS_AREAS,
     onCancel = () => console.log('Cancel clicked'),
-    onReview = (payload) => console.log('Review clicked', payload),
     onSave = (payload) => console.log('Save clicked', payload),
     onFinish = (payload) => console.log('Finish clicked', payload),
 }) {
@@ -37,15 +36,15 @@ export function InspectionForm({
         return Boolean(area.conditionSuffix && values.present && conditionCountError(values.condition, values.count))
     }
 
-    const hasInvalidCounts = areas.some((area) => isInvalid(area, area))
+    const hasInvalidAreas = areas.some((area) => isInvalid(area, area))
     const hasInvalidGoals = goals !== null
         && goals.some((goal) => isInvalid(areas.find((area) => area.id === goal.id), goal))
 
     // Review and Goals are locked while a count is invalid
     const tabs = [
         { label: 'Inspection', value: 'inspection' },
-        { label: 'Review', value: 'review', disabled: hasInvalidCounts },
-        { label: 'Goals', value: 'goals', disabled: hasInvalidCounts },
+        { label: 'Review', value: 'review', disabled: hasInvalidAreas },
+        { label: 'Goals', value: 'goals', disabled: hasInvalidAreas },
     ]
 
     // The first time the Goals tab opens, the goals start as a copy of this inspection's values.
@@ -62,7 +61,7 @@ export function InspectionForm({
         setActiveTab(tab)
     }
 
-    const updateArea = (id, changes) => {
+    function updateArea(id, changes) {
         setHasUnsavedChanges(true)
         setAreas((prev) => prev.map((area) => (area.id === id ? { ...area, ...changes } : area)))
     }
@@ -86,8 +85,8 @@ export function InspectionForm({
             value: JSON.stringify({ present: a.present, count: a.count, condition: a.present ? a.condition : '', comment: a.comment }),
         }))
 
-    function handleSave() {
-        onReview(buildDataValues())
+    function handleSaveInspection() {
+        onSave({ inspection: buildDataValues() })
         setHasUnsavedChanges(false)
     }
 
@@ -148,7 +147,7 @@ export function InspectionForm({
             {activeTab === 'inspection' && (
                 <InspectionTab
                     areas={areas}
-                    hasInvalidCounts={hasInvalidCounts}
+                    hasInvalidAreas={hasInvalidAreas}
                     onAreaChange={updateArea}
                     onCancel={handleCancel}
                     onReview={() => openTab('review')}
@@ -159,7 +158,7 @@ export function InspectionForm({
                     areas={areas}
                     previousAreas={previousAreas}
                     onBack={() => openTab('inspection')}
-                    onSave={handleSave}
+                    onSave={handleSaveInspection}
                     onSetGoals={() => openTab('goals')}
                 />
             )}
