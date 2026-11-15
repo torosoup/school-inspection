@@ -1,65 +1,16 @@
-import React, { useMemo, useState } from 'react'
-import {
-    Button,
-    ButtonStrip,
-    Checkbox,
-    Input,
-    Pagination,
-    SegmentedControl,
-    SingleSelect,
-    SingleSelectOption,
-} from '@dhis2/ui'
-import { Filter } from './components/shared/Filter'
-import { Table } from './components/shared/Table'
-import { Toolbar } from './components/shared/Toolbar'
+import React, { useState } from 'react'
+import { SegmentedControl } from '@dhis2/ui'
+import { GoalsStep } from './components/InspectionForm/GoalsStep'
+import { InspectionStep } from './components/InspectionForm/InspectionStep'
+import { ReviewStep } from './components/InspectionForm/ReviewStep'
 import classes from './InspectionForm.module.css'
-import sharedClasses from './components/shared/Shared.module.css'
 import { DUMMY_AREAS, DUMMY_PREVIOUS_AREAS, DUMMY_SCHOOL } from './dummyData'
 
-const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
-const CONDITIONS = ['Outstanding', 'Good', 'Needs Improvements', 'Inadequate']
-const PAGE_SIZE = 6
 const TABS = [
     { label: 'Inspection', value: 'inspection' },
     { label: 'Review', value: 'review' },
     { label: 'Priority Areas', value: 'priority' },
 ]
-
-const CONDITION_RANK = {
-    Outstanding: 0,
-    Good: 1,
-    'Needs Improvements': 2,
-    Inadequate: 3,
-}
-
-function getDifference(current, previous) {
-    if (!previous) {
-        return { label: 'No previous data', symbol: '—', status: 'neutral' }
-    }
-
-    if (previous.present && !current.present) {
-        return { label: 'No longer present', symbol: '⚠', status: 'attention' }
-    }
-    if (!previous.present && current.present) {
-        return { label: 'Now present', symbol: '✓', status: 'improved' }
-    }
-    if (current.usesCount && previous.usesCount && current.count < previous.count) {
-        return { label: 'Count decreased', symbol: '×', status: 'decreased' }
-    }
-
-    const previousRank = CONDITION_RANK[previous.condition]
-    const currentRank = CONDITION_RANK[current.condition]
-    if (previousRank !== undefined && currentRank !== undefined) {
-        if (currentRank < previousRank) {
-            return { label: 'Condition improved', symbol: '✓', status: 'improved' }
-        }
-        if (currentRank > previousRank) {
-            return { label: 'Condition needs attention', symbol: '⚠', status: 'attention' }
-        }
-    }
-
-    return { label: 'No change', symbol: '✓', status: 'unchanged' }
-}
 
 // ---------------------------------------------------------------------------
 // Component – intended to be used as an `activePage` in the app navigation.
@@ -83,30 +34,7 @@ export function InspectionForm({
         count: area.count,
         condition: 'Outstanding',
     })))
-    const [typeFilter, setTypeFilter] = useState('All')
-    const [requestedPage, setRequestedPage] = useState(1)
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
-
-    const visibleAreas = useMemo(
-        () => areas.filter((area) => typeFilter === 'All' || area.type === typeFilter),
-        [areas, typeFilter]
-    )
-    const pageCount = Math.max(1, Math.ceil(visibleAreas.length / PAGE_SIZE))
-    const page = Math.min(requestedPage, pageCount)
-    const pageAreas = visibleAreas.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-    const previousAreasById = useMemo(
-        () => new Map(previousAreas.map((area) => [area.id, area])),
-        [previousAreas]
-    )
-    const goalsById = useMemo(
-        () => new Map(goals.map((goal) => [goal.id, goal])),
-        [goals]
-    )
-
-    function handleTabChange(value) {
-        setActiveTab(value)
-        setRequestedPage(1)
-    }
 
     const updateArea = (id, changes) => {
         setHasUnsavedChanges(true)
@@ -124,245 +52,6 @@ export function InspectionForm({
         ...DUMMY_SCHOOL,
         name: inspection?.school ?? DUMMY_SCHOOL.name,
     }
-
-    const columns = [
-        { key: 'name', label: 'Area' },
-        {
-            key: 'presence',
-            label: 'Present/ Count',
-            width: '100px',
-            render: (area) => area.usesCount ? (
-                <Input
-                    dense
-                    type="number"
-                    min="0"
-                    value={String(area.count)}
-                    onChange={({ value }) => updateArea(area.id, {
-                        count: Number(value),
-                        present: Number(value) > 0,
-                    })}
-                />
-            ) : (
-                <Checkbox
-                    checked={area.present}
-                    onChange={({ checked }) => updateArea(area.id, {
-                        present: checked,
-                        condition: checked ? area.condition : '',
-                    })}
-                />
-            ),
-        },
-        {
-            key: 'condition',
-            label: 'Condition',
-            width: '150px',
-            render: (area) => (
-                <SingleSelect
-                    dense
-                    disabled={!area.present}
-                    selected={area.condition}
-                    onChange={({ selected }) => updateArea(area.id, { condition: selected })}
-                >
-                    {CONDITIONS.map((condition) => (
-                        <SingleSelectOption key={condition} value={condition} label={condition} />
-                    ))}
-                </SingleSelect>
-            ),
-        },
-        {
-            key: 'comment',
-            label: 'Comments',
-            render: (area) => (
-                <Input
-                    dense
-                    placeholder="Write comment here"
-                    value={area.comment}
-                    onChange={({ value }) => updateArea(area.id, { comment: value })}
-                />
-            ),
-        },
-    ]
-
-    const reviewColumns = [
-        {
-            key: 'name',
-            label: 'Area',
-            width: '240px',
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
-        },
-        {
-            key: 'previousPresence',
-            label: 'Present/Count',
-            width: '90px',
-            render: (area) => {
-                const previous = previousAreasById.get(area.id)
-                if (!previous) {
-                    return '—'
-                }
-                return previous?.usesCount
-                    ? previous.count
-                    : <Checkbox checked={Boolean(previous?.present)} disabled aria-label={`Previously present: ${area.name}`} />
-            },
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
-        },
-        {
-            key: 'previousCondition',
-            label: 'Condition',
-            width: '130px',
-            render: (area) => previousAreasById.get(area.id)?.condition || '—',
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
-        },
-        {
-            key: 'previousComment',
-            label: 'Comments',
-            width: '100px',
-            render: (area) => previousAreasById.get(area.id)?.comment || '—',
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
-        },
-        {
-            key: 'currentPresence',
-            label: 'Present/Count',
-            width: '90px',
-            render: (area) => area.usesCount
-                ? area.count
-                : <Checkbox checked={area.present} disabled aria-label={`Currently present: ${area.name}`} />,
-        },
-        {
-            key: 'currentCondition',
-            label: 'Condition',
-            width: '130px',
-            render: (area) => area.condition || '—',
-        },
-        {
-            key: 'currentComment',
-            label: 'Comments',
-            width: '100px',
-            render: (area) => area.comment || '—',
-        },
-        {
-            key: 'difference',
-            label: 'Difference',
-            width: '80px',
-            align: 'center',
-            cellAlign: 'center',
-            render: (area) => {
-                const difference = getDifference(area, previousAreasById.get(area.id))
-                return (
-                    <span
-                        className={`${classes.differenceIcon} ${classes[difference.status]}`}
-                        title={difference.label}
-                        aria-label={difference.label}
-                        role="img"
-                    >
-                        {difference.symbol}
-                    </span>
-                )
-            },
-            cellProps: (area) => {
-                const difference = getDifference(area, previousAreasById.get(area.id))
-                return difference.status === 'attention'
-                    ? { backgroundColor: '#ffd7dc' }
-                    : difference.status === 'decreased'
-                        ? { backgroundColor: '#ffedb5' }
-                        : difference.status === 'improved'
-                            ? { backgroundColor: '#e0f2ef' }
-                            : {}
-            },
-        },
-    ]
-
-    const priorityColumns = [
-        {
-            key: 'name',
-            label: 'Area',
-            width: '220px',
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
-        },
-        {
-            key: 'currentPresence',
-            label: 'Present/Count',
-            width: '90px',
-            render: (area) => area.usesCount
-                ? area.count
-                : <Checkbox checked={area.present} disabled aria-label={`Currently present: ${area.name}`} />,
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
-        },
-        {
-            key: 'currentCondition',
-            label: 'Condition',
-            width: '130px',
-            render: (area) => area.condition || '—',
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
-        },
-        {
-            key: 'currentComment',
-            label: 'Comments',
-            width: '100px',
-            render: (area) => area.comment || '—',
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
-        },
-        {
-            key: 'goalArrow',
-            label: '',
-            width: '56px',
-            align: 'center',
-            cellAlign: 'center',
-            render: () => <span className={classes.goalArrow} aria-hidden="true">→</span>,
-        },
-        {
-            key: 'goalPresence',
-            label: 'Present/Count',
-            width: '100px',
-            render: (area) => {
-                const goal = goalsById.get(area.id)
-                if (!goal) {
-                    return null
-                }
-                return area.usesCount ? (
-                    <Input
-                        dense
-                        type="number"
-                        min="0"
-                        value={String(goal.count)}
-                        aria-label={`Goal count for ${area.name}`}
-                        onChange={({ value }) => {
-                            const count = Math.max(0, Number(value) || 0)
-                            updateGoal(area.id, { count, present: count > 0 })
-                        }}
-                    />
-                ) : (
-                    <Checkbox
-                        checked={goal.present}
-                        aria-label={`Goal presence for ${area.name}`}
-                        onChange={({ checked }) => updateGoal(area.id, { present: checked })}
-                    />
-                )
-            },
-        },
-        {
-            key: 'goalCondition',
-            label: 'Condition',
-            width: '150px',
-            render: (area) => {
-                const goal = goalsById.get(area.id)
-                if (!goal) {
-                    return null
-                }
-                return (
-                    <SingleSelect
-                        dense
-                        disabled={!goal.present}
-                        selected={goal.condition}
-                        onChange={({ selected }) => updateGoal(area.id, { condition: selected })}
-                    >
-                        {CONDITIONS.map((condition) => (
-                            <SingleSelectOption key={condition} value={condition} label={condition} />
-                        ))}
-                    </SingleSelect>
-                )
-            },
-        },
-    ]
 
     // Placeholder: later this will build the dataValues array for the DHIS2 event
     const buildDataValues = () =>
@@ -416,124 +105,38 @@ export function InspectionForm({
                     ariaLabel="Inspection form"
                     options={TABS}
                     selected={activeTab}
-                    onChange={({ value }) => handleTabChange(value)}
+                    onChange={({ value }) => setActiveTab(value)}
                 />
             </div>
 
-            {activeTab === "inspection" && (
-                <div className={classes.list}>
-                    <Toolbar>
-                        <Filter
-                            label="Type"
-                            inputWidth="160px"
-                            options={AREA_TYPES.map((type) => ({ value: type, label: type }))}
-                            selected={typeFilter}
-                            onChange={(value) => {
-                                setTypeFilter(value)
-                                setRequestedPage(1)
-                            }}
-                        />
-                    </Toolbar>
-                    <Table
-                        columns={columns}
-                        rows={pageAreas}
-                        rowKey={(area) => area.id}
-                        emptyMessage="No inspection areas to show."
-                    />
-                    <div className={sharedClasses.pagination}>
-                        <Pagination
-                            hidePageSizeSelect
-                            page={page}
-                            pageCount={pageCount}
-                            pageSize={PAGE_SIZE}
-                            total={visibleAreas.length}
-                            onPageChange={setRequestedPage}
-                        />
-                    </div>
-                </div>
+            {/* Only the active step is shown, so its filter and page reset when switching tabs */}
+            {activeTab === 'inspection' && (
+                <InspectionStep
+                    areas={areas}
+                    onAreaChange={updateArea}
+                    onCancel={onCancel}
+                    onReview={() => setActiveTab('review')}
+                />
             )}
-
-            {activeTab === "review" && (
-                <div className={`${classes.list} ${classes.comparison}`}>
-                    <Table
-                        columns={reviewColumns}
-                        rows={pageAreas}
-                        rowKey={(area) => area.id}
-                        emptyMessage="No inspection areas to compare."
-                        columnGroups={[
-                            { label: 'Previous Inspection', colSpan: 4 },
-                            { label: 'This Inspection', colSpan: 3 },
-                            { label: 'Improved?', colSpan: 1 },
-                        ]}
-                    />
-                    <div className={sharedClasses.pagination}>
-                        <Pagination
-                            hidePageSizeSelect
-                            page={page}
-                            pageCount={pageCount}
-                            pageSize={PAGE_SIZE}
-                            total={visibleAreas.length}
-                            onPageChange={setRequestedPage}
-                        />
-                    </div>
-                </div>
+            {activeTab === 'review' && (
+                <ReviewStep
+                    areas={areas}
+                    previousAreas={previousAreas}
+                    onBack={() => setActiveTab('inspection')}
+                    onSave={handleSave}
+                    onSetGoals={() => setActiveTab('priority')}
+                />
             )}
-
-            {activeTab === "priority" && (
-                <div className={`${classes.list} ${classes.comparison} ${classes.goalComparison}`}>
-                    <Table
-                        columns={priorityColumns}
-                        rows={pageAreas}
-                        rowKey={(area) => area.id}
-                        emptyMessage="No inspection areas to set goals for."
-                        columnGroups={[
-                            { key: 'current-group', label: 'This Inspection', colSpan: 4 },
-                            { key: 'goal-arrow-group', label: '', colSpan: 1 },
-                            { key: 'goals-group', label: 'Goals', colSpan: 2 },
-                        ]}
-                    />
-                    <div className={sharedClasses.pagination}>
-                        <Pagination
-                            hidePageSizeSelect
-                            page={page}
-                            pageCount={pageCount}
-                            pageSize={PAGE_SIZE}
-                            total={visibleAreas.length}
-                            onPageChange={setRequestedPage}
-                        />
-                    </div>
-                </div>
-            )}
-
-            {activeTab === "review" && (
-                <div className={classes.footer}>
-                    <ButtonStrip>
-                        <Button secondary onClick={() => handleTabChange('inspection')}>Back</Button>
-                        <Button primary onClick={handleSave}>Save</Button>
-                        <Button onClick={() => handleTabChange('priority')}>Set Goals for next inspection</Button>
-                    </ButtonStrip>
-                </div>
-            )}
-            {activeTab === "priority" && (
-                <div className={`${classes.footer} ${classes.priorityFooter}`}>
-                    <div className={classes.priorityActions}>
-                        <Button secondary onClick={() => handleTabChange('review')}>See Preview</Button>
-                        <Button onClick={handleSaveGoals}>Save</Button>
-                        <Button primary onClick={handleFinish}>Finish and send to approval</Button>
-                    </div>
-                </div>
-            )}
-
-            {activeTab === "inspection" && (
-                <div className={classes.footer}>
-                    <ButtonStrip>
-                        <Button destructive secondary onClick={onCancel}>Cancel</Button>
-                        <Button primary onClick={() => handleTabChange('review')}>Review</Button>
-                    </ButtonStrip>
-                </div>
+            {activeTab === 'priority' && (
+                <GoalsStep
+                    areas={areas}
+                    goals={goals}
+                    onGoalChange={updateGoal}
+                    onPreview={() => setActiveTab('review')}
+                    onSave={handleSaveGoals}
+                    onFinish={handleFinish}
+                />
             )}
         </div>
-    );
+    )
 }
-
-export default InspectionForm
