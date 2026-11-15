@@ -62,7 +62,7 @@ export function InspectionForm({
     const buildDataValues = () =>
         areas.map((a) => ({
             dataElement: a.id,
-            value: JSON.stringify({ present: a.present, count: a.count, condition: a.condition, comment: a.comment }),
+            value: JSON.stringify({ present: a.present, count: a.count, condition: a.present ? a.condition : '', comment: a.comment }),
         }))
 
     function handleSave() {

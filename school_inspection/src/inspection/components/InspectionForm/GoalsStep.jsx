@@ -40,7 +40,7 @@ export function GoalsStep({ areas, goals, hasInvalidGoals, onGoalChange, onPrevi
             key: 'currentCondition',
             label: 'Condition',
             width: '130px',
-            render: (area) => area.condition || '—',
+            render: (area) => (area.present && area.condition) || '—',
             cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
@@ -104,7 +104,7 @@ export function GoalsStep({ areas, goals, hasInvalidGoals, onGoalChange, onPrevi
                     <SingleSelect
                         dense
                         disabled={!goal.present}
-                        selected={goal.condition}
+                        selected={goal.present ? goal.condition : ''}
                         onChange={({ selected }) => onGoalChange(area.id, { condition: selected })}
                     >
                         {CONDITIONS.map((condition) => (

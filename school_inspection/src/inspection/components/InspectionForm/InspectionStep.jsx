@@ -50,10 +50,7 @@ export function InspectionStep({ areas, hasInvalidCounts, onAreaChange, onCancel
             ) : (
                 <Checkbox
                     checked={area.present}
-                    onChange={({ checked }) => onAreaChange(area.id, {
-                        present: checked,
-                        condition: checked ? area.condition : '',
-                    })}
+                    onChange={({ checked }) => onAreaChange(area.id, { present: checked })}
                 />
             ),
         },
@@ -65,7 +62,7 @@ export function InspectionStep({ areas, hasInvalidCounts, onAreaChange, onCancel
                 <SingleSelect
                     dense
                     disabled={!area.present}
-                    selected={area.condition}
+                    selected={area.present ? area.condition : ''}
                     onChange={({ selected }) => onAreaChange(area.id, { condition: selected })}
                 >
                     {CONDITIONS.map((condition) => (

@@ -40,7 +40,10 @@ export function ReviewStep({ areas, previousAreas, onBack, onSave, onSetGoals })
             key: 'previousCondition',
             label: 'Condition',
             width: '130px',
-            render: (area) => previousAreasById.get(area.id)?.condition || '—',
+            render: (area) => {
+                const previous = previousAreasById.get(area.id)
+                return (previous?.present && previous.condition) || '—'
+            },
             cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
@@ -62,7 +65,7 @@ export function ReviewStep({ areas, previousAreas, onBack, onSave, onSetGoals })
             key: 'currentCondition',
             label: 'Condition',
             width: '130px',
-            render: (area) => area.condition || '—',
+            render: (area) => (area.present && area.condition) || '—',
         },
         {
             key: 'currentComment',

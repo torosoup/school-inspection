@@ -19,6 +19,10 @@ export function getDifference(current, previous) {
     if (current.usesCount && previous.usesCount && Number(current.count) < Number(previous.count)) {
         return { label: 'Count decreased', symbol: '×', status: 'decreased' }
     }
+    // Neither is present, so there is no condition to compare
+    if (!current.present) {
+        return { label: 'No change', symbol: '✓', status: 'unchanged' }
+    }
 
     const previousRank = CONDITION_RANK[previous.condition]
     const currentRank = CONDITION_RANK[current.condition]
