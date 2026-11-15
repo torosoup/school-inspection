@@ -1,7 +1,7 @@
 import React from "react";
 import { Button } from "@dhis2/ui";
-import { Filter } from "../Filter";
-import { Toolbar } from "../Toolbar";
+import { Filter } from "../shared/Filter";
+import { Toolbar } from "../shared/Toolbar";
 import { INSPECTION_TYPES } from "../../dummyData";
 import classes from "./InspectionContent.module.css";
 

@@ -9,9 +9,9 @@ import {
     SingleSelect,
     SingleSelectOption,
 } from '@dhis2/ui'
-import { Filter } from './components/Filter'
-import { Table } from './components/Table'
-import { Toolbar } from './components/Toolbar'
+import { Filter } from './components/shared/Filter'
+import { Table } from './components/shared/Table'
+import { Toolbar } from './components/shared/Toolbar'
 import classes from './components/InspectionContent.module.css'
 
 const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']

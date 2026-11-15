@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Button, Checkbox, Pagination } from "@dhis2/ui";
-import { ConfirmationModal } from "../ConfirmationModal";
-import { Table } from "../Table";
+import { ConfirmationModal } from "../shared/ConfirmationModal";
+import { Table } from "../shared/Table";
 import { InspectionToolbar } from "./InspectionToolbar";
 import classes from "./InspectionContent.module.css";
 

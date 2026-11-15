@@ -6,7 +6,10 @@ import {
   DataTableHead,
   DataTableRow,
 } from "@dhis2/ui";
-import classes from "./InspectionContent.module.css";
+import classes from "../InspectionContent.module.css";
+
+// The blue header colour from the Figma
+const HEADER_COLOR = "#cbe5ff";
 
 export function Table({ columns, rows, rowKey, rowProps, emptyMessage, columnGroups }) {
   return (
@@ -21,7 +24,7 @@ export function Table({ columns, rows, rowKey, rowProps, emptyMessage, columnGro
                 scope="colgroup"
                 colSpan={String(group.colSpan)}
                 align="center"
-                backgroundColor="#cbe5ff"
+                backgroundColor={HEADER_COLOR}
               >
                 {group.label}
               </DataTableCell>
@@ -36,7 +39,7 @@ export function Table({ columns, rows, rowKey, rowProps, emptyMessage, columnGro
               scope="col"
               width={column.width}
               align={column.align}
-              backgroundColor="#cbe5ff"
+              backgroundColor={HEADER_COLOR}
             >
               {column.label}
             </DataTableCell>
