@@ -8,7 +8,16 @@ import classes from "./InspectionList.module.css";
 
 const PAGE_SIZE = 6;
 
-// Holds the filter, page and ticks, and shows the toolbar, table and paging for one list
+/**
+ * Holds the filter, page and ticks, and shows the toolbar, table and paging for one list
+ * @param {Object} props
+ * @param {Object[]} props.rows                       { id, school, type, date }
+ * @param {string} props.actionLabel                  text on the row button, like "Start"
+ * @param {string} [props.actionClassName]
+ * @param {boolean} [props.selectable]                show checkboxes and Delete
+ * @param {(ids: string[]) => void} [props.onDelete]  gets the ticked ids. Needed if selectable
+ * @param {(row: Object) => void} [props.onAction]    gets the clicked row
+ */
 export function InspectionList({
   rows,
   actionLabel,

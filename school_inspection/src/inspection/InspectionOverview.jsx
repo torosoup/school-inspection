@@ -1,13 +1,12 @@
 import React, { useState } from "react";
 import { SegmentedControl } from "@dhis2/ui";
 import { InspectionList } from "./components/InspectionOverview/InspectionList";
-import {
-  COMPLETED_INSPECTIONS,
-  UNFINISHED_INSPECTIONS,
-  UPCOMING_INSPECTIONS,
-} from "./dummyData";
 import classes from "./InspectionOverview.module.css";
 import listClasses from "./components/InspectionOverview/InspectionList.module.css";
+import { useInspections } from "../api/inspections";
+import { useSchools } from "../api/schools";
+import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
+import { INSPECTION_STATUS } from "../api/constants";
 
 const TABS = [
   { label: "Upcoming", value: "upcoming" },
@@ -16,19 +15,45 @@ const TABS = [
 ];
 
 export function InspectionOverview({ activePageHandler }) {
+  const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections();
+  const { schools, loading: schoolsLoading, error: schoolsError } = useSchools();
   const [activeTab, setActiveTab] = useState("upcoming");
-  const [upcomingRows, setUpcomingRows] = useState(UPCOMING_INSPECTIONS);
-  const [unfinishedRows, setUnfinishedRows] = useState(UNFINISHED_INSPECTIONS);
+  
+  const error = schoolsError || inspectionsError;
+  const loading = schoolsLoading || inspectionsLoading;
 
-  // Removes the rows with the given ids from the upcoming list
-  function deleteUpcomingRows(ids) {
-    setUpcomingRows(upcomingRows.filter((row) => !ids.includes(row.id)));
+  if (error) {
+    return <p>Could not load data: {error.message}</p>
   }
 
-  // Removes the rows with the given ids from the unfinished list
-  function deleteUnfinishedRows(ids) {
-    setUnfinishedRows(unfinishedRows.filter((row) => !ids.includes(row.id)));
+  if(loading) {
+    return <p>Loading...</p>
   }
+
+  const rows = inspections.map((inspection) => 
+    (
+      {
+        id: inspection.id, 
+        school: schools.find((school) => school.id === inspection.schoolId)?.name, 
+        type: INSPECTION_TYPE_LABELS[inspection.type], 
+        date: inspection.date,
+        inspection: inspection
+      }
+    )
+  )
+
+  // Split the rows into the three tabs by status
+  const upcomingRows = rows.filter((row) => 
+      row.inspection.status === INSPECTION_STATUS.SCHEDULE || row.inspection.status === INSPECTION_STATUS.OVERDUE
+    ).sort((a, b) => a.date.localeCompare(b.date));
+
+  const unfinishedRows = rows.filter((row) => 
+      row.inspection.status === INSPECTION_STATUS.ACTIVE
+    ).sort((a, b) => b.date.localeCompare(a.date));
+
+  const completedRows = rows.filter((row) => 
+      row.inspection.status === INSPECTION_STATUS.COMPLETED
+    ).sort((a, b) => b.date.localeCompare(a.date));
 
   return (
     <div>
@@ -51,8 +76,8 @@ export function InspectionOverview({ activePageHandler }) {
           actionLabel="Start"
           actionClassName={listClasses.startButton}
           selectable
-          onDelete={deleteUpcomingRows}
-          onAction={(row) => activePageHandler("InspectionForm", row)}
+          onDelete={(ids) => console.log("Delete", ids)}
+          onAction={(row) => activePageHandler("InspectionForm", row.inspection)}
         />
       )}
       {activeTab === "unfinished" && (
@@ -61,11 +86,12 @@ export function InspectionOverview({ activePageHandler }) {
           actionLabel="Continue"
           actionClassName={listClasses.continueButton}
           selectable
-          onDelete={deleteUnfinishedRows}
+          onDelete={(ids) => console.log("Delete", ids)}
+          onAction={(row) => activePageHandler("InspectionForm", row.inspection)}
         />
       )}
       {activeTab === "completed" && (
-        <InspectionList rows={COMPLETED_INSPECTIONS} actionLabel="View" />
+        <InspectionList rows={completedRows} actionLabel="View" />
       )}
     </div>
   );

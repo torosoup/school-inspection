@@ -2,12 +2,12 @@ import React from "react";
 import { Button } from "@dhis2/ui";
 import { Filter } from "../shared/Filter";
 import { Toolbar } from "../shared/Toolbar";
-import { INSPECTION_TYPES } from "../../dummyData";
 import classes from "./InspectionList.module.css";
+import { INSPECTION_TYPE_LABELS } from "../../../api/dataStore/inspectionTypes";
 
 const TYPE_OPTIONS = [
   { value: "All", label: "All" },
-  ...INSPECTION_TYPES.map((type) => ({ value: type, label: type })),
+  ...Object.values(INSPECTION_TYPE_LABELS).map((type) => ({ value: type, label: type })),
 ];
 
 // Shows the mass-action bar when rows are ticked, otherwise the Type filter

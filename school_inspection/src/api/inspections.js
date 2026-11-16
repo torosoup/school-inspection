@@ -45,16 +45,28 @@ function toInspection(event, getType) {
   };
 }
 
+/**
+ * @typedef {Object} Inspection
+ * @property {string} id
+ * @property {string} schoolId
+ * @property {string} status   SCHEDULE, OVERDUE, ACTIVE or COMPLETED
+ * @property {string} type     ROUTINE or FOLLOW_UP
+ * @property {string} date     "2026-09-15"
+ * @property {string} time     "09:00"
+ * @property {Object} values   { [data element id]: value }
+ */
+
+/** @returns {{ inspections: Inspection[], loading: boolean, error: any, refetch: Function }} */
 // All inspections in the district, with their type from the dataStore
 export function useInspections() {
-  const { data, loading, error } = useDataQuery(inspectionsQuery);
+  const { data, loading, error, refetch } = useDataQuery(inspectionsQuery);
   const { getType, loading: typesLoading } = useInspectionTypes();
 
   // With paging: false, DHIS2 puts the list in "events" (with paging it's "instances")
   const events = data?.events?.events ?? data?.events?.instances ?? [];
   const inspections = events.map((event) => toInspection(event, getType));
 
-  return { inspections, loading: loading || typesLoading, error };
+  return { inspections, loading: loading || typesLoading, error, refetch };
 }
 
 // ---------- Helpers ----------

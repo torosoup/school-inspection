@@ -36,6 +36,14 @@ export const CONDITION_LABELS = {
   4: "Outstanding",
 };
 
+// The statuses an inspection (DHIS2 event) can have
+export const INSPECTION_STATUS = {
+  SCHEDULE: "SCHEDULE",
+  OVERDUE: "OVERDUE",
+  ACTIVE: "ACTIVE",
+  COMPLETED: "COMPLETED",
+};
+
 // DHIS2 does not stop other values (like 5), so check before using one
 export function isValidCondition(value) {
   return Number.isInteger(value) && value >= 1 && value <= 4;
