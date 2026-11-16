@@ -141,6 +141,9 @@ export function ScheduleInspectionModal({ open, onClose }) {
 
         const payload = {
             events: [
+                // You have to have both occured at and scheduled at
+                // for DHIS2 to accept. FollowUp is field we read-only access
+                // so it is not in the payload
                 {
                     program: PROGRAM_UID,
                     programStage: PROGRAM_STAGE_UID,
