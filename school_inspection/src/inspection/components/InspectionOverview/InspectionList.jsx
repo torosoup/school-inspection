@@ -1,19 +1,21 @@
 import React, { useState } from "react";
-import { Pagination } from "@dhis2/ui";
-import { InspectionDeleteModal } from "./InspectionDeleteModal";
-import { InspectionTable } from "./InspectionTable";
-import { InspectionToolbar } from "./InspectionToolbar";
-import classes from "./InspectionContent.module.css";
+import { Button, Checkbox, Pagination } from "@dhis2/ui";
+import { ConfirmationModal } from "../shared/ConfirmationModal";
+import { Table } from "../shared/Table";
+import { InspectionListToolbar } from "./InspectionListToolbar";
+import sharedClasses from "../shared/Shared.module.css";
+import classes from "./InspectionList.module.css";
 
 const PAGE_SIZE = 6;
 
 // Holds the filter, page and ticks, and shows the toolbar, table and paging for one list
-export function InspectionContent({
+export function InspectionList({
   rows,
   actionLabel,
   actionClassName,
   selectable = false,
   onDelete,
+  onAction = () => {},
 }) {
   const [typeFilter, setTypeFilter] = useState("All");
   const [requestedPage, setRequestedPage] = useState(1);
@@ -57,24 +59,59 @@ export function InspectionContent({
     setIsDeleteModalOpen(false);
   }
 
+  const columns = [
+    { key: "school", label: "Schools" },
+    { key: "type", label: "Type" },
+    { key: "date", label: "Inspection Date" },
+    {
+      key: "action",
+      label: "",
+      cellAlign: "right",
+      // TODO: Continue and View don't open the inspection yet
+      render: (row) => (
+        <Button className={actionClassName} onClick={() => onAction(row)}>
+          {actionLabel}
+        </Button>
+      ),
+    },
+  ];
+
+  if (selectable) {
+    columns.unshift({
+      key: "selection",
+      label: "",
+      width: "48px",
+      render: (row) => (
+        <Checkbox
+          checked={selectedIds.includes(row.id)}
+          onChange={() => handleToggleRow(row.id)}
+        />
+      ),
+    });
+  }
+
+  const deleteTitle =
+    selectedIds.length === 1
+      ? "Delete 1 inspection?"
+      : `Delete ${selectedIds.length} inspections?`;
+
   return (
     <div className={classes.list}>
-      <InspectionToolbar
+      <InspectionListToolbar
         selectedCount={selectedIds.length}
         typeFilter={typeFilter}
         onTypeFilterChange={handleTypeFilterChange}
         onDeselectAll={() => setSelectedIds([])}
         onDeleteClick={() => setIsDeleteModalOpen(true)}
       />
-      <InspectionTable
+      <Table
+        columns={columns}
         rows={pageRows}
-        actionLabel={actionLabel}
-        actionClassName={actionClassName}
-        selectable={selectable}
-        selectedIds={selectedIds}
-        onToggleRow={handleToggleRow}
+        rowKey={(row) => row.id}
+        rowProps={(row) => ({ selected: selectedIds.includes(row.id) })}
+        emptyMessage="No inspections to show."
       />
-      <div className={classes.pagination}>
+      <div className={sharedClasses.pagination}>
         <Pagination
           hidePageSizeSelect
           page={page}
@@ -85,8 +122,10 @@ export function InspectionContent({
         />
       </div>
       {isDeleteModalOpen && (
-        <InspectionDeleteModal
-          count={selectedIds.length}
+        <ConfirmationModal
+          title={deleteTitle}
+          message="You can't undo this."
+          confirmLabel="Delete"
           onConfirm={handleConfirmDelete}
           onCancel={() => setIsDeleteModalOpen(false)}
         />

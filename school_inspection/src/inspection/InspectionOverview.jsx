@@ -1,22 +1,22 @@
 import React, { useState } from "react";
 import { SegmentedControl } from "@dhis2/ui";
-import { InspectionContent } from "./components/InspectionList/InspectionContent";
+import { InspectionList } from "./components/InspectionOverview/InspectionList";
 import {
   COMPLETED_INSPECTIONS,
   UNFINISHED_INSPECTIONS,
   UPCOMING_INSPECTIONS,
 } from "./dummyData";
-import classes from "./Inspection.module.css";
-import listClasses from "./components/InspectionList/InspectionContent.module.css";
+import classes from "./InspectionOverview.module.css";
+import listClasses from "./components/InspectionOverview/InspectionList.module.css";
 
 const TABS = [
-  { label: "Upcoming", value: "Upcoming" },
-  { label: "Unfinished", value: "Unfinished" },
-  { label: "Completed", value: "Completed" },
+  { label: "Upcoming", value: "upcoming" },
+  { label: "Unfinished", value: "unfinished" },
+  { label: "Completed", value: "completed" },
 ];
 
-export function Inspection() {
-  const [activeTab, setActiveTab] = useState("Upcoming");
+export function InspectionOverview({ activePageHandler }) {
+  const [activeTab, setActiveTab] = useState("upcoming");
   const [upcomingRows, setUpcomingRows] = useState(UPCOMING_INSPECTIONS);
   const [unfinishedRows, setUnfinishedRows] = useState(UNFINISHED_INSPECTIONS);
 
@@ -45,17 +45,18 @@ export function Inspection() {
       </div>
 
       {/* Only the active tab's list is shown, so its filter, page and ticks reset when switching tabs */}
-      {activeTab === "Upcoming" && (
-        <InspectionContent
+      {activeTab === "upcoming" && (
+        <InspectionList
           rows={upcomingRows}
           actionLabel="Start"
           actionClassName={listClasses.startButton}
           selectable
           onDelete={deleteUpcomingRows}
+          onAction={(row) => activePageHandler("InspectionForm", row)}
         />
       )}
-      {activeTab === "Unfinished" && (
-        <InspectionContent
+      {activeTab === "unfinished" && (
+        <InspectionList
           rows={unfinishedRows}
           actionLabel="Continue"
           actionClassName={listClasses.continueButton}
@@ -63,8 +64,8 @@ export function Inspection() {
           onDelete={deleteUnfinishedRows}
         />
       )}
-      {activeTab === "Completed" && (
-        <InspectionContent rows={COMPLETED_INSPECTIONS} actionLabel="View" />
+      {activeTab === "completed" && (
+        <InspectionList rows={COMPLETED_INSPECTIONS} actionLabel="View" />
       )}
     </div>
   );
