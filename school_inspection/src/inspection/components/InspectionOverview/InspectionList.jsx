@@ -3,10 +3,18 @@ import { Button, Checkbox, NoticeBox, Pagination } from "@dhis2/ui";
 import { ConfirmationModal } from "../shared/ConfirmationModal";
 import { Table } from "../shared/Table";
 import { InspectionListToolbar } from "./InspectionListToolbar";
+import { whenText } from "../../dates";
 import sharedClasses from "../shared/Shared.module.css";
 import classes from "./InspectionList.module.css";
 
 const PAGE_SIZE = 6;
+
+// The columns most lists show. A list can pass its own with dataColumns.
+const DEFAULT_COLUMNS = [
+  { key: "school", label: "Schools" },
+  { key: "type", label: "Type" },
+  { key: "date", label: "Inspection Date" },
+];
 
 /**
  * Holds the filter, page and ticks, and shows the toolbar, table and paging for one list
@@ -18,6 +26,12 @@ const PAGE_SIZE = 6;
  * @param {(ids: string[]) => void} [props.onDelete]  gets the ticked ids. Needed if selectable
  * @param {(ids: string[]) => void} [props.onClearAnswers] gets the ticked ids. If given, the bar also has Clear answers
  * @param {(row: Object) => void} [props.onAction]    gets the clicked row
+ * @param {Object} [props.actionProps]                extra props for the row button, like { destructive: true }
+ * @param {boolean} [props.showWhen]                  add a When column, like "In 7 days" or "5 days late"
+ * @param {string} [props.headerColor]                colour of the column names
+ * @param {string} [props.emptyMessage]               shown when there are no rows
+ * @param {Object[]} [props.dataColumns]              replaces the Schools, Type and Inspection Date columns
+ * @param {(row: Object) => any} [props.renderActions] the buttons for a row, instead of the one actionLabel button
  */
 export function InspectionList({
   rows,
@@ -27,6 +41,12 @@ export function InspectionList({
   onDelete,
   onClearAnswers,
   onAction = () => {},
+  actionProps = {},
+  showWhen = false,
+  headerColor,
+  emptyMessage = "No inspections to show.",
+  dataColumns = DEFAULT_COLUMNS,
+  renderActions,
 }) {
   const [typeFilter, setTypeFilter] = useState("All");
   const [requestedPage, setRequestedPage] = useState(1);
@@ -79,20 +99,31 @@ export function InspectionList({
   }
 
   const columns = [
-    { key: "school", label: "Schools" },
-    { key: "type", label: "Type" },
-    { key: "date", label: "Inspection Date" },
+    ...dataColumns,
     {
       key: "action",
       label: "",
       cellAlign: "right",
-      render: (row) => (
-        <Button className={actionClassName} onClick={() => onAction(row)}>
-          {actionLabel}
-        </Button>
-      ),
+      // renderActions replaces the one button, for a list that needs several per row
+      render: (row) =>
+        renderActions ? (
+          renderActions(row)
+        ) : (
+          <Button className={actionClassName} {...actionProps} onClick={() => onAction(row)}>
+            {actionLabel}
+          </Button>
+        ),
     },
   ];
+
+  if (showWhen) {
+    // Before the button column, which is always last
+    columns.splice(columns.length - 1, 0, {
+      key: "when",
+      label: "When",
+      render: (row) => <span className={classes.when}>{whenText(row.date)}</span>,
+    });
+  }
 
   if (selectable) {
     columns.unshift({
@@ -133,7 +164,8 @@ export function InspectionList({
         rows={pageRows}
         rowKey={(row) => row.id}
         rowProps={(row) => ({ selected: selectedIds.includes(row.id) })}
-        emptyMessage="No inspections to show."
+        emptyMessage={emptyMessage}
+        headerColor={headerColor}
       />
       <div className={sharedClasses.pagination}>
         <Pagination

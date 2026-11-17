@@ -20,31 +20,31 @@ export function GoalsTab({ values, comments, goals, hasInvalidGoals, saving, onG
         {
             key: 'name',
             label: 'Area',
-            width: '220px',
+            width: '150px',
             cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
             key: 'currentPresence',
             label: 'Present/Count',
-            width: '90px',
+            width: '70px',
             render: (area) => presenceText(area, values),
         },
         {
             key: 'currentCondition',
             label: 'Condition',
-            width: '130px',
+            width: '100px',
             render: (area) => conditionText(area, values),
         },
         {
             key: 'currentComment',
             label: 'Comments',
-            width: '100px',
+            width: '90px',
             render: (area) => comments[area.id] || '—',
         },
         {
             key: 'goalArrow',
             label: '',
-            width: '56px',
+            width: '32px',
             align: 'center',
             cellAlign: 'center',
             render: () => <span className={classes.goalArrow} aria-hidden="true">→</span>,
@@ -52,21 +52,21 @@ export function GoalsTab({ values, comments, goals, hasInvalidGoals, saving, onG
         {
             key: 'goalPresence',
             label: 'Present/Count',
-            width: '120px',
+            width: '100px',
             render: (area) => <PresenceInput area={area} values={goals} onChange={onGoalChange} />,
         },
         {
             key: 'goalCondition',
             label: 'Condition',
             // Wide enough for the dropdown, its error icon and "Needs improvement"
-            width: '210px',
+            width: '180px',
             render: (area) => <ConditionInput area={area} values={goals} onChange={onGoalChange} />,
         },
     ]
 
     return (
         <>
-            <div className={`${classes.list} ${classes.comparison} ${classes.goalComparison}`}>
+            <div className={`${classes.list} ${classes.comparison}`}>
                 <Table
                     columns={goalColumns}
                     rows={pageAreas}

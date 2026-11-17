@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { NoticeBox, SegmentedControl } from "@dhis2/ui";
-import { InspectionList } from "./components/InspectionOverview/InspectionList";
+import { UpcomingTab } from "./components/InspectionOverview/UpcomingTab";
+import { UnfinishedTab } from "./components/InspectionOverview/UnfinishedTab";
+import { CompletedTab } from "./components/InspectionOverview/CompletedTab";
 import classes from "./InspectionOverview.module.css";
-import listClasses from "./components/InspectionOverview/InspectionList.module.css";
 import { useClearAnswers, useDeleteInspections } from "../api/events";
 import { useInspections } from "../api/inspections";
 import { useSchools } from "../api/schools";
@@ -10,24 +11,18 @@ import { useComments } from "../api/dataStore/comments";
 import { useGoals } from "../api/dataStore/goals";
 import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
 import { INSPECTION_STATUS } from "../api/constants";
-import { InspectionReportModal } from "../visitplanner/InspectionReportModal";
-
-const TABS = [
-  { label: "Upcoming", value: "upcoming" },
-  { label: "Unfinished", value: "unfinished" },
-  { label: "Completed", value: "completed" },
-];
+import { StartModal } from "./components/InspectionOverview/StartModal";
 
 export function InspectionOverview({ activePageHandler }) {
   const { inspections, loading: inspectionsLoading, error: inspectionsError, refetch: refetchInspections } = useInspections();
   const { schools, loading: schoolsLoading, error: schoolsError } = useSchools();
-  const { removeComments, loading: commentsLoading, error: commentsError, saveError: commentsSaveError } = useComments();
-  const { removeGoals, loading: goalsLoading, error: goalsError, saveError: goalsSaveError } = useGoals();
+  const { getComments, removeComments, loading: commentsLoading, error: commentsError, saveError: commentsSaveError } = useComments();
+  const { getGoals, removeGoals, loading: goalsLoading, error: goalsError, saveError: goalsSaveError } = useGoals();
   const { deleteInspections, deleteError } = useDeleteInspections();
   const { clearAnswers, clearError } = useClearAnswers();
   const [activeTab, setActiveTab] = useState("upcoming");
-  // The completed row whose report is open, or null
-  const [viewingRow, setViewingRow] = useState(null);
+  // The upcoming row whose Start was clicked, waiting for the inspector to confirm, or null
+  const [startingRow, setStartingRow] = useState(null);
 
   // Deletes on DHIS2, then loads the list again so the deleted rows disappear.
   // If the delete fails, the promise never finishes and deleteError is shown instead.
@@ -86,6 +81,13 @@ export function InspectionOverview({ activePageHandler }) {
       row.inspection.status === INSPECTION_STATUS.COMPLETED
     ).sort((a, b) => b.date.localeCompare(a.date));
 
+  // The counts show work still to do. Completed only grows, so it has no count.
+  const tabs = [
+    { label: `Upcoming (${upcomingRows.length})`, value: "upcoming" },
+    { label: `Unfinished (${unfinishedRows.length})`, value: "unfinished" },
+    { label: "Completed", value: "completed" },
+  ];
+
   return (
     <div>
       <h1 className={classes.title}>Inspections</h1>
@@ -94,7 +96,7 @@ export function InspectionOverview({ activePageHandler }) {
       <div className={classes.tabs}>
         <SegmentedControl
           ariaLabel="Inspection list"
-          options={TABS}
+          options={tabs}
           selected={activeTab}
           onChange={({ value }) => setActiveTab(value)}
         />
@@ -113,40 +115,36 @@ export function InspectionOverview({ activePageHandler }) {
 
       {/* Only the active tab's list is shown, so its filter, page and ticks reset when switching tabs */}
       {activeTab === "upcoming" && (
-        <InspectionList
+        <UpcomingTab
           rows={upcomingRows}
-          actionLabel="Start"
-          actionClassName={listClasses.startButton}
-          selectable
+          inspections={inspections}
+          onStart={(row) => setStartingRow(row)}
           onDelete={handleDelete}
-          onAction={(row) => activePageHandler("InspectionForm", row.inspection)}
         />
       )}
       {activeTab === "unfinished" && (
-        <InspectionList
+        <UnfinishedTab
           rows={unfinishedRows}
-          actionLabel="Continue"
-          actionClassName={listClasses.continueButton}
-          selectable
+          onContinue={(row) => activePageHandler("InspectionForm", row.inspection)}
           onDelete={handleDelete}
           onClearAnswers={handleClearAnswers}
-          onAction={(row) => activePageHandler("InspectionForm", row.inspection)}
         />
       )}
       {activeTab === "completed" && (
-        <InspectionList
+        <CompletedTab
           rows={completedRows}
-          actionLabel="View"
-          onAction={(row) => setViewingRow(row)}
+          inspections={inspections}
+          getGoals={getGoals}
+          getComments={getComments}
         />
       )}
 
-      {/* The same report window as in the visit planner */}
-      {viewingRow && (
-        <InspectionReportModal
-          inspection={viewingRow.inspection}
-          schoolName={viewingRow.school}
-          onClose={() => setViewingRow(null)}
+      {/* Start always asks first, in case it was a misclick */}
+      {startingRow && (
+        <StartModal
+          row={startingRow}
+          onConfirm={() => activePageHandler("InspectionForm", startingRow.inspection)}
+          onCancel={() => setStartingRow(null)}
         />
       )}
     </div>

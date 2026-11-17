@@ -35,11 +35,13 @@ export function useSaveInspection() {
 
   // status is "ACTIVE" (a draft) or "COMPLETED"
   function saveInspection(inspection, values, status) {
-    // A planned visit happens when it's started, which is now.
+    // The inspection's date (occurredAt) is today when a planned visit is first saved,
+    // and again when it's finished, so a completed inspection has the day it was really done.
     // DHIS2 sends a planned visit's occurredAt as its planned date, so check the status, not occurredAt.
     const notStarted =
       inspection.status === INSPECTION_STATUS.SCHEDULE ||
       inspection.status === INSPECTION_STATUS.OVERDUE;
+    const isFinishing = status === INSPECTION_STATUS.COMPLETED;
 
     const event = {
       event: inspection.id,
@@ -47,7 +49,7 @@ export function useSaveInspection() {
       programStage: PROGRAM_STAGE_ID,
       orgUnit: inspection.schoolId,
       status,
-      occurredAt: notStarted ? new Date().toISOString() : inspection.occurredAt,
+      occurredAt: notStarted || isFinishing ? new Date().toISOString() : inspection.occurredAt,
       scheduledAt: inspection.scheduledAt,
       dataValues: toDataValues(values),
     };

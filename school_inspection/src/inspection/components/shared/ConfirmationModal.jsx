@@ -8,7 +8,16 @@ import {
   ModalTitle,
 } from "@dhis2/ui";
 
-export function ConfirmationModal({ title, message, confirmLabel, cancelLabel = "Cancel", onConfirm, onCancel }) {
+// destructive: a red confirm button, for things like Delete. false gives a blue (primary) one.
+export function ConfirmationModal({
+  title,
+  message,
+  confirmLabel,
+  cancelLabel = "Cancel",
+  destructive = true,
+  onConfirm,
+  onCancel,
+}) {
   return (
     <Modal small position="middle" onClose={onCancel}>
       <ModalTitle>{title}</ModalTitle>
@@ -16,7 +25,9 @@ export function ConfirmationModal({ title, message, confirmLabel, cancelLabel = 
       <ModalActions>
         <ButtonStrip end>
           <Button secondary onClick={onCancel}>{cancelLabel}</Button>
-          <Button destructive onClick={onConfirm}>{confirmLabel}</Button>
+          <Button destructive={destructive} primary={!destructive} onClick={onConfirm}>
+            {confirmLabel}
+          </Button>
         </ButtonStrip>
       </ModalActions>
     </Modal>
