@@ -13,7 +13,14 @@ const schoolsQuery = {
   },
 };
 
+/**
+ * @typedef {Object} School
+ * @property {string} id
+ * @property {string} name
+ */
+
 // All schools in the district, sorted by name: [{ id, name }]
+/** @returns {{ schools: School[], loading: boolean, error: any }} */
 export function useSchools() {
   const { data, loading, error } = useDataQuery(schoolsQuery);
 

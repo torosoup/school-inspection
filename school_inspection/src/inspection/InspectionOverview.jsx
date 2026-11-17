@@ -1,13 +1,16 @@
 import React, { useState } from "react";
-import { SegmentedControl } from "@dhis2/ui";
+import { NoticeBox, SegmentedControl } from "@dhis2/ui";
 import { InspectionList } from "./components/InspectionOverview/InspectionList";
-import {
-  COMPLETED_INSPECTIONS,
-  UNFINISHED_INSPECTIONS,
-  UPCOMING_INSPECTIONS,
-} from "./dummyData";
 import classes from "./InspectionOverview.module.css";
 import listClasses from "./components/InspectionOverview/InspectionList.module.css";
+import { useClearAnswers, useDeleteInspections } from "../api/events";
+import { useInspections } from "../api/inspections";
+import { useSchools } from "../api/schools";
+import { useComments } from "../api/dataStore/comments";
+import { useGoals } from "../api/dataStore/goals";
+import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
+import { INSPECTION_STATUS } from "../api/constants";
+import { InspectionReportModal } from "../visitplanner/InspectionReportModal";
 
 const TABS = [
   { label: "Upcoming", value: "upcoming" },
@@ -16,19 +19,72 @@ const TABS = [
 ];
 
 export function InspectionOverview({ activePageHandler }) {
+  const { inspections, loading: inspectionsLoading, error: inspectionsError, refetch: refetchInspections } = useInspections();
+  const { schools, loading: schoolsLoading, error: schoolsError } = useSchools();
+  const { removeComments, loading: commentsLoading, error: commentsError, saveError: commentsSaveError } = useComments();
+  const { removeGoals, loading: goalsLoading, error: goalsError, saveError: goalsSaveError } = useGoals();
+  const { deleteInspections, deleteError } = useDeleteInspections();
+  const { clearAnswers, clearError } = useClearAnswers();
   const [activeTab, setActiveTab] = useState("upcoming");
-  const [upcomingRows, setUpcomingRows] = useState(UPCOMING_INSPECTIONS);
-  const [unfinishedRows, setUnfinishedRows] = useState(UNFINISHED_INSPECTIONS);
+  // The completed row whose report is open, or null
+  const [viewingRow, setViewingRow] = useState(null);
 
-  // Removes the rows with the given ids from the upcoming list
-  function deleteUpcomingRows(ids) {
-    setUpcomingRows(upcomingRows.filter((row) => !ids.includes(row.id)));
+  // Deletes on DHIS2, then loads the list again so the deleted rows disappear.
+  // If the delete fails, the promise never finishes and deleteError is shown instead.
+  async function handleDelete(ids) {
+    await deleteInspections(ids);
+    refetchInspections();
   }
 
-  // Removes the rows with the given ids from the unfinished list
-  function deleteUnfinishedRows(ids) {
-    setUnfinishedRows(unfinishedRows.filter((row) => !ids.includes(row.id)));
+  // Removes the inspections' answers, comments and goals, then loads the list again.
+  // They stay under Unfinished, because DHIS2 can't make a started event planned again.
+  // If a step fails, the promise never finishes and its error is shown instead.
+  async function handleClearAnswers(ids) {
+    const cleared = inspections.filter((inspection) => ids.includes(inspection.id));
+    await clearAnswers(cleared);
+    await removeComments(ids);
+    await removeGoals(ids);
+    refetchInspections();
   }
+
+  const clearFailed = clearError || commentsSaveError || goalsSaveError;
+
+  // Comments and goals must be loaded before Clear answers, or removing them would save an empty list
+  const error = schoolsError || inspectionsError || commentsError || goalsError;
+  const loading = schoolsLoading || inspectionsLoading || commentsLoading || goalsLoading;
+
+  if (error) {
+    return <p>Could not load data: {error.message}</p>
+  }
+
+  if(loading) {
+    return <p>Loading...</p>
+  }
+
+  const rows = inspections.map((inspection) => 
+    (
+      {
+        id: inspection.id, 
+        school: schools.find((school) => school.id === inspection.schoolId)?.name, 
+        type: INSPECTION_TYPE_LABELS[inspection.type], 
+        date: inspection.date,
+        inspection: inspection
+      }
+    )
+  )
+
+  // Split the rows into the three tabs by status
+  const upcomingRows = rows.filter((row) => 
+      row.inspection.status === INSPECTION_STATUS.SCHEDULE || row.inspection.status === INSPECTION_STATUS.OVERDUE
+    ).sort((a, b) => a.date.localeCompare(b.date));
+
+  const unfinishedRows = rows.filter((row) => 
+      row.inspection.status === INSPECTION_STATUS.ACTIVE
+    ).sort((a, b) => b.date.localeCompare(a.date));
+
+  const completedRows = rows.filter((row) => 
+      row.inspection.status === INSPECTION_STATUS.COMPLETED
+    ).sort((a, b) => b.date.localeCompare(a.date));
 
   return (
     <div>
@@ -44,6 +100,17 @@ export function InspectionOverview({ activePageHandler }) {
         />
       </div>
 
+      {deleteError && (
+        <NoticeBox error title="Could not delete">
+          {deleteError.message}
+        </NoticeBox>
+      )}
+      {clearFailed && (
+        <NoticeBox error title="Could not clear the answers">
+          {clearFailed.message}
+        </NoticeBox>
+      )}
+
       {/* Only the active tab's list is shown, so its filter, page and ticks reset when switching tabs */}
       {activeTab === "upcoming" && (
         <InspectionList
@@ -51,8 +118,8 @@ export function InspectionOverview({ activePageHandler }) {
           actionLabel="Start"
           actionClassName={listClasses.startButton}
           selectable
-          onDelete={deleteUpcomingRows}
-          onAction={(row) => activePageHandler("InspectionForm", row)}
+          onDelete={handleDelete}
+          onAction={(row) => activePageHandler("InspectionForm", row.inspection)}
         />
       )}
       {activeTab === "unfinished" && (
@@ -61,11 +128,26 @@ export function InspectionOverview({ activePageHandler }) {
           actionLabel="Continue"
           actionClassName={listClasses.continueButton}
           selectable
-          onDelete={deleteUnfinishedRows}
+          onDelete={handleDelete}
+          onClearAnswers={handleClearAnswers}
+          onAction={(row) => activePageHandler("InspectionForm", row.inspection)}
         />
       )}
       {activeTab === "completed" && (
-        <InspectionList rows={COMPLETED_INSPECTIONS} actionLabel="View" />
+        <InspectionList
+          rows={completedRows}
+          actionLabel="View"
+          onAction={(row) => setViewingRow(row)}
+        />
+      )}
+
+      {/* The same report window as in the visit planner */}
+      {viewingRow && (
+        <InspectionReportModal
+          inspection={viewingRow.inspection}
+          schoolName={viewingRow.school}
+          onClose={() => setViewingRow(null)}
+        />
       )}
     </div>
   );

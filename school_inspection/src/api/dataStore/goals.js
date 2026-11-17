@@ -1,15 +1,14 @@
 import { useEffect, useRef } from "react";
 import { useDataMutation, useDataQuery } from "@dhis2/app-runtime";
 
-// Goals (action points) agreed with the head teacher after an inspection.
+// Goals agreed with the head teacher after an inspection.
+// They have the same shape as an inspection's values, so the form can show both the same way.
 // All goals are stored as one value, the same way as the inspection types:
 //
 // {
 //   version: 1,
 //   goals: {
-//     "<inspection id>": [
-//       { item: "<condition data element id>", target: 4, comment: "Repair the computers" }
-//     ]
+//     "<inspection id>": { "<data element id>": 4, ... }
 //   }
 // }
 //
@@ -55,9 +54,9 @@ export function useGoals() {
 
   const allGoals = data?.goals?.goals ?? {};
 
-  // The goals for one inspection, or [] if none are saved
+  // The goals for one inspection, or null if none are saved
   function getGoals(inspectionId) {
-    return allGoals[inspectionId] ?? [];
+    return allGoals[inspectionId] ?? null;
   }
 
   // Replaces the goals for one inspection, and keeps everyone else's
@@ -67,9 +66,20 @@ export function useGoals() {
     refetch();
   }
 
+  // Removes the goals for several inspections in one save, and keeps everyone else's
+  async function removeGoals(inspectionIds) {
+    const goals = { ...allGoals };
+    inspectionIds.forEach((id) => {
+      delete goals[id];
+    });
+    await updateGoals({ list: { ...EMPTY_LIST, goals } });
+    refetch();
+  }
+
   return {
     getGoals,
     saveGoals,
+    removeGoals,
     loading,
     saving,
     // A missing list isn't an error: it's being created

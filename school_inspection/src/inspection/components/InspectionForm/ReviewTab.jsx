@@ -1,19 +1,32 @@
 import React, { useState } from 'react'
-import { Button, ButtonStrip, Checkbox } from '@dhis2/ui'
+import { Button, ButtonStrip } from '@dhis2/ui'
 import { Table } from '../shared/Table'
 import { TablePagination } from '../shared/TablePagination'
+import { AREAS } from './areas'
 import { PAGE_SIZE } from './constants'
-import { conditionText } from './conditionText'
+import { conditionText, presenceText } from './conditionText'
 import { getDifference } from './getDifference'
 import classes from './FormTabs.module.css'
 
-export function ReviewTab({ areas, previousAreas, onBack, onSave, onSetGoals }) {
+// Unchanged and neutral rows have no colour
+const DIFFERENCE_COLORS = {
+    attention: '#ffd7dc',
+    decreased: '#ffedb5',
+    improved: '#e0f2ef',
+}
+
+export function ReviewTab({ values, previousValues, comments, previousComments, saving, onBack, onSave, onSetGoals }) {
     const [requestedPage, setRequestedPage] = useState(1)
 
-    const pageCount = Math.max(1, Math.ceil(areas.length / PAGE_SIZE))
+    const pageCount = Math.max(1, Math.ceil(AREAS.length / PAGE_SIZE))
     const page = Math.min(requestedPage, pageCount)
-    const pageAreas = areas.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-    const previousAreasById = new Map(previousAreas.map((area) => [area.id, area]))
+    const pageAreas = AREAS.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+
+    // The "This Inspection" cells and the Difference cell get the colour of the difference
+    function differenceColor(area) {
+        const { status } = getDifference(area, values, previousValues)
+        return DIFFERENCE_COLORS[status] ? { backgroundColor: DIFFERENCE_COLORS[status] } : {}
+    }
 
     const reviewColumns = [
         {
@@ -26,59 +39,51 @@ export function ReviewTab({ areas, previousAreas, onBack, onSave, onSetGoals }) 
             key: 'previousPresence',
             label: 'Present/Count',
             width: '90px',
-            render: (area) => {
-                const previous = previousAreasById.get(area.id)
-                if (!previous) {
-                    return '—'
-                }
-                return previous?.usesCount
-                    ? previous.count
-                    : <Checkbox checked={Boolean(previous?.present)} disabled aria-label={`Previously present: ${area.name}`} />
-            },
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
+            render: (area) => presenceText(area, previousValues),
         },
         {
             key: 'previousCondition',
             label: 'Condition',
             width: '130px',
-            render: (area) => conditionText(previousAreasById.get(area.id)),
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
+            render: (area) => conditionText(area, previousValues),
         },
         {
             key: 'previousComment',
             label: 'Comments',
             width: '100px',
-            render: (area) => previousAreasById.get(area.id)?.comment || '—',
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
+            render: (area) => previousComments[area.id] || '—',
         },
         {
             key: 'currentPresence',
             label: 'Present/Count',
             width: '90px',
-            render: (area) => area.usesCount
-                ? area.count
-                : <Checkbox checked={area.present} disabled aria-label={`Currently present: ${area.name}`} />,
+            className: classes.separator,
+            render: (area) => presenceText(area, values),
+            cellProps: differenceColor,
         },
         {
             key: 'currentCondition',
             label: 'Condition',
             width: '130px',
-            render: (area) => conditionText(area),
+            render: (area) => conditionText(area, values),
+            cellProps: differenceColor,
         },
         {
             key: 'currentComment',
             label: 'Comments',
             width: '100px',
-            render: (area) => area.comment || '—',
+            render: (area) => comments[area.id] || '—',
+            cellProps: differenceColor,
         },
         {
             key: 'difference',
             label: 'Difference',
             width: '80px',
+            className: classes.separator,
             align: 'center',
             cellAlign: 'center',
             render: (area) => {
-                const difference = getDifference(area, previousAreasById.get(area.id))
+                const difference = getDifference(area, values, previousValues)
                 return (
                     <span
                         className={`${classes.differenceIcon} ${classes[difference.status]}`}
@@ -90,16 +95,7 @@ export function ReviewTab({ areas, previousAreas, onBack, onSave, onSetGoals }) 
                     </span>
                 )
             },
-            cellProps: (area) => {
-                const difference = getDifference(area, previousAreasById.get(area.id))
-                return difference.status === 'attention'
-                    ? { backgroundColor: '#ffd7dc' }
-                    : difference.status === 'decreased'
-                        ? { backgroundColor: '#ffedb5' }
-                        : difference.status === 'improved'
-                            ? { backgroundColor: '#e0f2ef' }
-                            : {}
-            },
+            cellProps: differenceColor,
         },
     ]
 
@@ -113,15 +109,15 @@ export function ReviewTab({ areas, previousAreas, onBack, onSave, onSetGoals }) 
                     emptyMessage="No inspection areas to compare."
                     columnGroups={[
                         { label: 'Previous Inspection', colSpan: 4 },
-                        { label: 'This Inspection', colSpan: 3 },
-                        { label: 'Improved?', colSpan: 1 },
+                        { label: 'This Inspection', colSpan: 3, className: classes.separator },
+                        { label: 'Improved?', colSpan: 1, className: classes.separator },
                     ]}
                 />
                 <TablePagination
                     page={page}
                     pageCount={pageCount}
                     pageSize={PAGE_SIZE}
-                    total={areas.length}
+                    total={AREAS.length}
                     onPageChange={setRequestedPage}
                 />
             </div>
@@ -129,7 +125,7 @@ export function ReviewTab({ areas, previousAreas, onBack, onSave, onSetGoals }) 
             <div className={classes.footer}>
                 <ButtonStrip>
                     <Button secondary onClick={onBack}>Back</Button>
-                    <Button primary onClick={onSave}>Save</Button>
+                    <Button primary disabled={saving} onClick={onSave}>{saving ? 'Saving...' : 'Save'}</Button>
                     <Button onClick={onSetGoals}>Set Goals for next inspection</Button>
                 </ButtonStrip>
             </div>

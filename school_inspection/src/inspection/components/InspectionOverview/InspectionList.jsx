@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Checkbox, Pagination } from "@dhis2/ui";
+import { Button, Checkbox, NoticeBox, Pagination } from "@dhis2/ui";
 import { ConfirmationModal } from "../shared/ConfirmationModal";
 import { Table } from "../shared/Table";
 import { InspectionListToolbar } from "./InspectionListToolbar";
@@ -8,19 +8,31 @@ import classes from "./InspectionList.module.css";
 
 const PAGE_SIZE = 6;
 
-// Holds the filter, page and ticks, and shows the toolbar, table and paging for one list
+/**
+ * Holds the filter, page and ticks, and shows the toolbar, table and paging for one list
+ * @param {Object} props
+ * @param {Object[]} props.rows                       { id, school, type, date }
+ * @param {string} props.actionLabel                  text on the row button, like "Start"
+ * @param {string} [props.actionClassName]
+ * @param {boolean} [props.selectable]                show checkboxes and Delete
+ * @param {(ids: string[]) => void} [props.onDelete]  gets the ticked ids. Needed if selectable
+ * @param {(ids: string[]) => void} [props.onClearAnswers] gets the ticked ids. If given, the bar also has Clear answers
+ * @param {(row: Object) => void} [props.onAction]    gets the clicked row
+ */
 export function InspectionList({
   rows,
   actionLabel,
   actionClassName,
   selectable = false,
   onDelete,
+  onClearAnswers,
   onAction = () => {},
 }) {
   const [typeFilter, setTypeFilter] = useState("All");
   const [requestedPage, setRequestedPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isClearModalOpen, setIsClearModalOpen] = useState(false);
 
   const filteredRows =
     typeFilter === "All"
@@ -59,6 +71,13 @@ export function InspectionList({
     setIsDeleteModalOpen(false);
   }
 
+  // Runs after the user confirms: clears the ticked rows' answers, clears the ticks and closes the popup
+  function handleConfirmClear() {
+    onClearAnswers(selectedIds);
+    setSelectedIds([]);
+    setIsClearModalOpen(false);
+  }
+
   const columns = [
     { key: "school", label: "Schools" },
     { key: "type", label: "Type" },
@@ -67,7 +86,6 @@ export function InspectionList({
       key: "action",
       label: "",
       cellAlign: "right",
-      // TODO: Continue and View don't open the inspection yet
       render: (row) => (
         <Button className={actionClassName} onClick={() => onAction(row)}>
           {actionLabel}
@@ -92,8 +110,13 @@ export function InspectionList({
 
   const deleteTitle =
     selectedIds.length === 1
-      ? "Delete 1 inspection?"
-      : `Delete ${selectedIds.length} inspections?`;
+      ? "Permanently delete 1 inspection?"
+      : `Permanently delete ${selectedIds.length} inspections?`;
+
+  const clearTitle =
+    selectedIds.length === 1
+      ? "Clear answers for 1 inspection?"
+      : `Clear answers for ${selectedIds.length} inspections?`;
 
   return (
     <div className={classes.list}>
@@ -103,6 +126,7 @@ export function InspectionList({
         onTypeFilterChange={handleTypeFilterChange}
         onDeselectAll={() => setSelectedIds([])}
         onDeleteClick={() => setIsDeleteModalOpen(true)}
+        onClearClick={onClearAnswers ? () => setIsClearModalOpen(true) : undefined}
       />
       <Table
         columns={columns}
@@ -124,10 +148,31 @@ export function InspectionList({
       {isDeleteModalOpen && (
         <ConfirmationModal
           title={deleteTitle}
-          message="You can't undo this."
-          confirmLabel="Delete"
+          message={
+            <NoticeBox warning title="This can't be undone">
+              The inspection and all its answers are removed from DHIS2 for everyone.
+              To keep it, choose Keep inspection.
+            </NoticeBox>
+          }
+          confirmLabel="Delete permanently"
+          cancelLabel="Keep inspection"
           onConfirm={handleConfirmDelete}
           onCancel={() => setIsDeleteModalOpen(false)}
+        />
+      )}
+      {isClearModalOpen && (
+        <ConfirmationModal
+          title={clearTitle}
+          message={
+            <NoticeBox warning title="The answers can't be brought back">
+              All answers, comments and goals are removed. The inspection stays under Unfinished,
+              empty. To keep them, choose Keep answers.
+            </NoticeBox>
+          }
+          confirmLabel="Clear answers"
+          cancelLabel="Keep answers"
+          onConfirm={handleConfirmClear}
+          onCancel={() => setIsClearModalOpen(false)}
         />
       )}
     </div>

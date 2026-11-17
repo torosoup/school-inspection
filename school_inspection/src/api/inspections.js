@@ -1,5 +1,5 @@
 import { useDataQuery } from "@dhis2/app-runtime";
-import { DISTRICT, PROGRAM_ID, isValidCondition } from "./constants";
+import { DE, DISTRICT, PROGRAM_ID, isValidCondition } from "./constants";
 import { useInspectionTypes } from "./dataStore/inspectionTypes";
 
 // All inspections (events) for every school in the district
@@ -25,6 +25,15 @@ function toValue(text) {
   return text;
 }
 
+// The opposite of toValue: our values -> the dataValues DHIS2 expects.
+// Every data element is sent. A missing answer is sent as null, so DHIS2 removes the old value.
+export function toDataValues(values) {
+  return Object.values(DE).map((dataElement) => ({
+    dataElement,
+    value: values[dataElement] === undefined ? null : String(values[dataElement]),
+  }));
+}
+
 // One DHIS2 event -> one inspection in the shape our pages use
 function toInspection(event, getType) {
   const dateTime = event.occurredAt ?? event.scheduledAt ?? "";
@@ -42,19 +51,36 @@ function toInspection(event, getType) {
     date: dateTime.slice(0, 10), // "2026-09-15"
     time: dateTime.slice(11, 16), // "09:00"
     values, // { [data element id]: value }
+    // The dates as DHIS2 sends them, so a save can send them back unchanged
+    occurredAt: event.occurredAt, // for a planned visit, DHIS2 sends the planned date
+    scheduledAt: event.scheduledAt,
   };
 }
 
+/**
+ * @typedef {Object} Inspection
+ * @property {string} id
+ * @property {string} schoolId
+ * @property {string} status   SCHEDULE, OVERDUE, ACTIVE or COMPLETED
+ * @property {string} type     ROUTINE or FOLLOW_UP
+ * @property {string} date     "2026-09-15"
+ * @property {string} time     "09:00"
+ * @property {Object} values   { [data element id]: value }
+ * @property {string} [occurredAt]  as DHIS2 sends it (the planned date for a planned visit)
+ * @property {string} [scheduledAt] as DHIS2 sends it
+ */
+
+/** @returns {{ inspections: Inspection[], loading: boolean, error: any, refetch: Function }} */
 // All inspections in the district, with their type from the dataStore
 export function useInspections() {
-  const { data, loading, error } = useDataQuery(inspectionsQuery);
+  const { data, loading, error, refetch } = useDataQuery(inspectionsQuery);
   const { getType, loading: typesLoading } = useInspectionTypes();
 
   // With paging: false, DHIS2 puts the list in "events" (with paging it's "instances")
   const events = data?.events?.events ?? data?.events?.instances ?? [];
   const inspections = events.map((event) => toInspection(event, getType));
 
-  return { inspections, loading: loading || typesLoading, error };
+  return { inspections, loading: loading || typesLoading, error, refetch };
 }
 
 // ---------- Helpers ----------
