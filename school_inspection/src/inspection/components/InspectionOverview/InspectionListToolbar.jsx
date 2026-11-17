@@ -1,5 +1,5 @@
 import React from "react";
-import { Button } from "@dhis2/ui";
+import { Button, ButtonStrip } from "@dhis2/ui";
 import { Filter } from "../shared/Filter";
 import { Toolbar } from "../shared/Toolbar";
 import classes from "./InspectionList.module.css";
@@ -17,6 +17,7 @@ export function InspectionListToolbar({
   onTypeFilterChange,
   onDeselectAll,
   onDeleteClick,
+  onClearClick,
 }) {
   if (selectedCount > 0) {
     return (
@@ -27,9 +28,17 @@ export function InspectionListToolbar({
             Deselect all
           </Button>
         </div>
-        <Button small destructive onClick={onDeleteClick}>
-          Delete
-        </Button>
+        <ButtonStrip>
+          {/* Only lists that pass onClearClick (Unfinished) can clear answers */}
+          {onClearClick && (
+            <Button small onClick={onClearClick}>
+              Clear answers
+            </Button>
+          )}
+          <Button small destructive onClick={onDeleteClick}>
+            Delete
+          </Button>
+        </ButtonStrip>
       </Toolbar>
     );
   }

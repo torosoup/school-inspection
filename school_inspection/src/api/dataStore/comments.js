@@ -69,9 +69,20 @@ export function useComments() {
     refetch();
   }
 
+  // Removes the comments for several inspections in one save, and keeps everyone else's
+  async function removeComments(inspectionIds) {
+    const comments = { ...allComments };
+    inspectionIds.forEach((id) => {
+      delete comments[id];
+    });
+    await updateComments({ list: { ...EMPTY_LIST, comments } });
+    refetch();
+  }
+
   return {
     getComments,
     saveComments,
+    removeComments,
     loading,
     saving,
     // A missing list isn't an error: it's being created

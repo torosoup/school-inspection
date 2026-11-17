@@ -13,6 +13,13 @@ const saveEventMutation = {
   data: ({ event }) => ({ events: [event] }),
 };
 
+const updateEventsMutation = {
+  resource: "tracker",
+  type: "create",
+  params: { async: false, importStrategy: "UPDATE" },
+  data: ({ events }) => ({ events }),
+};
+
 const deleteEventsMutation = {
   resource: "tracker",
   type: "create",
@@ -48,6 +55,31 @@ export function useSaveInspection() {
   }
 
   return { saveInspection, saving, saveError };
+}
+
+// Removes all answers from started inspections. They stay started (ACTIVE):
+// DHIS2 never lets a started event become a planned visit again (error E1316).
+// If it fails, the promise never finishes and clearError is set instead.
+export function useClearAnswers() {
+  const [mutate, { loading: clearing, error: clearError }] =
+    useDataMutation(updateEventsMutation);
+
+  function clearAnswers(inspections) {
+    const events = inspections.map((inspection) => ({
+      event: inspection.id,
+      program: PROGRAM_ID,
+      programStage: PROGRAM_STAGE_ID,
+      orgUnit: inspection.schoolId,
+      status: INSPECTION_STATUS.ACTIVE,
+      occurredAt: inspection.occurredAt,
+      scheduledAt: inspection.scheduledAt,
+      // Every answer is sent as null, which removes it
+      dataValues: toDataValues({}),
+    }));
+    return mutate({ events });
+  }
+
+  return { clearAnswers, clearing, clearError };
 }
 
 // Deletes the events with the given ids.

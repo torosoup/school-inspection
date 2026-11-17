@@ -66,9 +66,20 @@ export function useGoals() {
     refetch();
   }
 
+  // Removes the goals for several inspections in one save, and keeps everyone else's
+  async function removeGoals(inspectionIds) {
+    const goals = { ...allGoals };
+    inspectionIds.forEach((id) => {
+      delete goals[id];
+    });
+    await updateGoals({ list: { ...EMPTY_LIST, goals } });
+    refetch();
+  }
+
   return {
     getGoals,
     saveGoals,
+    removeGoals,
     loading,
     saving,
     // A missing list isn't an error: it's being created

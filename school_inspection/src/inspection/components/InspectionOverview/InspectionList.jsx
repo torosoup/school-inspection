@@ -16,6 +16,7 @@ const PAGE_SIZE = 6;
  * @param {string} [props.actionClassName]
  * @param {boolean} [props.selectable]                show checkboxes and Delete
  * @param {(ids: string[]) => void} [props.onDelete]  gets the ticked ids. Needed if selectable
+ * @param {(ids: string[]) => void} [props.onClearAnswers] gets the ticked ids. If given, the bar also has Clear answers
  * @param {(row: Object) => void} [props.onAction]    gets the clicked row
  */
 export function InspectionList({
@@ -24,12 +25,14 @@ export function InspectionList({
   actionClassName,
   selectable = false,
   onDelete,
+  onClearAnswers,
   onAction = () => {},
 }) {
   const [typeFilter, setTypeFilter] = useState("All");
   const [requestedPage, setRequestedPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isClearModalOpen, setIsClearModalOpen] = useState(false);
 
   const filteredRows =
     typeFilter === "All"
@@ -68,6 +71,13 @@ export function InspectionList({
     setIsDeleteModalOpen(false);
   }
 
+  // Runs after the user confirms: clears the ticked rows' answers, clears the ticks and closes the popup
+  function handleConfirmClear() {
+    onClearAnswers(selectedIds);
+    setSelectedIds([]);
+    setIsClearModalOpen(false);
+  }
+
   const columns = [
     { key: "school", label: "Schools" },
     { key: "type", label: "Type" },
@@ -103,6 +113,11 @@ export function InspectionList({
       ? "Permanently delete 1 inspection?"
       : `Permanently delete ${selectedIds.length} inspections?`;
 
+  const clearTitle =
+    selectedIds.length === 1
+      ? "Clear answers for 1 inspection?"
+      : `Clear answers for ${selectedIds.length} inspections?`;
+
   return (
     <div className={classes.list}>
       <InspectionListToolbar
@@ -111,6 +126,7 @@ export function InspectionList({
         onTypeFilterChange={handleTypeFilterChange}
         onDeselectAll={() => setSelectedIds([])}
         onDeleteClick={() => setIsDeleteModalOpen(true)}
+        onClearClick={onClearAnswers ? () => setIsClearModalOpen(true) : undefined}
       />
       <Table
         columns={columns}
@@ -142,6 +158,21 @@ export function InspectionList({
           cancelLabel="Keep inspection"
           onConfirm={handleConfirmDelete}
           onCancel={() => setIsDeleteModalOpen(false)}
+        />
+      )}
+      {isClearModalOpen && (
+        <ConfirmationModal
+          title={clearTitle}
+          message={
+            <NoticeBox warning title="The answers can't be brought back">
+              All answers, comments and goals are removed. The inspection stays under Unfinished,
+              empty. To keep them, choose Keep answers.
+            </NoticeBox>
+          }
+          confirmLabel="Clear answers"
+          cancelLabel="Keep answers"
+          onConfirm={handleConfirmClear}
+          onCancel={() => setIsClearModalOpen(false)}
         />
       )}
     </div>
