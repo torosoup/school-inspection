@@ -9,6 +9,13 @@ import classes from "./InspectionList.module.css";
 
 const PAGE_SIZE = 6;
 
+// The columns most lists show. A list can pass its own with dataColumns.
+const DEFAULT_COLUMNS = [
+  { key: "school", label: "Schools" },
+  { key: "type", label: "Type" },
+  { key: "date", label: "Inspection Date" },
+];
+
 /**
  * Holds the filter, page and ticks, and shows the toolbar, table and paging for one list
  * @param {Object} props
@@ -23,6 +30,7 @@ const PAGE_SIZE = 6;
  * @param {boolean} [props.showWhen]                  add a When column, like "In 7 days" or "5 days late"
  * @param {string} [props.headerColor]                colour of the column names
  * @param {string} [props.emptyMessage]               shown when there are no rows
+ * @param {Object[]} [props.dataColumns]              replaces the Schools, Type and Inspection Date columns
  */
 export function InspectionList({
   rows,
@@ -36,6 +44,7 @@ export function InspectionList({
   showWhen = false,
   headerColor,
   emptyMessage = "No inspections to show.",
+  dataColumns = DEFAULT_COLUMNS,
 }) {
   const [typeFilter, setTypeFilter] = useState("All");
   const [requestedPage, setRequestedPage] = useState(1);
@@ -88,9 +97,7 @@ export function InspectionList({
   }
 
   const columns = [
-    { key: "school", label: "Schools" },
-    { key: "type", label: "Type" },
-    { key: "date", label: "Inspection Date" },
+    ...dataColumns,
     {
       key: "action",
       label: "",

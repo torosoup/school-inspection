@@ -6,6 +6,14 @@
   color: #4a5768;
 }
 
+/* Something that needs action, like a draft older than a week: red, with a warning icon in front */
+.needsAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #b71c1c;
+}
+
 .selectionInfo {
   display: flex;
   align-items: center;
@@ -20,13 +28,4 @@
 
 .list .startButton:hover {
   background-color: #c6e2de;
-}
-
-.list .continueButton,
-.list .continueButton:focus {
-  background-color: #fde8b3;
-}
-
-.list .continueButton:hover {
-  background-color: #fbdd93;
 }

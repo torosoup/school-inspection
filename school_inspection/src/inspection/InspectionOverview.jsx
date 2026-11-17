@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { NoticeBox, SegmentedControl } from "@dhis2/ui";
 import { InspectionList } from "./components/InspectionOverview/InspectionList";
 import { UpcomingTab } from "./components/InspectionOverview/UpcomingTab";
+import { UnfinishedTab } from "./components/InspectionOverview/UnfinishedTab";
 import classes from "./InspectionOverview.module.css";
-import listClasses from "./components/InspectionOverview/InspectionList.module.css";
 import { useClearAnswers, useDeleteInspections } from "../api/events";
 import { useInspections } from "../api/inspections";
 import { useSchools } from "../api/schools";
@@ -126,14 +126,11 @@ export function InspectionOverview({ activePageHandler }) {
         />
       )}
       {activeTab === "unfinished" && (
-        <InspectionList
+        <UnfinishedTab
           rows={unfinishedRows}
-          actionLabel="Continue"
-          actionClassName={listClasses.continueButton}
-          selectable
+          onContinue={(row) => activePageHandler("InspectionForm", row.inspection)}
           onDelete={handleDelete}
           onClearAnswers={handleClearAnswers}
-          onAction={(row) => activePageHandler("InspectionForm", row.inspection)}
         />
       )}
       {activeTab === "completed" && (

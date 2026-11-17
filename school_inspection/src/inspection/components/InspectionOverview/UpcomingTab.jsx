@@ -17,7 +17,7 @@ export function UpcomingTab({ rows, inspections, onStart, onDelete }) {
   const laterRows = rows.filter((row) => daysFromToday(row.date) > 0);
 
   return (
-    <div className={classes.upcoming}>
+    <div className={classes.tab}>
       <OverdueNotice rows={overdueRows} onStart={onStart} onDelete={onDelete} />
 
       <TodayVisits

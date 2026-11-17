@@ -1,4 +1,5 @@
-.upcoming {
+/* A tab's notices, headings and lists, with space between them */
+.tab {
   display: grid;
   gap: 16px;
 }
