@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 import { Button, colors, IconCheckmark24, IconCross24, IconWarningFilled16, NoticeBox } from "@dhis2/ui";
 import { INSPECTION_STATUS } from "../../../api/constants";
-import { InspectionReportModal } from "../../../visitplanner/InspectionReportModal";
-import { HistoryModal } from "./HistoryModal";
 import { InspectionList } from "./InspectionList";
-import { addMonths, daysFromToday, niceDate, timeAgo } from "../../dates";
+import { ReportModal } from "./ReportModal";
+import { addMonths, daysFromToday, longDate, timeAgo } from "../../dates";
 import listClasses from "./InspectionList.module.css";
 import classes from "./UpcomingTab.module.css";
 
@@ -13,18 +12,13 @@ const FOLLOW_UP_MONTHS = 6;
 // Only warn about a missing follow-up visit in the last month before that deadline
 const WARN_DAYS = 30;
 
-// "Tue 15 Sep 2026"
-function longDate(date) {
-  return `${niceDate(date)} ${date.slice(0, 4)}`;
-}
-
 // Completed inspections, one row per school: its newest inspection, how long ago it was,
-// and whether a follow-up visit is planned. Older inspections open in the History popup.
+// and whether a follow-up visit is planned. View opens the report, with all the school's
+// inspections in a timeline on the left.
 // rows are all completed inspections, sorted newest first.
-export function CompletedTab({ rows, inspections, getGoals, onView }) {
-  // The school whose History popup is open, and the inspection opened from it with View
-  const [historySchoolId, setHistorySchoolId] = useState(null);
-  const [historyViewRow, setHistoryViewRow] = useState(null);
+export function CompletedTab({ rows, inspections, getGoals, getComments }) {
+  // The row whose report is open, or null
+  const [viewingRow, setViewingRow] = useState(null);
 
   // The list is newest first, so the first row of each school is its newest inspection
   const schoolRows = rows.filter(
@@ -81,17 +75,11 @@ export function CompletedTab({ rows, inspections, getGoals, onView }) {
     return left !== null && left >= 0;
   }
 
-  // History (if the school has older inspections), View, and Plan follow-up furthest right
+  // View, and Plan follow-up furthest right
   function renderActions(row) {
-    const olderCount = schoolHistory(row.inspection.schoolId).length - 1;
     return (
       <span className={listClasses.actions}>
-        {olderCount > 0 && (
-          <Button onClick={() => setHistorySchoolId(row.inspection.schoolId)}>
-            History ({olderCount})
-          </Button>
-        )}
-        <Button onClick={() => onView(row)}>View</Button>
+        <Button onClick={() => setViewingRow(row)}>View</Button>
         {canPlanFollowUp(row) && (
           // TODO: open the visit planner, ready to plan a follow-up visit for this school
           <Button primary onClick={() => {}}>
@@ -155,7 +143,6 @@ export function CompletedTab({ rows, inspections, getGoals, onView }) {
   ];
 
   const soonRows = schoolRows.filter(needsFollowUpSoon);
-  const historySchool = historySchoolId && schoolRows.find((row) => row.inspection.schoolId === historySchoolId);
 
   return (
     <div className={classes.tab}>
@@ -182,20 +169,13 @@ export function CompletedTab({ rows, inspections, getGoals, onView }) {
       )}
       <InspectionList rows={schoolRows} dataColumns={columns} renderActions={renderActions} />
 
-      {/* The history popup is hidden while one of its inspections is open, and comes back after Done */}
-      {historySchool && !historyViewRow && (
-        <HistoryModal
-          schoolName={historySchool.school}
-          rows={schoolHistory(historySchoolId)}
-          onView={(row) => setHistoryViewRow(row)}
-          onClose={() => setHistorySchoolId(null)}
-        />
-      )}
-      {historyViewRow && (
-        <InspectionReportModal
-          inspection={historyViewRow.inspection}
-          schoolName={historyViewRow.school}
-          onClose={() => setHistoryViewRow(null)}
+      {viewingRow && (
+        <ReportModal
+          schoolName={viewingRow.school}
+          rows={schoolHistory(viewingRow.inspection.schoolId)}
+          startRow={viewingRow}
+          getComments={getComments}
+          onClose={() => setViewingRow(null)}
         />
       )}
     </div>

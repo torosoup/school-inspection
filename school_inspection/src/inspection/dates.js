@@ -37,6 +37,11 @@ export function niceDate(date) {
     return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`
 }
 
+// "Tue 15 Sep 2026"
+export function longDate(date) {
+    return `${niceDate(date)} ${date.slice(0, 4)}`
+}
+
 // For a planned visit: "Today", "Tomorrow", "In 7 days", "1 day late", "5 days late"
 export function whenText(date) {
     const days = daysFromToday(date)

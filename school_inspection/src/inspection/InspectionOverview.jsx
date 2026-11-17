@@ -11,19 +11,16 @@ import { useComments } from "../api/dataStore/comments";
 import { useGoals } from "../api/dataStore/goals";
 import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
 import { INSPECTION_STATUS } from "../api/constants";
-import { InspectionReportModal } from "../visitplanner/InspectionReportModal";
 import { StartModal } from "./components/InspectionOverview/StartModal";
 
 export function InspectionOverview({ activePageHandler }) {
   const { inspections, loading: inspectionsLoading, error: inspectionsError, refetch: refetchInspections } = useInspections();
   const { schools, loading: schoolsLoading, error: schoolsError } = useSchools();
-  const { removeComments, loading: commentsLoading, error: commentsError, saveError: commentsSaveError } = useComments();
+  const { getComments, removeComments, loading: commentsLoading, error: commentsError, saveError: commentsSaveError } = useComments();
   const { getGoals, removeGoals, loading: goalsLoading, error: goalsError, saveError: goalsSaveError } = useGoals();
   const { deleteInspections, deleteError } = useDeleteInspections();
   const { clearAnswers, clearError } = useClearAnswers();
   const [activeTab, setActiveTab] = useState("upcoming");
-  // The completed row whose report is open, or null
-  const [viewingRow, setViewingRow] = useState(null);
   // The upcoming row whose Start was clicked, waiting for the inspector to confirm, or null
   const [startingRow, setStartingRow] = useState(null);
 
@@ -138,16 +135,7 @@ export function InspectionOverview({ activePageHandler }) {
           rows={completedRows}
           inspections={inspections}
           getGoals={getGoals}
-          onView={(row) => setViewingRow(row)}
-        />
-      )}
-
-      {/* The same report window as in the visit planner */}
-      {viewingRow && (
-        <InspectionReportModal
-          inspection={viewingRow.inspection}
-          schoolName={viewingRow.school}
-          onClose={() => setViewingRow(null)}
+          getComments={getComments}
         />
       )}
 
