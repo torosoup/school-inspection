@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { SegmentedControl } from "@dhis2/ui";
+import { NoticeBox, SegmentedControl } from "@dhis2/ui";
 import { InspectionList } from "./components/InspectionOverview/InspectionList";
 import classes from "./InspectionOverview.module.css";
 import listClasses from "./components/InspectionOverview/InspectionList.module.css";
+import { useDeleteInspections } from "../api/events";
 import { useInspections } from "../api/inspections";
 import { useSchools } from "../api/schools";
 import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
@@ -15,9 +16,17 @@ const TABS = [
 ];
 
 export function InspectionOverview({ activePageHandler }) {
-  const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections();
+  const { inspections, loading: inspectionsLoading, error: inspectionsError, refetch: refetchInspections } = useInspections();
   const { schools, loading: schoolsLoading, error: schoolsError } = useSchools();
+  const { deleteInspections, deleteError } = useDeleteInspections();
   const [activeTab, setActiveTab] = useState("upcoming");
+
+  // Deletes on DHIS2, then loads the list again so the deleted rows disappear.
+  // If the delete fails, the promise never finishes and deleteError is shown instead.
+  async function handleDelete(ids) {
+    await deleteInspections(ids);
+    refetchInspections();
+  }
   
   const error = schoolsError || inspectionsError;
   const loading = schoolsLoading || inspectionsLoading;
@@ -69,6 +78,12 @@ export function InspectionOverview({ activePageHandler }) {
         />
       </div>
 
+      {deleteError && (
+        <NoticeBox error title="Could not delete">
+          {deleteError.message}
+        </NoticeBox>
+      )}
+
       {/* Only the active tab's list is shown, so its filter, page and ticks reset when switching tabs */}
       {activeTab === "upcoming" && (
         <InspectionList
@@ -76,7 +91,7 @@ export function InspectionOverview({ activePageHandler }) {
           actionLabel="Start"
           actionClassName={listClasses.startButton}
           selectable
-          onDelete={(ids) => console.log("Delete", ids)}
+          onDelete={handleDelete}
           onAction={(row) => activePageHandler("InspectionForm", row.inspection)}
         />
       )}
@@ -86,7 +101,7 @@ export function InspectionOverview({ activePageHandler }) {
           actionLabel="Continue"
           actionClassName={listClasses.continueButton}
           selectable
-          onDelete={(ids) => console.log("Delete", ids)}
+          onDelete={handleDelete}
           onAction={(row) => activePageHandler("InspectionForm", row.inspection)}
         />
       )}

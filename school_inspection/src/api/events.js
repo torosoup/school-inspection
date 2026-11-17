@@ -1,0 +1,59 @@
+import { useDataMutation } from "@dhis2/app-runtime";
+import { PROGRAM_ID, PROGRAM_STAGE_ID } from "./constants";
+import { toDataValues } from "./inspections";
+
+// The tracker endpoint creates, updates and deletes events, and importStrategy says which.
+// It always takes a POST ("create"), even for updates and deletes.
+// async: false makes DHIS2 answer when the job is done, so we know right away if it worked.
+
+const saveEventMutation = {
+  resource: "tracker",
+  type: "create",
+  params: { async: false, importStrategy: "UPDATE" },
+  data: ({ event }) => ({ events: [event] }),
+};
+
+const deleteEventsMutation = {
+  resource: "tracker",
+  type: "create",
+  params: { async: false, importStrategy: "DELETE" },
+  data: ({ ids }) => ({ events: ids.map((id) => ({ event: id })) }),
+};
+
+// Saves an inspection's values and status on its DHIS2 event.
+// If the save fails, the promise never finishes and saveError is set instead.
+export function useSaveInspection() {
+  const [mutate, { loading: saving, error: saveError }] =
+    useDataMutation(saveEventMutation);
+
+  // status is "ACTIVE" (a draft) or "COMPLETED"
+  function saveInspection(inspection, values, status) {
+    const event = {
+      event: inspection.id,
+      program: PROGRAM_ID,
+      programStage: PROGRAM_STAGE_ID,
+      orgUnit: inspection.schoolId,
+      status,
+      // A planned visit happens when it's started, which is now
+      occurredAt: inspection.occurredAt ?? new Date().toISOString(),
+      scheduledAt: inspection.scheduledAt,
+      dataValues: toDataValues(values),
+    };
+    return mutate({ event });
+  }
+
+  return { saveInspection, saving, saveError };
+}
+
+// Deletes the events with the given ids.
+// If the delete fails, the promise never finishes and deleteError is set instead.
+export function useDeleteInspections() {
+  const [mutate, { loading: deleting, error: deleteError }] =
+    useDataMutation(deleteEventsMutation);
+
+  function deleteInspections(ids) {
+    return mutate({ ids });
+  }
+
+  return { deleteInspections, deleting, deleteError };
+}

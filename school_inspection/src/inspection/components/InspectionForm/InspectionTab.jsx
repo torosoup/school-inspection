@@ -85,7 +85,7 @@ export function InspectionTab({ values, comments, hasInvalidAreas, onValueChange
                 </ButtonStrip>
             </div>
             {hasInvalidAreas && (
-                <p className={classes.hint}>Fix the counts marked in red to continue.</p>
+                <p className={classes.hint}>Fix the fields marked in red to continue.</p>
             )}
         </>
     )

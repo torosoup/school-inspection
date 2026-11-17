@@ -1,8 +1,8 @@
 import React from 'react'
-import { Checkbox, InputField, SingleSelect, SingleSelectOption } from '@dhis2/ui'
+import { Checkbox, InputField, SingleSelectField, SingleSelectOption } from '@dhis2/ui'
 import { CONDITION_LABELS, isValidCondition } from '../../../api/constants'
 import { CLEAN_TEXT, isPresent } from './areas'
-import { conditionCountError, COUNT_ERROR, isValidCount, MAX_COUNT } from './validation'
+import { CONDITION_ERROR, conditionCountError, COUNT_ERROR, isValidCount, MAX_COUNT } from './validation'
 
 // The inputs for one area, used by both the Inspection tab and the Goals tab.
 // onChange gets the data element ID and the new value.
@@ -60,18 +60,22 @@ export function ConditionInput({ area, values, onChange }) {
 
     if (area.condition) {
         const value = values[area.condition]
+        // A present area must have a condition
+        const isMissing = present && !isValidCondition(value)
         // The dropdown works with text, and DHIS2 stores numbers
         return (
-            <SingleSelect
+            <SingleSelectField
                 dense
                 disabled={!present}
                 selected={present && isValidCondition(value) ? String(value) : ''}
+                error={isMissing}
+                validationText={isMissing ? CONDITION_ERROR : undefined}
                 onChange={({ selected }) => onChange(area.condition, Number(selected))}
             >
                 {Object.entries(CONDITION_LABELS).map(([number, label]) => (
                     <SingleSelectOption key={number} value={number} label={label} />
                 ))}
-            </SingleSelect>
+            </SingleSelectField>
         )
     }
 

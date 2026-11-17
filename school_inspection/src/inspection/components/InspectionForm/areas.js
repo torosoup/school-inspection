@@ -24,6 +24,23 @@ export function isPresent(area, values) {
     return Number(values[area.count]) > 0
 }
 
+// A copy of the values without the conditions of areas that aren't present.
+// The form hides those conditions, so saving removes them too.
+export function valuesToSave(values) {
+    const result = { ...values }
+    AREAS.forEach((area) => {
+        if (!isPresent(area, values)) {
+            if (area.condition) {
+                delete result[area.condition]
+            }
+            if (area.cleanCount) {
+                delete result[area.cleanCount]
+            }
+        }
+    })
+    return result
+}
+
 // False if the inspection has no answer for the area at all
 export function hasData(area, values) {
     return values[area.available ?? area.count] !== undefined

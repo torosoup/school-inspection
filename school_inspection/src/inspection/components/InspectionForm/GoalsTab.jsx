@@ -9,7 +9,7 @@ import { conditionText } from './conditionText'
 import classes from './FormTabs.module.css'
 
 // Goals have the same shape as values: { [data element id]: value }
-export function GoalsTab({ values, comments, goals, hasInvalidGoals, onGoalChange, onBack, onSave, onFinish }) {
+export function GoalsTab({ values, comments, goals, hasInvalidGoals, saving, onGoalChange, onBack, onSave, onFinish }) {
     const [requestedPage, setRequestedPage] = useState(1)
 
     const pageCount = Math.max(1, Math.ceil(AREAS.length / PAGE_SIZE))
@@ -94,12 +94,12 @@ export function GoalsTab({ values, comments, goals, hasInvalidGoals, onGoalChang
             <div className={`${classes.footer} ${classes.goalsFooter}`}>
                 <div className={classes.goalsActions}>
                     <Button secondary onClick={onBack}>Back to Review</Button>
-                    <Button disabled={hasInvalidGoals} onClick={onSave}>Save</Button>
-                    <Button primary disabled={hasInvalidGoals} onClick={onFinish}>Finish and send to approval</Button>
+                    <Button disabled={hasInvalidGoals || saving} onClick={onSave}>{saving ? 'Saving...' : 'Save'}</Button>
+                    <Button primary disabled={hasInvalidGoals || saving} onClick={onFinish}>Finish and send to approval</Button>
                 </div>
             </div>
             {hasInvalidGoals && (
-                <p className={classes.hint}>Fix the goal counts marked in red to continue.</p>
+                <p className={classes.hint}>Fix the goals marked in red to continue.</p>
             )}
         </>
     )

@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
-import { SegmentedControl } from '@dhis2/ui'
-import { DE, DISTRICT } from '../api/constants'
+import { NoticeBox, SegmentedControl } from '@dhis2/ui'
+import { DE, DISTRICT, isValidCondition } from '../api/constants'
 import { useComments } from '../api/dataStore/comments'
 import { useGoals } from '../api/dataStore/goals'
 import { INSPECTION_TYPE_LABELS } from '../api/dataStore/inspectionTypes'
+import { useSaveInspection } from '../api/events'
 import { latestCompleted, useInspections } from '../api/inspections'
 import { useSchools } from '../api/schools'
-import { AREAS, isPresent } from './components/InspectionForm/areas'
+import { AREAS, isPresent, valuesToSave } from './components/InspectionForm/areas'
 import { GoalsTab } from './components/InspectionForm/GoalsTab'
 import { InspectionTab } from './components/InspectionForm/InspectionTab'
 import { ReviewTab } from './components/InspectionForm/ReviewTab'
@@ -20,8 +21,26 @@ import classes from './InspectionForm.module.css'
 export function InspectionForm({ inspection, onCancel, onFinish }) {
     const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections()
     const { schools, loading: schoolsLoading, error: schoolsError } = useSchools()
-    const { getComments, loading: commentsLoading, error: commentsError } = useComments()
-    const { getGoals, loading: goalsLoading, error: goalsError } = useGoals()
+    const {
+        getComments,
+        saveComments,
+        loading: commentsLoading,
+        error: commentsError,
+        saving: commentsSaving,
+        saveError: commentsSaveError,
+    } = useComments()
+    const {
+        getGoals,
+        saveGoals,
+        loading: goalsLoading,
+        error: goalsError,
+        saving: goalsSaving,
+        saveError: goalsSaveError,
+    } = useGoals()
+    const { saveInspection, saving: inspectionSaving, saveError: inspectionSaveError } = useSaveInspection()
+
+    const saving = inspectionSaving || commentsSaving || goalsSaving
+    const saveError = inspectionSaveError || commentsSaveError || goalsSaveError
 
     const error = inspectionsError || schoolsError || commentsError || goalsError
     if (error) {
@@ -36,6 +55,16 @@ export function InspectionForm({ inspection, onCancel, onFinish }) {
     const otherInspections = inspections.filter((i) => i.id !== inspection.id)
     const previousInspection = latestCompleted(otherInspections, inspection.schoolId)
 
+    // Saves the answers on the DHIS2 event, and the comments and goals in the dataStore.
+    // If a save fails, the promise never finishes and saveError says what went wrong.
+    async function save(status, values, comments, goals) {
+        await saveInspection(inspection, valuesToSave(values), status)
+        await saveComments(inspection.id, comments)
+        if (goals !== null) {
+            await saveGoals(inspection.id, goals)
+        }
+    }
+
     return (
         <InspectionFormContent
             inspection={inspection}
@@ -44,6 +73,9 @@ export function InspectionForm({ inspection, onCancel, onFinish }) {
             initialComments={getComments(inspection.id)}
             previousComments={previousInspection ? getComments(previousInspection.id) : {}}
             initialGoals={getGoals(inspection.id)}
+            saving={saving}
+            saveError={saveError}
+            onSave={save}
             onCancel={onCancel}
             onFinish={onFinish}
         />
@@ -53,6 +85,10 @@ export function InspectionForm({ inspection, onCancel, onFinish }) {
 // values is the inspection's values or the goals, since both have the shape { [data element id]: value }
 function isInvalid(area, values) {
     if (area.count && !isValidCount(values[area.count])) {
+        return true
+    }
+    // A present area must have a condition
+    if (area.condition && isPresent(area, values) && !isValidCondition(values[area.condition])) {
         return true
     }
     return Boolean(
@@ -69,6 +105,9 @@ function InspectionFormContent({
     initialComments,
     previousComments,
     initialGoals,
+    saving,
+    saveError,
+    onSave,
     onCancel,
     onFinish,
 }) {
@@ -120,9 +159,10 @@ function InspectionFormContent({
         setGoals((prev) => ({ ...prev, [dataElementId]: value }))
     }
 
-    // TODO: saving to DHIS2 comes in Step 4
-    function handleSave() {
-        console.log('Save', { values, comments, goals })
+    // Saves a draft. It shows under Unfinished in the overview.
+    async function handleSave() {
+        await onSave('ACTIVE', values, comments, goals)
+        setHasUnsavedChanges(false)
     }
 
     // Asks first if there are changes that would be lost
@@ -134,9 +174,9 @@ function InspectionFormContent({
         }
     }
 
-    // TODO: saving to DHIS2 comes in Step 4
-    function handleFinish() {
-        console.log('Finish', { values, comments, goals })
+    // Saves the inspection as completed, and goes back to the overview
+    async function handleFinish() {
+        await onSave('COMPLETED', values, comments, goals)
         onFinish()
     }
 
@@ -165,6 +205,14 @@ function InspectionFormContent({
                 />
             </div>
 
+            {saveError && (
+                <div className={classes.notice}>
+                    <NoticeBox error title="Could not save the inspection">
+                        {saveError.message}
+                    </NoticeBox>
+                </div>
+            )}
+
             {/* Only the active tab is shown, so its filter and page reset when switching tabs */}
             {activeTab === 'inspection' && (
                 <InspectionTab
@@ -183,6 +231,7 @@ function InspectionFormContent({
                     previousValues={previousValues}
                     comments={comments}
                     previousComments={previousComments}
+                    saving={saving}
                     onBack={() => openTab('inspection')}
                     onSave={handleSave}
                     onSetGoals={() => openTab('goals')}
@@ -194,6 +243,7 @@ function InspectionFormContent({
                     comments={comments}
                     goals={goals}
                     hasInvalidGoals={hasInvalidGoals}
+                    saving={saving}
                     onGoalChange={updateGoal}
                     onBack={() => openTab('review')}
                     onSave={handleSave}

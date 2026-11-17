@@ -67,6 +67,7 @@ const query = {
 | [schools.js](schools.js) | `useSchools()`: the schools in the district |
 | [inspections.js](inspections.js) | `useInspections()` and helpers for one school's inspections |
 | [dataStore/inspectionTypes.js](dataStore/inspectionTypes.js) | Whether an inspection is routine or a follow-up |
+| [events.js](events.js) | Saving and deleting inspections (events) through the `tracker` endpoint |
 | [dataStore/goals.js](dataStore/goals.js) | Goals agreed with the head teacher after an inspection |
 | [dataStore/comments.js](dataStore/comments.js) | The inspector's comments on each area of an inspection |
 | [dummyData.js](dummyData.js) | Made-up data from before the API was ready. Its shapes are a bit different from the real hooks. |
@@ -104,6 +105,8 @@ Each event is turned into an inspection like this:
     nKaKsAC77ZF: true,   // anti-bullying policy
     ...
   },
+  occurredAt: "2026-09-15T09:00:00.000", // as DHIS2 sends it, undefined until started
+  scheduledAt: "2026-09-15T00:00:00.000",
 }
 ```
 

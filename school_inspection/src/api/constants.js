@@ -2,6 +2,10 @@
 
 export const PROGRAM_ID = "UxK2o06ScIe"; // "School Inspection" (event program)
 
+// The program's only stage. Every saved event must say which stage it belongs to.
+// TODO: paste the id from /api/programs/UxK2o06ScIe?fields=programStages[id,name]
+export const PROGRAM_STAGE_ID = "";
+
 export const SCHOOL_LEVEL = 4;
 
 // The instance has no cluster level, so we use the district as the cluster

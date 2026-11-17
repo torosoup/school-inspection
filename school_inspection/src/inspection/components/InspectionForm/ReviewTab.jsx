@@ -16,7 +16,7 @@ function presenceText(area, values) {
     return <Checkbox checked={values[area.available] === true} disabled aria-label={`Present: ${area.name}`} />
 }
 
-export function ReviewTab({ values, previousValues, comments, previousComments, onBack, onSave, onSetGoals }) {
+export function ReviewTab({ values, previousValues, comments, previousComments, saving, onBack, onSave, onSetGoals }) {
     const [requestedPage, setRequestedPage] = useState(1)
 
     const pageCount = Math.max(1, Math.ceil(AREAS.length / PAGE_SIZE))
@@ -127,7 +127,7 @@ export function ReviewTab({ values, previousValues, comments, previousComments, 
             <div className={classes.footer}>
                 <ButtonStrip>
                     <Button secondary onClick={onBack}>Back</Button>
-                    <Button primary onClick={onSave}>Save</Button>
+                    <Button primary disabled={saving} onClick={onSave}>{saving ? 'Saving...' : 'Save'}</Button>
                     <Button onClick={onSetGoals}>Set Goals for next inspection</Button>
                 </ButtonStrip>
             </div>

@@ -1,5 +1,5 @@
 import { useDataQuery } from "@dhis2/app-runtime";
-import { DISTRICT, PROGRAM_ID, isValidCondition } from "./constants";
+import { DE, DISTRICT, PROGRAM_ID, isValidCondition } from "./constants";
 import { useInspectionTypes } from "./dataStore/inspectionTypes";
 
 // All inspections (events) for every school in the district
@@ -25,6 +25,15 @@ function toValue(text) {
   return text;
 }
 
+// The opposite of toValue: our values -> the dataValues DHIS2 expects.
+// Every data element is sent. A missing answer is sent as null, so DHIS2 removes the old value.
+export function toDataValues(values) {
+  return Object.values(DE).map((dataElement) => ({
+    dataElement,
+    value: values[dataElement] === undefined ? null : String(values[dataElement]),
+  }));
+}
+
 // One DHIS2 event -> one inspection in the shape our pages use
 function toInspection(event, getType) {
   const dateTime = event.occurredAt ?? event.scheduledAt ?? "";
@@ -42,6 +51,9 @@ function toInspection(event, getType) {
     date: dateTime.slice(0, 10), // "2026-09-15"
     time: dateTime.slice(11, 16), // "09:00"
     values, // { [data element id]: value }
+    // The dates as DHIS2 sends them, so a save can send them back unchanged
+    occurredAt: event.occurredAt, // undefined until the inspection has started
+    scheduledAt: event.scheduledAt,
   };
 }
 
@@ -54,6 +66,8 @@ function toInspection(event, getType) {
  * @property {string} date     "2026-09-15"
  * @property {string} time     "09:00"
  * @property {Object} values   { [data element id]: value }
+ * @property {string} [occurredAt]  as DHIS2 sends it, undefined until the inspection has started
+ * @property {string} [scheduledAt] as DHIS2 sends it
  */
 
 /** @returns {{ inspections: Inspection[], loading: boolean, error: any, refetch: Function }} */
