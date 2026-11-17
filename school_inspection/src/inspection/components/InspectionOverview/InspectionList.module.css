@@ -6,6 +6,28 @@
   color: #4a5768;
 }
 
+/* The history popup's list scrolls when it is long */
+.history {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+/* The row buttons on the Completed tab, side by side */
+.actions {
+  display: inline-flex;
+  gap: 8px;
+}
+
+/* The Follow-up planned icons: black, and the dash as big as the 24px icons */
+.followUpIcon {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  color: #212934;
+  font-size: 24px;
+  line-height: 1;
+}
+
 /* Something that needs action, like a draft older than a week: red, with a warning icon in front */
 .needsAction {
   display: inline-flex;

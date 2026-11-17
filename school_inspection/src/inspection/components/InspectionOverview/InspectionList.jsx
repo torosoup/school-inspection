@@ -31,6 +31,7 @@ const DEFAULT_COLUMNS = [
  * @param {string} [props.headerColor]                colour of the column names
  * @param {string} [props.emptyMessage]               shown when there are no rows
  * @param {Object[]} [props.dataColumns]              replaces the Schools, Type and Inspection Date columns
+ * @param {(row: Object) => any} [props.renderActions] the buttons for a row, instead of the one actionLabel button
  */
 export function InspectionList({
   rows,
@@ -45,6 +46,7 @@ export function InspectionList({
   headerColor,
   emptyMessage = "No inspections to show.",
   dataColumns = DEFAULT_COLUMNS,
+  renderActions,
 }) {
   const [typeFilter, setTypeFilter] = useState("All");
   const [requestedPage, setRequestedPage] = useState(1);
@@ -102,11 +104,15 @@ export function InspectionList({
       key: "action",
       label: "",
       cellAlign: "right",
-      render: (row) => (
-        <Button className={actionClassName} {...actionProps} onClick={() => onAction(row)}>
-          {actionLabel}
-        </Button>
-      ),
+      // renderActions replaces the one button, for a list that needs several per row
+      render: (row) =>
+        renderActions ? (
+          renderActions(row)
+        ) : (
+          <Button className={actionClassName} {...actionProps} onClick={() => onAction(row)}>
+            {actionLabel}
+          </Button>
+        ),
     },
   ];
 

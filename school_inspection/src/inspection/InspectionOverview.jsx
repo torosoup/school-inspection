@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { NoticeBox, SegmentedControl } from "@dhis2/ui";
-import { InspectionList } from "./components/InspectionOverview/InspectionList";
 import { UpcomingTab } from "./components/InspectionOverview/UpcomingTab";
 import { UnfinishedTab } from "./components/InspectionOverview/UnfinishedTab";
+import { CompletedTab } from "./components/InspectionOverview/CompletedTab";
 import classes from "./InspectionOverview.module.css";
 import { useClearAnswers, useDeleteInspections } from "../api/events";
 import { useInspections } from "../api/inspections";
@@ -18,7 +18,7 @@ export function InspectionOverview({ activePageHandler }) {
   const { inspections, loading: inspectionsLoading, error: inspectionsError, refetch: refetchInspections } = useInspections();
   const { schools, loading: schoolsLoading, error: schoolsError } = useSchools();
   const { removeComments, loading: commentsLoading, error: commentsError, saveError: commentsSaveError } = useComments();
-  const { removeGoals, loading: goalsLoading, error: goalsError, saveError: goalsSaveError } = useGoals();
+  const { getGoals, removeGoals, loading: goalsLoading, error: goalsError, saveError: goalsSaveError } = useGoals();
   const { deleteInspections, deleteError } = useDeleteInspections();
   const { clearAnswers, clearError } = useClearAnswers();
   const [activeTab, setActiveTab] = useState("upcoming");
@@ -134,10 +134,11 @@ export function InspectionOverview({ activePageHandler }) {
         />
       )}
       {activeTab === "completed" && (
-        <InspectionList
+        <CompletedTab
           rows={completedRows}
-          actionLabel="View"
-          onAction={(row) => setViewingRow(row)}
+          inspections={inspections}
+          getGoals={getGoals}
+          onView={(row) => setViewingRow(row)}
         />
       )}
 
