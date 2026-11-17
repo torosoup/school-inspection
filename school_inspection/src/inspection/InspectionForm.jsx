@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { SegmentedControl } from '@dhis2/ui'
 import { DE, DISTRICT } from '../api/constants'
+import { useComments } from '../api/dataStore/comments'
+import { useGoals } from '../api/dataStore/goals'
 import { INSPECTION_TYPE_LABELS } from '../api/dataStore/inspectionTypes'
 import { latestCompleted, useInspections } from '../api/inspections'
 import { useSchools } from '../api/schools'
@@ -18,12 +20,14 @@ import classes from './InspectionForm.module.css'
 export function InspectionForm({ inspection, onCancel, onFinish }) {
     const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections()
     const { schools, loading: schoolsLoading, error: schoolsError } = useSchools()
+    const { getComments, loading: commentsLoading, error: commentsError } = useComments()
+    const { getGoals, loading: goalsLoading, error: goalsError } = useGoals()
 
-    const error = inspectionsError || schoolsError
+    const error = inspectionsError || schoolsError || commentsError || goalsError
     if (error) {
         return <p>Could not load data: {error.message}</p>
     }
-    if (inspectionsLoading || schoolsLoading) {
+    if (inspectionsLoading || schoolsLoading || commentsLoading || goalsLoading) {
         return <p>Loading...</p>
     }
 
@@ -37,6 +41,9 @@ export function InspectionForm({ inspection, onCancel, onFinish }) {
             inspection={inspection}
             school={school}
             previousValues={previousInspection?.values ?? {}}
+            initialComments={getComments(inspection.id)}
+            previousComments={previousInspection ? getComments(previousInspection.id) : {}}
+            initialGoals={getGoals(inspection.id)}
             onCancel={onCancel}
             onFinish={onFinish}
         />
@@ -55,7 +62,16 @@ function isInvalid(area, values) {
     )
 }
 
-function InspectionFormContent({ inspection, school, previousValues, onCancel, onFinish }) {
+function InspectionFormContent({
+    inspection,
+    school,
+    previousValues,
+    initialComments,
+    previousComments,
+    initialGoals,
+    onCancel,
+    onFinish,
+}) {
     const [activeTab, setActiveTab] = useState('inspection')
     // Counts start at 0 when the inspection has no answer yet. Real answers replace the 0s.
     const [values, setValues] = useState({
@@ -63,8 +79,10 @@ function InspectionFormContent({ inspection, school, previousValues, onCancel, o
         [DE.toilets]: 0,
         ...inspection.values,
     })
-    // Goals are made when the Goals tab is first opened, see openTab
-    const [goals, setGoals] = useState(null)
+    // { [area id]: text }
+    const [comments, setComments] = useState(initialComments)
+    // null until goals are saved or the Goals tab is first opened, see openTab
+    const [goals, setGoals] = useState(initialGoals)
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false)
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
 
@@ -92,6 +110,11 @@ function InspectionFormContent({ inspection, school, previousValues, onCancel, o
         setValues((prev) => ({ ...prev, [dataElementId]: value }))
     }
 
+    function updateComment(areaId, text) {
+        setHasUnsavedChanges(true)
+        setComments((prev) => ({ ...prev, [areaId]: text }))
+    }
+
     function updateGoal(dataElementId, value) {
         setHasUnsavedChanges(true)
         setGoals((prev) => ({ ...prev, [dataElementId]: value }))
@@ -99,7 +122,7 @@ function InspectionFormContent({ inspection, school, previousValues, onCancel, o
 
     // TODO: saving to DHIS2 comes in Step 4
     function handleSave() {
-        console.log('Save', { values, goals })
+        console.log('Save', { values, comments, goals })
     }
 
     // Asks first if there are changes that would be lost
@@ -113,7 +136,7 @@ function InspectionFormContent({ inspection, school, previousValues, onCancel, o
 
     // TODO: saving to DHIS2 comes in Step 4
     function handleFinish() {
-        console.log('Finish', { values, goals })
+        console.log('Finish', { values, comments, goals })
         onFinish()
     }
 
@@ -146,8 +169,10 @@ function InspectionFormContent({ inspection, school, previousValues, onCancel, o
             {activeTab === 'inspection' && (
                 <InspectionTab
                     values={values}
+                    comments={comments}
                     hasInvalidAreas={hasInvalidAreas}
                     onValueChange={updateValue}
+                    onCommentChange={updateComment}
                     onCancel={handleCancel}
                     onReview={() => openTab('review')}
                 />
@@ -156,6 +181,8 @@ function InspectionFormContent({ inspection, school, previousValues, onCancel, o
                 <ReviewTab
                     values={values}
                     previousValues={previousValues}
+                    comments={comments}
+                    previousComments={previousComments}
                     onBack={() => openTab('inspection')}
                     onSave={handleSave}
                     onSetGoals={() => openTab('goals')}
@@ -164,6 +191,7 @@ function InspectionFormContent({ inspection, school, previousValues, onCancel, o
             {activeTab === 'goals' && (
                 <GoalsTab
                     values={values}
+                    comments={comments}
                     goals={goals}
                     hasInvalidGoals={hasInvalidGoals}
                     onGoalChange={updateGoal}

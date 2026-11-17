@@ -11,7 +11,7 @@ import classes from './FormTabs.module.css'
 
 const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
 
-export function InspectionTab({ values, hasInvalidAreas, onValueChange, onCancel, onReview }) {
+export function InspectionTab({ values, comments, hasInvalidAreas, onValueChange, onCommentChange, onCancel, onReview }) {
     const [typeFilter, setTypeFilter] = useState('All')
     const [requestedPage, setRequestedPage] = useState(1)
 
@@ -37,8 +37,14 @@ export function InspectionTab({ values, hasInvalidAreas, onValueChange, onCancel
         {
             key: 'comment',
             label: 'Comments',
-            // TODO: comments are saved in the dataStore in Step 3
-            render: () => <Input dense disabled placeholder="Write comment here" />,
+            render: (area) => (
+                <Input
+                    dense
+                    placeholder="Write comment here"
+                    value={comments[area.id] ?? ''}
+                    onChange={({ value }) => onCommentChange(area.id, value)}
+                />
+            ),
         },
     ]
 

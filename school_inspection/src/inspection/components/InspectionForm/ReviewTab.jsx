@@ -16,7 +16,7 @@ function presenceText(area, values) {
     return <Checkbox checked={values[area.available] === true} disabled aria-label={`Present: ${area.name}`} />
 }
 
-export function ReviewTab({ values, previousValues, onBack, onSave, onSetGoals }) {
+export function ReviewTab({ values, previousValues, comments, previousComments, onBack, onSave, onSetGoals }) {
     const [requestedPage, setRequestedPage] = useState(1)
 
     const pageCount = Math.max(1, Math.ceil(AREAS.length / PAGE_SIZE))
@@ -48,8 +48,7 @@ export function ReviewTab({ values, previousValues, onBack, onSave, onSetGoals }
             key: 'previousComment',
             label: 'Comments',
             width: '100px',
-            // TODO: comments are loaded from the dataStore in Step 3
-            render: () => '—',
+            render: (area) => previousComments[area.id] || '—',
             cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
@@ -68,7 +67,7 @@ export function ReviewTab({ values, previousValues, onBack, onSave, onSetGoals }
             key: 'currentComment',
             label: 'Comments',
             width: '100px',
-            render: () => '—',
+            render: (area) => comments[area.id] || '—',
         },
         {
             key: 'difference',

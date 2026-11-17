@@ -9,7 +9,7 @@ import { conditionText } from './conditionText'
 import classes from './FormTabs.module.css'
 
 // Goals have the same shape as values: { [data element id]: value }
-export function GoalsTab({ values, goals, hasInvalidGoals, onGoalChange, onBack, onSave, onFinish }) {
+export function GoalsTab({ values, comments, goals, hasInvalidGoals, onGoalChange, onBack, onSave, onFinish }) {
     const [requestedPage, setRequestedPage] = useState(1)
 
     const pageCount = Math.max(1, Math.ceil(AREAS.length / PAGE_SIZE))
@@ -43,8 +43,7 @@ export function GoalsTab({ values, goals, hasInvalidGoals, onGoalChange, onBack,
             key: 'currentComment',
             label: 'Comments',
             width: '100px',
-            // TODO: comments are loaded from the dataStore in Step 3
-            render: () => '—',
+            render: (area) => comments[area.id] || '—',
             cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {

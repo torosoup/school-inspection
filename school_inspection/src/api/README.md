@@ -68,6 +68,7 @@ const query = {
 | [inspections.js](inspections.js) | `useInspections()` and helpers for one school's inspections |
 | [dataStore/inspectionTypes.js](dataStore/inspectionTypes.js) | Whether an inspection is routine or a follow-up |
 | [dataStore/goals.js](dataStore/goals.js) | Goals agreed with the head teacher after an inspection |
+| [dataStore/comments.js](dataStore/comments.js) | The inspector's comments on each area of an inspection |
 | [dummyData.js](dummyData.js) | Made-up data from before the API was ready. Its shapes are a bit different from the real hooks. |
 | [test_api.jsx](test_api.jsx) | A page for trying out queries |
 
@@ -127,14 +128,15 @@ invalidConditions(inspections, schoolId, [DE.labCondition, DE.waterCondition])
 
 ## dataStore
 
-DHIS2 events have no "type" field and no place for goals, so we save these in the dataStore under the namespace `school-inspection`:
+DHIS2 events have no "type" field and no place for goals or comments, so we save these in the dataStore under the namespace `school-inspection`:
 
 | Key | Contents |
 | --- | --- |
 | `inspection-types` | Which inspection IDs are follow-ups. See [dataStore/inspectionTypes.md](dataStore/inspectionTypes.md). |
-| `goals` | Goals for each inspection: `{ "<inspection id>": [{ item, target, comment }] }` |
+| `goals` | Goals for each inspection, in the same shape as `values`: `{ "<inspection id>": { "<data element id>": value } }` |
+| `comments` | Comments for each inspection: `{ "<inspection id>": { "<area id>": "text" } }`. The area IDs are in `inspection/components/InspectionForm/areas.js`. |
 
-Both hooks work the same way:
+All three hooks work the same way:
 
 1. Read the key.
 2. If DHIS2 answers 404 (the key doesn't exist yet), create it once with a default value.
@@ -145,8 +147,12 @@ const { getType } = useInspectionTypes();
 getType(inspection.id); // "ROUTINE" or "FOLLOW_UP"
 
 const { getGoals, saveGoals } = useGoals();
-getGoals(inspection.id); // [] if none are saved
-await saveGoals(inspection.id, [{ item: DE.labCondition, target: 4, comment: "Fix computers" }]);
+getGoals(inspection.id); // null if none are saved
+await saveGoals(inspection.id, { [DE.labCondition]: 4 });
+
+const { getComments, saveComments } = useComments();
+getComments(inspection.id); // {} if none are saved
+await saveComments(inspection.id, { toilets: "Two are broken" });
 ```
 
 You don't need to call `useInspectionTypes()` yourself to get the type: `useInspections()` already puts it on every inspection.
