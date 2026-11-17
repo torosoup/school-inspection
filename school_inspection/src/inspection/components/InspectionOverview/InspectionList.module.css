@@ -2,6 +2,10 @@
   background: #ffffff;
 }
 
+.when {
+  color: #4a5768;
+}
+
 .selectionInfo {
   display: flex;
   align-items: center;

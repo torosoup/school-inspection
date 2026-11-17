@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { NoticeBox, SegmentedControl } from "@dhis2/ui";
 import { InspectionList } from "./components/InspectionOverview/InspectionList";
+import { UpcomingTab } from "./components/InspectionOverview/UpcomingTab";
 import classes from "./InspectionOverview.module.css";
 import listClasses from "./components/InspectionOverview/InspectionList.module.css";
 import { useClearAnswers, useDeleteInspections } from "../api/events";
@@ -12,12 +13,6 @@ import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
 import { INSPECTION_STATUS } from "../api/constants";
 import { InspectionReportModal } from "../visitplanner/InspectionReportModal";
 import { StartModal } from "./components/InspectionOverview/StartModal";
-
-const TABS = [
-  { label: "Upcoming", value: "upcoming" },
-  { label: "Unfinished", value: "unfinished" },
-  { label: "Completed", value: "completed" },
-];
 
 export function InspectionOverview({ activePageHandler }) {
   const { inspections, loading: inspectionsLoading, error: inspectionsError, refetch: refetchInspections } = useInspections();
@@ -89,6 +84,13 @@ export function InspectionOverview({ activePageHandler }) {
       row.inspection.status === INSPECTION_STATUS.COMPLETED
     ).sort((a, b) => b.date.localeCompare(a.date));
 
+  // The counts show work still to do. Completed only grows, so it has no count.
+  const tabs = [
+    { label: `Upcoming (${upcomingRows.length})`, value: "upcoming" },
+    { label: `Unfinished (${unfinishedRows.length})`, value: "unfinished" },
+    { label: "Completed", value: "completed" },
+  ];
+
   return (
     <div>
       <h1 className={classes.title}>Inspections</h1>
@@ -97,7 +99,7 @@ export function InspectionOverview({ activePageHandler }) {
       <div className={classes.tabs}>
         <SegmentedControl
           ariaLabel="Inspection list"
-          options={TABS}
+          options={tabs}
           selected={activeTab}
           onChange={({ value }) => setActiveTab(value)}
         />
@@ -116,13 +118,11 @@ export function InspectionOverview({ activePageHandler }) {
 
       {/* Only the active tab's list is shown, so its filter, page and ticks reset when switching tabs */}
       {activeTab === "upcoming" && (
-        <InspectionList
+        <UpcomingTab
           rows={upcomingRows}
-          actionLabel="Start"
-          actionClassName={listClasses.startButton}
-          selectable
+          inspections={inspections}
+          onStart={(row) => setStartingRow(row)}
           onDelete={handleDelete}
-          onAction={(row) => setStartingRow(row)}
         />
       )}
       {activeTab === "unfinished" && (

@@ -11,8 +11,9 @@ import classes from "./Shared.module.css";
 // The blue header colour from the Figma
 const HEADER_COLOR = "#cbe5ff";
 
-// A column or a column group can have a className, which is put on all its cells (like a separator line)
-export function Table({ columns, rows, rowKey, rowProps, emptyMessage, columnGroups }) {
+// A column or a column group can have a className, which is put on all its cells (like a separator line).
+// headerColor changes the colour of the column names, like red for overdue visits.
+export function Table({ columns, rows, rowKey, rowProps, emptyMessage, columnGroups, headerColor = HEADER_COLOR }) {
   return (
     <DataTable className={classes.table}>
       <DataTableHead>
@@ -43,7 +44,7 @@ export function Table({ columns, rows, rowKey, rowProps, emptyMessage, columnGro
               scope="col"
               width={column.width}
               align={column.align}
-              backgroundColor={HEADER_COLOR}
+              backgroundColor={headerColor}
               className={column.className}
             >
               {column.label}

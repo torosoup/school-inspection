@@ -37,6 +37,21 @@ export function niceDate(date) {
     return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`
 }
 
+// For a planned visit: "Today", "Tomorrow", "In 7 days", "1 day late", "5 days late"
+export function whenText(date) {
+    const days = daysFromToday(date)
+    if (days === 0) {
+        return 'Today'
+    }
+    if (days === 1) {
+        return 'Tomorrow'
+    }
+    if (days > 1) {
+        return `In ${days} days`
+    }
+    return days === -1 ? '1 day late' : `${-days} days late`
+}
+
 // "today", "yesterday", "12 days ago", "2 months ago"
 export function timeAgo(date) {
     const days = -daysFromToday(date)
