@@ -76,7 +76,6 @@ export function InspectionList({
       key: "action",
       label: "",
       cellAlign: "right",
-      // TODO: Continue and View don't open the inspection yet
       render: (row) => (
         <Button className={actionClassName} onClick={() => onAction(row)}>
           {actionLabel}

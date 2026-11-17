@@ -8,6 +8,7 @@ import { useInspections } from "../api/inspections";
 import { useSchools } from "../api/schools";
 import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
 import { INSPECTION_STATUS } from "../api/constants";
+import { InspectionReportModal } from "../visitplanner/InspectionReportModal";
 
 const TABS = [
   { label: "Upcoming", value: "upcoming" },
@@ -20,6 +21,8 @@ export function InspectionOverview({ activePageHandler }) {
   const { schools, loading: schoolsLoading, error: schoolsError } = useSchools();
   const { deleteInspections, deleteError } = useDeleteInspections();
   const [activeTab, setActiveTab] = useState("upcoming");
+  // The completed row whose report is open, or null
+  const [viewingRow, setViewingRow] = useState(null);
 
   // Deletes on DHIS2, then loads the list again so the deleted rows disappear.
   // If the delete fails, the promise never finishes and deleteError is shown instead.
@@ -106,7 +109,20 @@ export function InspectionOverview({ activePageHandler }) {
         />
       )}
       {activeTab === "completed" && (
-        <InspectionList rows={completedRows} actionLabel="View" />
+        <InspectionList
+          rows={completedRows}
+          actionLabel="View"
+          onAction={(row) => setViewingRow(row)}
+        />
+      )}
+
+      {/* The same report window as in the visit planner */}
+      {viewingRow && (
+        <InspectionReportModal
+          inspection={viewingRow.inspection}
+          schoolName={viewingRow.school}
+          onClose={() => setViewingRow(null)}
+        />
       )}
     </div>
   );
