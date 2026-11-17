@@ -22,7 +22,12 @@ export function ReviewTab({ values, previousValues, comments, previousComments, 
     const page = Math.min(requestedPage, pageCount)
     const pageAreas = AREAS.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
-    // The "This Inspection" cells and the Difference cell get the colour of the difference
+    // The previous inspection's cells are light grey (DHIS2's grey200), to set the older data apart
+    function previousColor() {
+        return { backgroundColor: '#f3f5f7' }
+    }
+
+    // Only the Difference cell gets the colour of the difference
     function differenceColor(area) {
         const { status } = getDifference(area, values, previousValues)
         return DIFFERENCE_COLORS[status] ? { backgroundColor: DIFFERENCE_COLORS[status] } : {}
@@ -40,18 +45,21 @@ export function ReviewTab({ values, previousValues, comments, previousComments, 
             label: 'Present/Count',
             width: '90px',
             render: (area) => presenceText(area, previousValues),
+            cellProps: previousColor,
         },
         {
             key: 'previousCondition',
             label: 'Condition',
             width: '130px',
             render: (area) => conditionText(area, previousValues),
+            cellProps: previousColor,
         },
         {
             key: 'previousComment',
             label: 'Comments',
             width: '100px',
             render: (area) => previousComments[area.id] || '—',
+            cellProps: previousColor,
         },
         {
             key: 'currentPresence',
@@ -59,21 +67,18 @@ export function ReviewTab({ values, previousValues, comments, previousComments, 
             width: '90px',
             className: classes.separator,
             render: (area) => presenceText(area, values),
-            cellProps: differenceColor,
         },
         {
             key: 'currentCondition',
             label: 'Condition',
             width: '130px',
             render: (area) => conditionText(area, values),
-            cellProps: differenceColor,
         },
         {
             key: 'currentComment',
             label: 'Comments',
             width: '100px',
             render: (area) => comments[area.id] || '—',
-            cellProps: differenceColor,
         },
         {
             key: 'difference',
