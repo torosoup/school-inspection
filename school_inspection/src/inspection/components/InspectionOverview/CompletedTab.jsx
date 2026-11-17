@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Button, colors, IconCheckmark24, IconCross24, IconWarningFilled16, NoticeBox } from "@dhis2/ui";
 import { INSPECTION_STATUS } from "../../../api/constants";
-import { latestCompleted } from "../../../api/inspections";
 import { InspectionReportModal } from "../../../visitplanner/InspectionReportModal";
 import { HistoryModal } from "./HistoryModal";
 import { InspectionList } from "./InspectionList";
@@ -36,11 +35,6 @@ export function CompletedTab({ rows, inspections, getGoals, onView }) {
     return rows.filter((row) => row.inspection.schoolId === schoolId);
   }
 
-  // Only a school's newest completed inspection can still get a follow-up
-  function isNewest(row) {
-    return latestCompleted(inspections, row.inspection.schoolId)?.id === row.id;
-  }
-
   // Goals are the reason for a follow-up. Without them, none is needed.
   function hasGoals(row) {
     return getGoals(row.id) !== null;
@@ -61,9 +55,10 @@ export function CompletedTab({ rows, inspections, getGoals, onView }) {
     return addMonths(row.date, FOLLOW_UP_MONTHS);
   }
 
-  // Days left to plan a needed follow-up, or null when none is needed
+  // Days left to plan a needed follow-up, or null when none is needed.
+  // Every row is a school's newest inspection, the only one that can still get a follow-up.
   function daysLeft(row) {
-    if (!isNewest(row) || !hasGoals(row) || hasFollowUpPlanned(row)) {
+    if (!hasGoals(row) || hasFollowUpPlanned(row)) {
       return null;
     }
     return daysFromToday(deadline(row));
@@ -136,9 +131,6 @@ export function CompletedTab({ rows, inspections, getGoals, onView }) {
       align: "center",
       cellAlign: "center",
       render: (row) => {
-        if (!isNewest(row)) {
-          return null;
-        }
         if (hasFollowUpPlanned(row)) {
           return (
             <span className={listClasses.followUpIcon} role="img" aria-label="Yes">

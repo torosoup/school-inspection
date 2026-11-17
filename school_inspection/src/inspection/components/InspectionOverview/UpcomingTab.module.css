@@ -47,6 +47,7 @@
   gap: 12px;
 }
 
+/* .card and .cardOne go on a div inside DHIS2's Card: Card sets its own display, which would win over ours */
 .card {
   display: grid;
   gap: 12px;

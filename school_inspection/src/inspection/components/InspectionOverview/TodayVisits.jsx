@@ -26,21 +26,23 @@ function StartButton({ row, large = false, onStart }) {
 function OneVisit({ row, inspections, onStart }) {
   const last = latestCompleted(inspections, row.inspection.schoolId);
   return (
-    <Card className={classes.cardOne}>
-      <div className={classes.details}>
-        <p className={classes.meta}>{meta(row)}</p>
-        <p className={classes.school}>{row.school}</p>
-        <ul className={classes.facts}>
-          <li>
-            District: <strong>{DISTRICT.name}</strong>
-          </li>
-          <li>
-            Last inspection:{" "}
-            <strong>{last ? `${niceDate(last.date)} ${last.date.slice(0, 4)}` : "None yet"}</strong>
-          </li>
-        </ul>
+    <Card>
+      <div className={classes.cardOne}>
+        <div className={classes.details}>
+          <p className={classes.meta}>{meta(row)}</p>
+          <p className={classes.school}>{row.school}</p>
+          <ul className={classes.facts}>
+            <li>
+              District: <strong>{DISTRICT.name}</strong>
+            </li>
+            <li>
+              Last inspection:{" "}
+              <strong>{last ? `${niceDate(last.date)} ${last.date.slice(0, 4)}` : "None yet"}</strong>
+            </li>
+          </ul>
+        </div>
+        <StartButton row={row} large onStart={onStart} />
       </div>
-      <StartButton row={row} large onStart={onStart} />
     </Card>
   );
 }
@@ -64,11 +66,13 @@ export function TodayVisits({ rows, nextRow, inspections, onStart }) {
     content = (
       <div className={classes.cards}>
         {rows.map((row) => (
-          <Card key={row.id} className={classes.card}>
-            <p className={classes.meta}>{meta(row)}</p>
-            <p className={classes.school}>{row.school}</p>
-            <div>
-              <StartButton row={row} onStart={onStart} />
+          <Card key={row.id}>
+            <div className={classes.card}>
+              <p className={classes.meta}>{meta(row)}</p>
+              <p className={classes.school}>{row.school}</p>
+              <div>
+                <StartButton row={row} onStart={onStart} />
+              </div>
             </div>
           </Card>
         ))}
