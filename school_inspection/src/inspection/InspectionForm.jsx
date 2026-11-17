@@ -11,6 +11,7 @@ import { AREAS, isPresent, valuesToSave } from './components/InspectionForm/area
 import { GoalsTab } from './components/InspectionForm/GoalsTab'
 import { InspectionTab } from './components/InspectionForm/InspectionTab'
 import { ReviewTab } from './components/InspectionForm/ReviewTab'
+import { FinishedModal } from './components/InspectionForm/FinishedModal'
 import { ConfirmationModal } from './components/shared/ConfirmationModal'
 import { conditionCountError, isValidCount } from './components/InspectionForm/validation'
 import classes from './InspectionForm.module.css'
@@ -124,6 +125,7 @@ function InspectionFormContent({
     // null until goals are saved or the Goals tab is first opened, see openTab
     const [goals, setGoals] = useState(initialGoals)
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false)
+    const [isFinishedModalOpen, setIsFinishedModalOpen] = useState(false)
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
 
     const hasInvalidAreas = AREAS.some((area) => isInvalid(area, values))
@@ -175,10 +177,11 @@ function InspectionFormContent({
         }
     }
 
-    // Saves the inspection as completed, and goes back to the overview
+    // Saves the inspection as completed, then shows the "Inspection completed!" popup
     async function handleFinish() {
         await onSave('COMPLETED', values, comments, goals)
-        onFinish()
+        setHasUnsavedChanges(false)
+        setIsFinishedModalOpen(true)
     }
 
     return (
@@ -260,6 +263,10 @@ function InspectionFormContent({
                     onConfirm={onCancel}
                     onCancel={() => setIsCancelModalOpen(false)}
                 />
+            )}
+
+            {isFinishedModalOpen && (
+                <FinishedModal schoolName={school?.name} onBackToOverview={onFinish} />
             )}
         </div>
     )
