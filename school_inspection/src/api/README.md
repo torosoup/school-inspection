@@ -105,7 +105,7 @@ Each event is turned into an inspection like this:
     nKaKsAC77ZF: true,   // anti-bullying policy
     ...
   },
-  occurredAt: "2026-09-15T09:00:00.000", // as DHIS2 sends it, undefined until started
+  occurredAt: "2026-09-15T09:00:00.000", // as DHIS2 sends it (the planned date if not started)
   scheduledAt: "2026-09-15T00:00:00.000",
 }
 ```

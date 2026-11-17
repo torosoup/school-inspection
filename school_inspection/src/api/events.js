@@ -1,5 +1,5 @@
 import { useDataMutation } from "@dhis2/app-runtime";
-import { PROGRAM_ID, PROGRAM_STAGE_ID } from "./constants";
+import { INSPECTION_STATUS, PROGRAM_ID, PROGRAM_STAGE_ID } from "./constants";
 import { toDataValues } from "./inspections";
 
 // The tracker endpoint creates, updates and deletes events, and importStrategy says which.
@@ -28,14 +28,19 @@ export function useSaveInspection() {
 
   // status is "ACTIVE" (a draft) or "COMPLETED"
   function saveInspection(inspection, values, status) {
+    // A planned visit happens when it's started, which is now.
+    // DHIS2 sends a planned visit's occurredAt as its planned date, so check the status, not occurredAt.
+    const notStarted =
+      inspection.status === INSPECTION_STATUS.SCHEDULE ||
+      inspection.status === INSPECTION_STATUS.OVERDUE;
+
     const event = {
       event: inspection.id,
       program: PROGRAM_ID,
       programStage: PROGRAM_STAGE_ID,
       orgUnit: inspection.schoolId,
       status,
-      // A planned visit happens when it's started, which is now
-      occurredAt: inspection.occurredAt ?? new Date().toISOString(),
+      occurredAt: notStarted ? new Date().toISOString() : inspection.occurredAt,
       scheduledAt: inspection.scheduledAt,
       dataValues: toDataValues(values),
     };

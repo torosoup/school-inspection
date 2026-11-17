@@ -52,7 +52,7 @@ function toInspection(event, getType) {
     time: dateTime.slice(11, 16), // "09:00"
     values, // { [data element id]: value }
     // The dates as DHIS2 sends them, so a save can send them back unchanged
-    occurredAt: event.occurredAt, // undefined until the inspection has started
+    occurredAt: event.occurredAt, // for a planned visit, DHIS2 sends the planned date
     scheduledAt: event.scheduledAt,
   };
 }
@@ -66,7 +66,7 @@ function toInspection(event, getType) {
  * @property {string} date     "2026-09-15"
  * @property {string} time     "09:00"
  * @property {Object} values   { [data element id]: value }
- * @property {string} [occurredAt]  as DHIS2 sends it, undefined until the inspection has started
+ * @property {string} [occurredAt]  as DHIS2 sends it (the planned date for a planned visit)
  * @property {string} [scheduledAt] as DHIS2 sends it
  */
 

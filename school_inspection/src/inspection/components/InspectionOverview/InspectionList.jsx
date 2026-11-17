@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Checkbox, Pagination } from "@dhis2/ui";
+import { Button, Checkbox, NoticeBox, Pagination } from "@dhis2/ui";
 import { ConfirmationModal } from "../shared/ConfirmationModal";
 import { Table } from "../shared/Table";
 import { InspectionListToolbar } from "./InspectionListToolbar";
@@ -101,8 +101,8 @@ export function InspectionList({
 
   const deleteTitle =
     selectedIds.length === 1
-      ? "Delete 1 inspection?"
-      : `Delete ${selectedIds.length} inspections?`;
+      ? "Permanently delete 1 inspection?"
+      : `Permanently delete ${selectedIds.length} inspections?`;
 
   return (
     <div className={classes.list}>
@@ -133,8 +133,14 @@ export function InspectionList({
       {isDeleteModalOpen && (
         <ConfirmationModal
           title={deleteTitle}
-          message="You can't undo this."
-          confirmLabel="Delete"
+          message={
+            <NoticeBox warning title="This can't be undone">
+              The inspection and all its answers are removed from DHIS2 for everyone.
+              To keep it, choose Keep inspection.
+            </NoticeBox>
+          }
+          confirmLabel="Delete permanently"
+          cancelLabel="Keep inspection"
           onConfirm={handleConfirmDelete}
           onCancel={() => setIsDeleteModalOpen(false)}
         />
