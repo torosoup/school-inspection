@@ -1,25 +1,20 @@
 import React, { useState } from 'react'
-import {
-    Button,
-    Checkbox,
-    InputField,
-    SingleSelect,
-    SingleSelectOption,
-} from '@dhis2/ui'
+import { Button, Checkbox } from '@dhis2/ui'
 import { Table } from '../shared/Table'
 import { TablePagination } from '../shared/TablePagination'
-import { CONDITIONS, PAGE_SIZE } from './constants'
+import { AREAS } from './areas'
+import { ConditionInput, PresenceInput } from './AreaInputs'
+import { PAGE_SIZE } from './constants'
 import { conditionText } from './conditionText'
-import { conditionCountError, COUNT_ERROR, isValidCount, MAX_COUNT } from './validation'
 import classes from './FormTabs.module.css'
 
-export function GoalsTab({ areas, goals, hasInvalidGoals, onGoalChange, onBack, onSave, onFinish }) {
+// Goals have the same shape as values: { [data element id]: value }
+export function GoalsTab({ values, goals, hasInvalidGoals, onGoalChange, onBack, onSave, onFinish }) {
     const [requestedPage, setRequestedPage] = useState(1)
 
-    const pageCount = Math.max(1, Math.ceil(areas.length / PAGE_SIZE))
+    const pageCount = Math.max(1, Math.ceil(AREAS.length / PAGE_SIZE))
     const page = Math.min(requestedPage, pageCount)
-    const pageAreas = areas.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-    const goalsById = new Map(goals.map((goal) => [goal.id, goal]))
+    const pageAreas = AREAS.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
     const goalColumns = [
         {
@@ -32,23 +27,24 @@ export function GoalsTab({ areas, goals, hasInvalidGoals, onGoalChange, onBack, 
             key: 'currentPresence',
             label: 'Present/Count',
             width: '90px',
-            render: (area) => area.usesCount
-                ? area.count
-                : <Checkbox checked={area.present} disabled aria-label={`Currently present: ${area.name}`} />,
+            render: (area) => area.count
+                ? values[area.count] ?? '—'
+                : <Checkbox checked={values[area.available] === true} disabled aria-label={`Currently present: ${area.name}`} />,
             cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
             key: 'currentCondition',
             label: 'Condition',
             width: '130px',
-            render: (area) => conditionText(area),
+            render: (area) => conditionText(area, values),
             cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
             key: 'currentComment',
             label: 'Comments',
             width: '100px',
-            render: (area) => area.comment || '—',
+            // TODO: comments are loaded from the dataStore in Step 3
+            render: () => '—',
             cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
@@ -63,75 +59,13 @@ export function GoalsTab({ areas, goals, hasInvalidGoals, onGoalChange, onBack, 
             key: 'goalPresence',
             label: 'Present/Count',
             width: '120px',
-            render: (area) => {
-                const goal = goalsById.get(area.id)
-                if (!goal) {
-                    return null
-                }
-                return area.usesCount ? (
-                    <InputField
-                        dense
-                        type="number"
-                        min="0"
-                        max={MAX_COUNT}
-                        value={String(goal.count)}
-                        aria-label={`Goal count for ${area.name}`}
-                        error={!isValidCount(goal.count)}
-                        validationText={isValidCount(goal.count) ? undefined : COUNT_ERROR}
-                        onChange={({ value }) => onGoalChange(area.id, {
-                            count: value,
-                            present: isValidCount(value) ? Number(value) > 0 : goal.present,
-                        })}
-                    />
-                ) : (
-                    <Checkbox
-                        checked={goal.present}
-                        aria-label={`Goal presence for ${area.name}`}
-                        onChange={({ checked }) => onGoalChange(area.id, { present: checked })}
-                    />
-                )
-            },
+            render: (area) => <PresenceInput area={area} values={goals} onChange={onGoalChange} />,
         },
         {
             key: 'goalCondition',
             label: 'Condition',
             width: '150px',
-            render: (area) => {
-                const goal = goalsById.get(area.id)
-                if (!goal) {
-                    return null
-                }
-                if (area.conditionSuffix) {
-                    const error = goal.present ? conditionCountError(goal.condition, goal.count) : undefined
-                    return (
-                        <InputField
-                            dense
-                            type="number"
-                            min="0"
-                            max={goal.count}
-                            disabled={!goal.present}
-                            value={goal.present ? String(goal.condition) : ''}
-                            aria-label={`Goal ${area.conditionSuffix} for ${area.name}`}
-                            helpText={area.conditionSuffix}
-                            error={Boolean(error)}
-                            validationText={error}
-                            onChange={({ value }) => onGoalChange(area.id, { condition: value })}
-                        />
-                    )
-                }
-                return (
-                    <SingleSelect
-                        dense
-                        disabled={!goal.present}
-                        selected={goal.present ? goal.condition : ''}
-                        onChange={({ selected }) => onGoalChange(area.id, { condition: selected })}
-                    >
-                        {CONDITIONS.map((condition) => (
-                            <SingleSelectOption key={condition} value={condition} label={condition} />
-                        ))}
-                    </SingleSelect>
-                )
-            },
+            render: (area) => <ConditionInput area={area} values={goals} onChange={onGoalChange} />,
         },
     ]
 
@@ -153,7 +87,7 @@ export function GoalsTab({ areas, goals, hasInvalidGoals, onGoalChange, onBack, 
                     page={page}
                     pageCount={pageCount}
                     pageSize={PAGE_SIZE}
-                    total={areas.length}
+                    total={AREAS.length}
                     onPageChange={setRequestedPage}
                 />
             </div>

@@ -2,18 +2,26 @@ import React, { useState } from 'react'
 import { Button, ButtonStrip, Checkbox } from '@dhis2/ui'
 import { Table } from '../shared/Table'
 import { TablePagination } from '../shared/TablePagination'
+import { AREAS, hasData } from './areas'
 import { PAGE_SIZE } from './constants'
 import { conditionText } from './conditionText'
 import { getDifference } from './getDifference'
 import classes from './FormTabs.module.css'
 
-export function ReviewTab({ areas, previousAreas, onBack, onSave, onSetGoals }) {
+// A count, or a ticked or unticked checkbox for a Yes/No area
+function presenceText(area, values) {
+    if (area.count) {
+        return values[area.count] ?? '—'
+    }
+    return <Checkbox checked={values[area.available] === true} disabled aria-label={`Present: ${area.name}`} />
+}
+
+export function ReviewTab({ values, previousValues, onBack, onSave, onSetGoals }) {
     const [requestedPage, setRequestedPage] = useState(1)
 
-    const pageCount = Math.max(1, Math.ceil(areas.length / PAGE_SIZE))
+    const pageCount = Math.max(1, Math.ceil(AREAS.length / PAGE_SIZE))
     const page = Math.min(requestedPage, pageCount)
-    const pageAreas = areas.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-    const previousAreasById = new Map(previousAreas.map((area) => [area.id, area]))
+    const pageAreas = AREAS.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
     const reviewColumns = [
         {
@@ -26,50 +34,41 @@ export function ReviewTab({ areas, previousAreas, onBack, onSave, onSetGoals }) 
             key: 'previousPresence',
             label: 'Present/Count',
             width: '90px',
-            render: (area) => {
-                const previous = previousAreasById.get(area.id)
-                if (!previous) {
-                    return '—'
-                }
-                return previous?.usesCount
-                    ? previous.count
-                    : <Checkbox checked={Boolean(previous?.present)} disabled aria-label={`Previously present: ${area.name}`} />
-            },
+            render: (area) => hasData(area, previousValues) ? presenceText(area, previousValues) : '—',
             cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
             key: 'previousCondition',
             label: 'Condition',
             width: '130px',
-            render: (area) => conditionText(previousAreasById.get(area.id)),
+            render: (area) => conditionText(area, previousValues),
             cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
             key: 'previousComment',
             label: 'Comments',
             width: '100px',
-            render: (area) => previousAreasById.get(area.id)?.comment || '—',
+            // TODO: comments are loaded from the dataStore in Step 3
+            render: () => '—',
             cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
             key: 'currentPresence',
             label: 'Present/Count',
             width: '90px',
-            render: (area) => area.usesCount
-                ? area.count
-                : <Checkbox checked={area.present} disabled aria-label={`Currently present: ${area.name}`} />,
+            render: (area) => presenceText(area, values),
         },
         {
             key: 'currentCondition',
             label: 'Condition',
             width: '130px',
-            render: (area) => conditionText(area),
+            render: (area) => conditionText(area, values),
         },
         {
             key: 'currentComment',
             label: 'Comments',
             width: '100px',
-            render: (area) => area.comment || '—',
+            render: () => '—',
         },
         {
             key: 'difference',
@@ -78,7 +77,7 @@ export function ReviewTab({ areas, previousAreas, onBack, onSave, onSetGoals }) 
             align: 'center',
             cellAlign: 'center',
             render: (area) => {
-                const difference = getDifference(area, previousAreasById.get(area.id))
+                const difference = getDifference(area, values, previousValues)
                 return (
                     <span
                         className={`${classes.differenceIcon} ${classes[difference.status]}`}
@@ -91,7 +90,7 @@ export function ReviewTab({ areas, previousAreas, onBack, onSave, onSetGoals }) 
                 )
             },
             cellProps: (area) => {
-                const difference = getDifference(area, previousAreasById.get(area.id))
+                const difference = getDifference(area, values, previousValues)
                 return difference.status === 'attention'
                     ? { backgroundColor: '#ffd7dc' }
                     : difference.status === 'decreased'
@@ -121,7 +120,7 @@ export function ReviewTab({ areas, previousAreas, onBack, onSave, onSetGoals }) 
                     page={page}
                     pageCount={pageCount}
                     pageSize={PAGE_SIZE}
-                    total={areas.length}
+                    total={AREAS.length}
                     onPageChange={setRequestedPage}
                 />
             </div>

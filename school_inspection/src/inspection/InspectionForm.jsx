@@ -1,44 +1,75 @@
 import React, { useState } from 'react'
 import { SegmentedControl } from '@dhis2/ui'
+import { DE, DISTRICT } from '../api/constants'
+import { INSPECTION_TYPE_LABELS } from '../api/dataStore/inspectionTypes'
+import { latestCompleted, useInspections } from '../api/inspections'
+import { useSchools } from '../api/schools'
+import { AREAS, isPresent } from './components/InspectionForm/areas'
 import { GoalsTab } from './components/InspectionForm/GoalsTab'
 import { InspectionTab } from './components/InspectionForm/InspectionTab'
 import { ReviewTab } from './components/InspectionForm/ReviewTab'
 import { ConfirmationModal } from './components/shared/ConfirmationModal'
 import { conditionCountError, isValidCount } from './components/InspectionForm/validation'
 import classes from './InspectionForm.module.css'
-import { DUMMY_AREAS, DUMMY_PREVIOUS_AREAS, DUMMY_SCHOOL } from './dummyData'
 
-// ---------------------------------------------------------------------------
-// Component – intended to be used as an `activePage` in the app navigation.
-// Props are optional so the page also works standalone with dummy data.
-// ---------------------------------------------------------------------------
-export function InspectionForm({
-    school,
-    inspection,
-    initialAreas = DUMMY_AREAS,
-    previousAreas = DUMMY_PREVIOUS_AREAS,
-    onCancel = () => console.log('Cancel clicked'),
-    onSave = (payload) => console.log('Save clicked', payload),
-    onFinish = (payload) => console.log('Finish clicked', payload),
-}) {
+// Loads the data the form needs, then shows the form.
+// The form's state is made in InspectionFormContent, because useState only uses its
+// starting value on the first render, so the data must be loaded before that.
+export function InspectionForm({ inspection, onCancel, onFinish }) {
+    const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections()
+    const { schools, loading: schoolsLoading, error: schoolsError } = useSchools()
+
+    const error = inspectionsError || schoolsError
+    if (error) {
+        return <p>Could not load data: {error.message}</p>
+    }
+    if (inspectionsLoading || schoolsLoading) {
+        return <p>Loading...</p>
+    }
+
+    const school = schools.find((s) => s.id === inspection.schoolId)
+    // The school's newest completed inspection, not counting this one
+    const otherInspections = inspections.filter((i) => i.id !== inspection.id)
+    const previousInspection = latestCompleted(otherInspections, inspection.schoolId)
+
+    return (
+        <InspectionFormContent
+            inspection={inspection}
+            school={school}
+            previousValues={previousInspection?.values ?? {}}
+            onCancel={onCancel}
+            onFinish={onFinish}
+        />
+    )
+}
+
+// values is the inspection's values or the goals, since both have the shape { [data element id]: value }
+function isInvalid(area, values) {
+    if (area.count && !isValidCount(values[area.count])) {
+        return true
+    }
+    return Boolean(
+        area.cleanCount
+        && isPresent(area, values)
+        && conditionCountError(values[area.cleanCount], values[area.count])
+    )
+}
+
+function InspectionFormContent({ inspection, school, previousValues, onCancel, onFinish }) {
     const [activeTab, setActiveTab] = useState('inspection')
-    const [areas, setAreas] = useState(initialAreas)
+    // Counts start at 0 when the inspection has no answer yet. Real answers replace the 0s.
+    const [values, setValues] = useState({
+        [DE.classroomsTotal]: 0,
+        [DE.toilets]: 0,
+        ...inspection.values,
+    })
     // Goals are made when the Goals tab is first opened, see openTab
     const [goals, setGoals] = useState(null)
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false)
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
 
-    // values is either the area itself or its goal, since both have count, present and condition
-    function isInvalid(area, values) {
-        if (area.usesCount && !isValidCount(values.count)) {
-            return true
-        }
-        return Boolean(area.conditionSuffix && values.present && conditionCountError(values.condition, values.count))
-    }
-
-    const hasInvalidAreas = areas.some((area) => isInvalid(area, area))
-    const hasInvalidGoals = goals !== null
-        && goals.some((goal) => isInvalid(areas.find((area) => area.id === goal.id), goal))
+    const hasInvalidAreas = AREAS.some((area) => isInvalid(area, values))
+    const hasInvalidGoals = goals !== null && AREAS.some((area) => isInvalid(area, goals))
 
     // Review and Goals are locked while a count is invalid
     const tabs = [
@@ -51,57 +82,24 @@ export function InspectionForm({
     // After that they are the inspector's own, so later changes to the inspection don't overwrite them.
     function openTab(tab) {
         if (tab === 'goals' && goals === null) {
-            setGoals(areas.map((area) => ({
-                id: area.id,
-                present: area.present,
-                count: area.count,
-                condition: area.condition,
-            })))
+            setGoals({ ...values })
         }
         setActiveTab(tab)
     }
 
-    function updateArea(id, changes) {
+    function updateValue(dataElementId, value) {
         setHasUnsavedChanges(true)
-        setAreas((prev) => prev.map((area) => (area.id === id ? { ...area, ...changes } : area)))
+        setValues((prev) => ({ ...prev, [dataElementId]: value }))
     }
 
-    function updateGoal(id, changes) {
+    function updateGoal(dataElementId, value) {
         setHasUnsavedChanges(true)
-        setGoals((previousGoals) => previousGoals.map((goal) => (
-            goal.id === id ? { ...goal, ...changes } : goal
-        )))
+        setGoals((prev) => ({ ...prev, [dataElementId]: value }))
     }
 
-    const displaySchool = school ?? {
-        ...DUMMY_SCHOOL,
-        name: inspection?.school ?? DUMMY_SCHOOL.name,
-    }
-
-    // Placeholder: later this will build the dataValues array for the DHIS2 event
-    const buildDataValues = () =>
-        areas.map((a) => ({
-            dataElement: a.id,
-            value: JSON.stringify({ present: a.present, count: a.count, condition: a.present ? a.condition : '', comment: a.comment }),
-        }))
-
-    function handleSaveInspection() {
-        onSave({ inspection: buildDataValues() })
-        setHasUnsavedChanges(false)
-    }
-
-    function buildGoalValues() {
-        return goals.map((goal) => ({
-            areaId: goal.id,
-            present: goal.present,
-            count: goal.count,
-            condition: goal.present ? goal.condition : '',
-        }))
-    }
-
-    function handleSaveGoals() {
-        onSave({ inspection: buildDataValues(), goals: buildGoalValues() })
-        setHasUnsavedChanges(false)
+    // TODO: saving to DHIS2 comes in Step 4
+    function handleSave() {
+        console.log('Save', { values, goals })
     }
 
     // Asks first if there are changes that would be lost
@@ -113,9 +111,10 @@ export function InspectionForm({
         }
     }
 
+    // TODO: saving to DHIS2 comes in Step 4
     function handleFinish() {
-        onFinish({ inspection: buildDataValues(), goals: buildGoalValues() })
-        setHasUnsavedChanges(false)
+        console.log('Finish', { values, goals })
+        onFinish()
     }
 
     return (
@@ -125,10 +124,10 @@ export function InspectionForm({
                     ? 'Review and Compare Inspections'
                     : activeTab === 'goals'
                         ? 'Set Goals for Next Inspection'
-                        : 'Routine Inspection'}
+                        : `${INSPECTION_TYPE_LABELS[inspection.type]} Inspection`}
             </h1>
             <p className={classes.subtitle}>
-                <strong>School:</strong> {displaySchool.name} | <strong>District:</strong> {displaySchool.district}
+                <strong>School:</strong> {school?.name} | <strong>District:</strong> {DISTRICT.name}
                 {activeTab !== 'inspection' && (
                     <> | {hasUnsavedChanges ? 'Unsaved changes' : 'All current changes saved'}</>
                 )}
@@ -146,30 +145,30 @@ export function InspectionForm({
             {/* Only the active tab is shown, so its filter and page reset when switching tabs */}
             {activeTab === 'inspection' && (
                 <InspectionTab
-                    areas={areas}
+                    values={values}
                     hasInvalidAreas={hasInvalidAreas}
-                    onAreaChange={updateArea}
+                    onValueChange={updateValue}
                     onCancel={handleCancel}
                     onReview={() => openTab('review')}
                 />
             )}
             {activeTab === 'review' && (
                 <ReviewTab
-                    areas={areas}
-                    previousAreas={previousAreas}
+                    values={values}
+                    previousValues={previousValues}
                     onBack={() => openTab('inspection')}
-                    onSave={handleSaveInspection}
+                    onSave={handleSave}
                     onSetGoals={() => openTab('goals')}
                 />
             )}
             {activeTab === 'goals' && (
                 <GoalsTab
-                    areas={areas}
+                    values={values}
                     goals={goals}
                     hasInvalidGoals={hasInvalidGoals}
                     onGoalChange={updateGoal}
                     onBack={() => openTab('review')}
-                    onSave={handleSaveGoals}
+                    onSave={handleSave}
                     onFinish={handleFinish}
                 />
             )}

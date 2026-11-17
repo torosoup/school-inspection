@@ -1,0 +1,30 @@
+import { DE } from '../../../api/constants'
+
+export const CLEAN_TEXT = 'clean and secure'
+
+// Each area is one row in the form. The other fields are the data element IDs that hold its answers:
+// available (Yes/No), count (a number), condition (1–4) and cleanCount (how many are clean)
+export const AREAS = [
+    { id: 'lab', name: 'Computer lab for learners', type: 'Learning', available: DE.labAvailable, condition: DE.labCondition },
+    { id: 'electricity', name: 'Electricity supply', type: 'Facilities', available: DE.electricityAvailable, condition: DE.electricityCondition },
+    { id: 'handwashing', name: 'Handwashing facilities', type: 'Facilities', available: DE.handwashingAvailable, condition: DE.handwashingCondition },
+    { id: 'library', name: 'School library', type: 'Learning', available: DE.libraryAvailable, condition: DE.libraryCondition },
+    { id: 'classrooms', name: 'Classrooms', type: 'Facilities', count: DE.classroomsTotal, cleanCount: DE.classroomsClean },
+    { id: 'water', name: 'Clean water to drink for learners', type: 'Facilities', available: DE.waterAvailable, condition: DE.waterCondition },
+    { id: 'playground', name: 'Playground or yard', type: 'Safety', available: DE.playgroundAvailable, condition: DE.playgroundCondition },
+    { id: 'toilets', name: 'Toilets', type: 'Facilities', count: DE.toilets, condition: DE.toiletsCondition },
+    { id: 'antiBullying', name: 'Anti-bullying policies and intervention for learners', type: 'Safety', available: DE.antiBullying },
+]
+
+// An area is present if its Yes/No is true, or its count is above 0
+export function isPresent(area, values) {
+    if (area.available) {
+        return values[area.available] === true
+    }
+    return Number(values[area.count]) > 0
+}
+
+// False if the inspection has no answer for the area at all
+export function hasData(area, values) {
+    return values[area.available ?? area.count] !== undefined
+}

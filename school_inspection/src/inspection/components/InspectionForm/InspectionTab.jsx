@@ -1,28 +1,21 @@
 import React, { useState } from 'react'
-import {
-    Button,
-    ButtonStrip,
-    Checkbox,
-    Input,
-    InputField,
-    SingleSelect,
-    SingleSelectOption,
-} from '@dhis2/ui'
+import { Button, ButtonStrip, Input } from '@dhis2/ui'
 import { Filter } from '../shared/Filter'
 import { Table } from '../shared/Table'
 import { TablePagination } from '../shared/TablePagination'
 import { Toolbar } from '../shared/Toolbar'
-import { CONDITIONS, PAGE_SIZE } from './constants'
-import { conditionCountError, COUNT_ERROR, isValidCount, MAX_COUNT } from './validation'
+import { AREAS } from './areas'
+import { ConditionInput, PresenceInput } from './AreaInputs'
+import { PAGE_SIZE } from './constants'
 import classes from './FormTabs.module.css'
 
 const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
 
-export function InspectionTab({ areas, hasInvalidAreas, onAreaChange, onCancel, onReview }) {
+export function InspectionTab({ values, hasInvalidAreas, onValueChange, onCancel, onReview }) {
     const [typeFilter, setTypeFilter] = useState('All')
     const [requestedPage, setRequestedPage] = useState(1)
 
-    const visibleAreas = areas.filter((area) => typeFilter === 'All' || area.type === typeFilter)
+    const visibleAreas = AREAS.filter((area) => typeFilter === 'All' || area.type === typeFilter)
     const pageCount = Math.max(1, Math.ceil(visibleAreas.length / PAGE_SIZE))
     const page = Math.min(requestedPage, pageCount)
     const pageAreas = visibleAreas.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
@@ -33,74 +26,19 @@ export function InspectionTab({ areas, hasInvalidAreas, onAreaChange, onCancel, 
             key: 'presence',
             label: 'Present/ Count',
             width: '120px',
-            render: (area) => area.usesCount ? (
-                <InputField
-                    dense
-                    type="number"
-                    min="0"
-                    max={MAX_COUNT}
-                    value={String(area.count)}
-                    error={!isValidCount(area.count)}
-                    validationText={isValidCount(area.count) ? undefined : COUNT_ERROR}
-                    onChange={({ value }) => onAreaChange(area.id, {
-                        count: value,
-                        present: isValidCount(value) ? Number(value) > 0 : area.present,
-                    })}
-                />
-            ) : (
-                <Checkbox
-                    checked={area.present}
-                    onChange={({ checked }) => onAreaChange(area.id, { present: checked })}
-                />
-            ),
+            render: (area) => <PresenceInput area={area} values={values} onChange={onValueChange} />,
         },
         {
             key: 'condition',
             label: 'Condition',
             width: '150px',
-            render: (area) => {
-                if (area.conditionSuffix) {
-                    const error = area.present ? conditionCountError(area.condition, area.count) : undefined
-                    return (
-                        <InputField
-                            dense
-                            type="number"
-                            min="0"
-                            max={area.count}
-                            disabled={!area.present}
-                            value={area.present ? String(area.condition) : ''}
-                            helpText={area.conditionSuffix}
-                            error={Boolean(error)}
-                            validationText={error}
-                            onChange={({ value }) => onAreaChange(area.id, { condition: value })}
-                        />
-                    )
-                }
-                return (
-                    <SingleSelect
-                        dense
-                        disabled={!area.present}
-                        selected={area.present ? area.condition : ''}
-                        onChange={({ selected }) => onAreaChange(area.id, { condition: selected })}
-                    >
-                        {CONDITIONS.map((condition) => (
-                            <SingleSelectOption key={condition} value={condition} label={condition} />
-                        ))}
-                    </SingleSelect>
-                )
-            },
+            render: (area) => <ConditionInput area={area} values={values} onChange={onValueChange} />,
         },
         {
             key: 'comment',
             label: 'Comments',
-            render: (area) => (
-                <Input
-                    dense
-                    placeholder="Write comment here"
-                    value={area.comment}
-                    onChange={({ value }) => onAreaChange(area.id, { comment: value })}
-                />
-            ),
+            // TODO: comments are saved in the dataStore in Step 3
+            render: () => <Input dense disabled placeholder="Write comment here" />,
         },
     ]
 
