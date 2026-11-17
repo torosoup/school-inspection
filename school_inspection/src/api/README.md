@@ -42,7 +42,7 @@ We found these on our instance (2.42.6) when saves were refused. DHIS2 answers `
 | --- | --- | --- |
 | `E1316` | An event can't go from `ACTIVE` back to `SCHEDULE`. | A started inspection can never become a planned visit again. "Clear answers" only removes the answers, so the inspection stays under Unfinished. |
 | `E1315` | A `SCHEDULE` event can't have data values, not even empty ones. | Never send `dataValues` for a planned visit. |
-| `E1031` | Every event that isn't `SCHEDULE` needs `occurredAt`. | Send the date the inspection happened. |
+| `E1031` | Every event needs `occurredAt`, even a planned visit (`SCHEDULE`). | Send the date the inspection happened. For a planned visit, send the planned date, the same as `scheduledAt`. |
 | `E1082` | A deleted event can't be changed or brought back, not even by a superuser. | Delete is permanent. To restore one, create it again with a new ID (for example in the Import/Export app, Event import). |
 | `E1029` | An event's school must be assigned to the program. | Events for a school that isn't assigned anymore can't be created. |
 
