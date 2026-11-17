@@ -115,6 +115,7 @@ function InspectionFormContent({
     // Counts start at 0 when the inspection has no answer yet. Real answers replace the 0s.
     const [values, setValues] = useState({
         [DE.classroomsTotal]: 0,
+        [DE.classroomsClean]: 0,
         [DE.toilets]: 0,
         ...inspection.values,
     })
@@ -191,9 +192,7 @@ function InspectionFormContent({
             </h1>
             <p className={classes.subtitle}>
                 <strong>School:</strong> {school?.name} | <strong>District:</strong> {DISTRICT.name}
-                {activeTab !== 'inspection' && (
-                    <> | {hasUnsavedChanges ? 'Unsaved changes' : 'All current changes saved'}</>
-                )}
+                {' | '}{hasUnsavedChanges ? 'Unsaved changes' : 'All current changes saved'}
             </p>
 
             <div className={classes.tabs}>
@@ -219,9 +218,11 @@ function InspectionFormContent({
                     values={values}
                     comments={comments}
                     hasInvalidAreas={hasInvalidAreas}
+                    saving={saving}
                     onValueChange={updateValue}
                     onCommentChange={updateComment}
                     onCancel={handleCancel}
+                    onSave={handleSave}
                     onReview={() => openTab('review')}
                 />
             )}

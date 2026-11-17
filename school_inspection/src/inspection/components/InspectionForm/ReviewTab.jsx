@@ -1,19 +1,18 @@
 import React, { useState } from 'react'
-import { Button, ButtonStrip, Checkbox } from '@dhis2/ui'
+import { Button, ButtonStrip } from '@dhis2/ui'
 import { Table } from '../shared/Table'
 import { TablePagination } from '../shared/TablePagination'
-import { AREAS, hasData } from './areas'
+import { AREAS } from './areas'
 import { PAGE_SIZE } from './constants'
-import { conditionText } from './conditionText'
+import { conditionText, presenceText } from './conditionText'
 import { getDifference } from './getDifference'
 import classes from './FormTabs.module.css'
 
-// A count, or a ticked or unticked checkbox for a Yes/No area
-function presenceText(area, values) {
-    if (area.count) {
-        return values[area.count] ?? '—'
-    }
-    return <Checkbox checked={values[area.available] === true} disabled aria-label={`Present: ${area.name}`} />
+// Unchanged and neutral rows have no colour
+const DIFFERENCE_COLORS = {
+    attention: '#ffd7dc',
+    decreased: '#ffedb5',
+    improved: '#e0f2ef',
 }
 
 export function ReviewTab({ values, previousValues, comments, previousComments, saving, onBack, onSave, onSetGoals }) {
@@ -22,6 +21,12 @@ export function ReviewTab({ values, previousValues, comments, previousComments, 
     const pageCount = Math.max(1, Math.ceil(AREAS.length / PAGE_SIZE))
     const page = Math.min(requestedPage, pageCount)
     const pageAreas = AREAS.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+
+    // The "This Inspection" cells and the Difference cell get the colour of the difference
+    function differenceColor(area) {
+        const { status } = getDifference(area, values, previousValues)
+        return DIFFERENCE_COLORS[status] ? { backgroundColor: DIFFERENCE_COLORS[status] } : {}
+    }
 
     const reviewColumns = [
         {
@@ -34,45 +39,47 @@ export function ReviewTab({ values, previousValues, comments, previousComments, 
             key: 'previousPresence',
             label: 'Present/Count',
             width: '90px',
-            render: (area) => hasData(area, previousValues) ? presenceText(area, previousValues) : '—',
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
+            render: (area) => presenceText(area, previousValues),
         },
         {
             key: 'previousCondition',
             label: 'Condition',
             width: '130px',
             render: (area) => conditionText(area, previousValues),
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
             key: 'previousComment',
             label: 'Comments',
             width: '100px',
             render: (area) => previousComments[area.id] || '—',
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
             key: 'currentPresence',
             label: 'Present/Count',
             width: '90px',
+            className: classes.separator,
             render: (area) => presenceText(area, values),
+            cellProps: differenceColor,
         },
         {
             key: 'currentCondition',
             label: 'Condition',
             width: '130px',
             render: (area) => conditionText(area, values),
+            cellProps: differenceColor,
         },
         {
             key: 'currentComment',
             label: 'Comments',
             width: '100px',
             render: (area) => comments[area.id] || '—',
+            cellProps: differenceColor,
         },
         {
             key: 'difference',
             label: 'Difference',
             width: '80px',
+            className: classes.separator,
             align: 'center',
             cellAlign: 'center',
             render: (area) => {
@@ -88,16 +95,7 @@ export function ReviewTab({ values, previousValues, comments, previousComments, 
                     </span>
                 )
             },
-            cellProps: (area) => {
-                const difference = getDifference(area, values, previousValues)
-                return difference.status === 'attention'
-                    ? { backgroundColor: '#ffd7dc' }
-                    : difference.status === 'decreased'
-                        ? { backgroundColor: '#ffedb5' }
-                        : difference.status === 'improved'
-                            ? { backgroundColor: '#e0f2ef' }
-                            : {}
-            },
+            cellProps: differenceColor,
         },
     ]
 
@@ -111,8 +109,8 @@ export function ReviewTab({ values, previousValues, comments, previousComments, 
                     emptyMessage="No inspection areas to compare."
                     columnGroups={[
                         { label: 'Previous Inspection', colSpan: 4 },
-                        { label: 'This Inspection', colSpan: 3 },
-                        { label: 'Improved?', colSpan: 1 },
+                        { label: 'This Inspection', colSpan: 3, className: classes.separator },
+                        { label: 'Improved?', colSpan: 1, className: classes.separator },
                     ]}
                 />
                 <TablePagination

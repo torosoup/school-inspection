@@ -11,7 +11,17 @@ import classes from './FormTabs.module.css'
 
 const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
 
-export function InspectionTab({ values, comments, hasInvalidAreas, onValueChange, onCommentChange, onCancel, onReview }) {
+export function InspectionTab({
+    values,
+    comments,
+    hasInvalidAreas,
+    saving,
+    onValueChange,
+    onCommentChange,
+    onCancel,
+    onSave,
+    onReview,
+}) {
     const [typeFilter, setTypeFilter] = useState('All')
     const [requestedPage, setRequestedPage] = useState(1)
 
@@ -31,7 +41,8 @@ export function InspectionTab({ values, comments, hasInvalidAreas, onValueChange
         {
             key: 'condition',
             label: 'Condition',
-            width: '150px',
+            // Wide enough for the dropdown, its error icon and "Needs improvement"
+            width: '210px',
             render: (area) => <ConditionInput area={area} values={values} onChange={onValueChange} />,
         },
         {
@@ -81,6 +92,7 @@ export function InspectionTab({ values, comments, hasInvalidAreas, onValueChange
             <div className={classes.footer}>
                 <ButtonStrip>
                     <Button destructive secondary onClick={onCancel}>Cancel</Button>
+                    <Button disabled={hasInvalidAreas || saving} onClick={onSave}>{saving ? 'Saving...' : 'Save'}</Button>
                     <Button primary disabled={hasInvalidAreas} onClick={onReview}>Review</Button>
                 </ButtonStrip>
             </div>

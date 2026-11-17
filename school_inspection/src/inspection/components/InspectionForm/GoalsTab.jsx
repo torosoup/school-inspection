@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
-import { Button, Checkbox } from '@dhis2/ui'
+import { Button } from '@dhis2/ui'
 import { Table } from '../shared/Table'
 import { TablePagination } from '../shared/TablePagination'
 import { AREAS } from './areas'
 import { ConditionInput, PresenceInput } from './AreaInputs'
 import { PAGE_SIZE } from './constants'
-import { conditionText } from './conditionText'
+import { conditionText, presenceText } from './conditionText'
 import classes from './FormTabs.module.css'
 
 // Goals have the same shape as values: { [data element id]: value }
@@ -27,24 +27,19 @@ export function GoalsTab({ values, comments, goals, hasInvalidGoals, saving, onG
             key: 'currentPresence',
             label: 'Present/Count',
             width: '90px',
-            render: (area) => area.count
-                ? values[area.count] ?? '—'
-                : <Checkbox checked={values[area.available] === true} disabled aria-label={`Currently present: ${area.name}`} />,
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
+            render: (area) => presenceText(area, values),
         },
         {
             key: 'currentCondition',
             label: 'Condition',
             width: '130px',
             render: (area) => conditionText(area, values),
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
             key: 'currentComment',
             label: 'Comments',
             width: '100px',
             render: (area) => comments[area.id] || '—',
-            cellProps: () => ({ backgroundColor: '#e4f2fc' }),
         },
         {
             key: 'goalArrow',
@@ -63,7 +58,8 @@ export function GoalsTab({ values, comments, goals, hasInvalidGoals, saving, onG
         {
             key: 'goalCondition',
             label: 'Condition',
-            width: '150px',
+            // Wide enough for the dropdown, its error icon and "Needs improvement"
+            width: '210px',
             render: (area) => <ConditionInput area={area} values={goals} onChange={onGoalChange} />,
         },
     ]
