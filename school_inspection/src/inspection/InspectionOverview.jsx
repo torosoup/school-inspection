@@ -11,6 +11,7 @@ import { useGoals } from "../api/dataStore/goals";
 import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
 import { INSPECTION_STATUS } from "../api/constants";
 import { InspectionReportModal } from "../visitplanner/InspectionReportModal";
+import { StartModal } from "./components/InspectionOverview/StartModal";
 
 const TABS = [
   { label: "Upcoming", value: "upcoming" },
@@ -28,6 +29,8 @@ export function InspectionOverview({ activePageHandler }) {
   const [activeTab, setActiveTab] = useState("upcoming");
   // The completed row whose report is open, or null
   const [viewingRow, setViewingRow] = useState(null);
+  // The upcoming row whose Start was clicked, waiting for the inspector to confirm, or null
+  const [startingRow, setStartingRow] = useState(null);
 
   // Deletes on DHIS2, then loads the list again so the deleted rows disappear.
   // If the delete fails, the promise never finishes and deleteError is shown instead.
@@ -119,7 +122,7 @@ export function InspectionOverview({ activePageHandler }) {
           actionClassName={listClasses.startButton}
           selectable
           onDelete={handleDelete}
-          onAction={(row) => activePageHandler("InspectionForm", row.inspection)}
+          onAction={(row) => setStartingRow(row)}
         />
       )}
       {activeTab === "unfinished" && (
@@ -147,6 +150,15 @@ export function InspectionOverview({ activePageHandler }) {
           inspection={viewingRow.inspection}
           schoolName={viewingRow.school}
           onClose={() => setViewingRow(null)}
+        />
+      )}
+
+      {/* Start always asks first, in case it was a misclick */}
+      {startingRow && (
+        <StartModal
+          row={startingRow}
+          onConfirm={() => activePageHandler("InspectionForm", startingRow.inspection)}
+          onCancel={() => setStartingRow(null)}
         />
       )}
     </div>
