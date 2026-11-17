@@ -52,10 +52,14 @@ export function whenText(date) {
     return days === -1 ? '1 day late' : `${-days} days late`
 }
 
-// "today", "yesterday", "12 days ago", "2 months ago"
+// "today", "yesterday", "12 days ago", "2 months ago".
+// null for a date in the future, which has no "ago": callers then show the date on its own.
 export function timeAgo(date) {
     const days = -daysFromToday(date)
-    if (days <= 0) {
+    if (days < 0) {
+        return null
+    }
+    if (days === 0) {
         return 'today'
     }
     if (days === 1) {

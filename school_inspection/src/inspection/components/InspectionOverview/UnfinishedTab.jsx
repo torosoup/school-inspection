@@ -39,7 +39,8 @@ const COLUMNS = [
         </span>
       ) : (
         <>
-          {row.date} <span className={listClasses.when}>({timeAgo(row.date)})</span>
+          {row.date}{" "}
+          {timeAgo(row.date) && <span className={listClasses.when}>({timeAgo(row.date)})</span>}
         </>
       ),
   },
