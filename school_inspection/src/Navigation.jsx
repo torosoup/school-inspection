@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Menu, MenuItem, Button } from "@dhis2/ui";
-import { ScheduleInspectionModal } from "./inspection/components/InspectionList/ScheduleInspectionModal";
+import { ScheduleInspectionModal } from "./scheduleInspection/ScheduleInspectionModal";
 
 export function Navigation(props) {
   const [showModal, setShowModal] = useState(false);
@@ -11,7 +11,7 @@ export function Navigation(props) {
         <MenuItem
           label="Inspection"
           active={props.activePage === "Inspection"}
-          onClick={() => props.activePageHandler("Inspection")}
+          onClick={() => props.activePageHandler("InspectionOverview")}
         />
 
         <MenuItem
