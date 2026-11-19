@@ -2,6 +2,16 @@
   width: 100%;
 }
 
+/* The same style as the page title, but smaller.
+   "thead th" makes this stronger than DHIS2's own header style, which sets a small grey font. */
+.table thead th.groupTitle {
+  padding: 12px;
+  border-bottom: none;
+  color: inherit;
+  font-size: 22px;
+  font-weight: 400;
+}
+
 .toolbar {
   align-items: center;
   justify-content: space-between;

@@ -1,0 +1,112 @@
+/* A tab's notices, headings and lists, with space between them */
+.tab {
+  display: grid;
+  gap: 16px;
+}
+
+/* Headings in the same normal-weight style as the page title */
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.muted {
+  color: #4a5768;
+}
+
+/* Overdue notice: the text on the left, the button on the right */
+.noticeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.nothing {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed #a0adba;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #4a5768;
+}
+
+/* Two or three cards share the full width */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+/* .card and .cardOne go on a div inside DHIS2's Card: Card sets its own display, which would win over ours */
+.card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 16px;
+}
+
+.meta {
+  margin: 0;
+  color: #4a5768;
+}
+
+.school {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* One visit: a wide row with the button on the right */
+.cardOne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 18px 20px;
+}
+
+.cardOne .school {
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.details {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  color: #4a5768;
+}
+
+.facts strong {
+  color: #212934;
+  font-weight: 500;
+}
+
+@media (max-width: 560px) {
+  .cardOne {
+    grid-template-columns: 1fr;
+  }
+}
+
+.todayTable {
+  background: #ffffff;
+}

@@ -12,8 +12,11 @@
 }
 
 /* An element selector, because the table's own class comes from Shared.module.css */
-.goalComparison table {
-  min-width: 930px;
+
+
+/* The lines between the previous inspection, this one and the difference */
+.separator {
+  border-left: 2px solid #a0adba;
 }
 
 .goalArrow {

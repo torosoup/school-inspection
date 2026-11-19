@@ -11,7 +11,9 @@ import classes from "./Shared.module.css";
 // The blue header colour from the Figma
 const HEADER_COLOR = "#cbe5ff";
 
-export function Table({ columns, rows, rowKey, rowProps, emptyMessage, columnGroups }) {
+// A column or a column group can have a className, which is put on all its cells (like a separator line).
+// headerColor changes the colour of the column names, like red for overdue visits.
+export function Table({ columns, rows, rowKey, rowProps, emptyMessage, columnGroups, headerColor = HEADER_COLOR }) {
   return (
     <DataTable className={classes.table}>
       <DataTableHead>
@@ -24,7 +26,10 @@ export function Table({ columns, rows, rowKey, rowProps, emptyMessage, columnGro
                 scope="colgroup"
                 colSpan={String(group.colSpan)}
                 align="center"
-                backgroundColor={HEADER_COLOR}
+                // The group names are titles above the columns, like in the Figma.
+                // Without a colour, DHIS2 makes header cells grey.
+                backgroundColor="transparent"
+                className={`${classes.groupTitle} ${group.className ?? ""}`}
               >
                 {group.label}
               </DataTableCell>
@@ -39,7 +44,8 @@ export function Table({ columns, rows, rowKey, rowProps, emptyMessage, columnGro
               scope="col"
               width={column.width}
               align={column.align}
-              backgroundColor={HEADER_COLOR}
+              backgroundColor={headerColor}
+              className={column.className}
             >
               {column.label}
             </DataTableCell>
@@ -60,6 +66,7 @@ export function Table({ columns, rows, rowKey, rowProps, emptyMessage, columnGro
               <DataTableCell
                 key={column.key}
                 align={column.cellAlign}
+                className={column.className}
                 {...column.cellProps?.(row)}
               >
                 {column.render ? column.render(row) : row[column.key]}

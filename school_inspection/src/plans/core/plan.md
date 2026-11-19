@@ -156,3 +156,26 @@ All screens in the order they are used. Each one says which feature it belongs t
 #### 7. Report and approval (analytics)
 - Summary of the results and the action points
 - Head teacher approves it before the inspector leaves
+
+## Parked
+
+Ideas we've thought through but aren't building now.
+
+### Cancel and reschedule an inspection
+
+**The need:** an inspector starts an inspection by mistake, or the visit can't go ahead. The inspection should go back to Upcoming as a planned visit, so it can be started again later or on a new date.
+
+**Why it isn't simple:** DHIS2 never lets a started event (`ACTIVE`) become a planned visit (`SCHEDULE`) again (error E1316), and a planned visit can't have answers (E1315). See "Rules DHIS2 checks when saving events" in [api/README.md](../../api/README.md).
+
+**For now:** "Clear answers" on the Unfinished tab removes the answers, comments and goals, but the inspection stays under Unfinished.
+
+**How it could work:**
+1. The inspector ticks the inspection, picks **Cancel and reschedule** and chooses a new date. The old date is suggested.
+2. The app creates a **new** planned visit (`SCHEDULE`, no answers) for the same school on that date.
+3. Only when that works does it delete the started inspection, along with its comments and goals. Creating first means nothing is lost if the create fails.
+4. A warning popup first, as for Delete: the started inspection is removed for good.
+
+**Open questions:**
+- **Follow-ups turn into routine inspections.** The new visit gets a new ID, and the type list in the dataStore is keyed by ID. The app can't add to that list yet, see [inspectionTypes.md](../../api/dataStore/inspectionTypes.md). This needs solving first.
+- Should the comments and goals be moved to the new visit, or removed?
+- Does the visit planner need to know the visit was rescheduled?

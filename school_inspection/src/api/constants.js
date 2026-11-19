@@ -2,6 +2,9 @@
 
 export const PROGRAM_ID = "UxK2o06ScIe"; // "School Inspection" (event program)
 
+// The program's only stage. Every saved event must say which stage it belongs to.
+export const PROGRAM_STAGE_ID = "eJiBjm9Rl7E";
+
 export const SCHOOL_LEVEL = 4;
 
 // The instance has no cluster level, so we use the district as the cluster
@@ -34,6 +37,14 @@ export const CONDITION_LABELS = {
   2: "Needs improvement",
   3: "Good",
   4: "Outstanding",
+};
+
+// The statuses an inspection (DHIS2 event) can have
+export const INSPECTION_STATUS = {
+  SCHEDULE: "SCHEDULE",
+  OVERDUE: "OVERDUE",
+  ACTIVE: "ACTIVE",
+  COMPLETED: "COMPLETED",
 };
 
 // DHIS2 does not stop other values (like 5), so check before using one
