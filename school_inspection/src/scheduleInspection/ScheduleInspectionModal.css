@@ -78,11 +78,15 @@
 }
 
 .inspection-modal__type-field {
-    margin-bottom: 14px;
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
+    min-width: 0;
 }
 
 .inspection-modal__type-label {
     margin-bottom: 8px;
+    padding: 0;
 }
 
 .inspection-modal__type-grid {

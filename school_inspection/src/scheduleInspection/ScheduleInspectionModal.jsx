@@ -139,9 +139,10 @@ export function ScheduleInspectionModal({ open, onClose }) {
                 <form id="inspection-form" onSubmit={handleSubmit}>
                     {/* School */}
                     <div className="inspection-modal__field">
-                        <label className="inspection-modal__label">School</label>
+                        <label htmlFor="schedule-school" className="inspection-modal__label">School</label>
 
                         <select
+                            id="schedule-school"
                             value={school}
                             onChange={(e) => setSchool(e.target.value)}
                             required
@@ -193,10 +194,10 @@ export function ScheduleInspectionModal({ open, onClose }) {
                     </div>
 
                     {/* Inspection type */}
-                    <div className="inspection-modal__type-field">
-                        <label className="inspection-modal__label inspection-modal__type-label">
+                    <fieldset className="inspection-modal__type-field">
+                        <legend className="inspection-modal__label inspection-modal__type-label">
                             Inspection type
-                        </label>
+                        </legend>
 
                         <div className="inspection-modal__type-grid">
                             {inspectionTypes.map((type) => {
@@ -222,15 +223,16 @@ export function ScheduleInspectionModal({ open, onClose }) {
                                 );
                             })}
                         </div>
-                    </div>
+                    </fieldset>
 
                     {/* Date and time */}
                     <div className="inspection-modal__date-time">
                         <div>
-                            <label className="inspection-modal__label">
-                                <span className="inspection-modal__date-icon">▦</span> Date
+                            <label htmlFor="schedule-date" className="inspection-modal__label">
+                                <span className="inspection-modal__date-icon" aria-hidden="true">▦</span> Date
                             </label>
                             <input
+                                id="schedule-date"
                                 type="date"
                                 value={inspectionDate}
                                 onChange={(e) => setInspectionDate(e.target.value)}
@@ -241,10 +243,11 @@ export function ScheduleInspectionModal({ open, onClose }) {
                         </div>
 
                         <div>
-                            <label className="inspection-modal__label">
-                                <span className="inspection-modal__time-icon">◷</span> Time
+                            <label htmlFor="schedule-time" className="inspection-modal__label">
+                                <span className="inspection-modal__time-icon" aria-hidden="true">◷</span> Time
                             </label>
                             <select
+                                id="schedule-time"
                                 value={inspectionTime}
                                 onChange={(e) => setInspectionTime(e.target.value)}
                                 className="inspection-modal__input"
