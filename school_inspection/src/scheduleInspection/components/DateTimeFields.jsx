@@ -1,5 +1,7 @@
 import React from "react";
 import { today } from "../../inspection/dates";
+import fieldClasses from "./Field.module.css";
+import classes from "./DateTimeFields.module.css";
 
 const TIMES = [
     "08:00", "08:30", "09:00", "09:30",
@@ -12,10 +14,10 @@ const TIMES = [
 // Choosing the date and time. maxDate is optional, like a follow-up's deadline.
 export function DateTimeFields({ date, time, maxDate, onDateChange, onTimeChange }) {
     return (
-        <div className="inspection-modal__date-time">
+        <div className={classes.row}>
             <div>
-                <label htmlFor="schedule-date" className="inspection-modal__label">
-                    <span className="inspection-modal__date-icon" aria-hidden="true">▦</span> Date
+                <label htmlFor="schedule-date" className={fieldClasses.label}>
+                    <span className={classes.icon} aria-hidden="true">▦</span> Date
                 </label>
                 <input
                     id="schedule-date"
@@ -25,19 +27,19 @@ export function DateTimeFields({ date, time, maxDate, onDateChange, onTimeChange
                     min={today()}
                     max={maxDate}
                     required
-                    className="inspection-modal__input"
+                    className={fieldClasses.input}
                 />
             </div>
 
             <div>
-                <label htmlFor="schedule-time" className="inspection-modal__label">
-                    <span className="inspection-modal__time-icon" aria-hidden="true">◷</span> Time
+                <label htmlFor="schedule-time" className={fieldClasses.label}>
+                    <span className={classes.icon} aria-hidden="true">◷</span> Time
                 </label>
                 <select
                     id="schedule-time"
                     value={time}
                     onChange={(e) => onTimeChange(e.target.value)}
-                    className="inspection-modal__input"
+                    className={fieldClasses.input}
                     required
                 >
                     {TIMES.map((option) => (

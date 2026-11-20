@@ -1,4 +1,6 @@
 import React from "react";
+import fieldClasses from "./Field.module.css";
+import classes from "./SchoolField.module.css";
 
 // Choosing a school, with its location below
 export function SchoolField({ schools, loading, error, value, onChange }) {
@@ -6,8 +8,8 @@ export function SchoolField({ schools, loading, error, value, onChange }) {
 
     return (
         <>
-            <div className="inspection-modal__field">
-                <label htmlFor="schedule-school" className="inspection-modal__label">School</label>
+            <div className={classes.field}>
+                <label htmlFor="schedule-school" className={fieldClasses.label}>School</label>
 
                 <select
                     id="schedule-school"
@@ -15,7 +17,7 @@ export function SchoolField({ schools, loading, error, value, onChange }) {
                     onChange={(e) => onChange(e.target.value)}
                     required
                     disabled={loading || Boolean(error)}
-                    className="inspection-modal__input"
+                    className={fieldClasses.input}
                 >
                     <option value="">
                         {loading ? "Loading schools..." : "Select school"}
@@ -29,21 +31,21 @@ export function SchoolField({ schools, loading, error, value, onChange }) {
                 </select>
 
                 {error && (
-                    <p role="alert" className="inspection-modal__error-text">
+                    <p role="alert" className={classes.error}>
                         Could not load schools from DHIS2.
                     </p>
                 )}
 
                 {!loading && !error && schools.length === 0 && (
-                    <p className="inspection-modal__empty">
+                    <p className={classes.empty}>
                         No schools were found in this district.
                     </p>
                 )}
             </div>
 
             {selectedSchool && (
-                <div className="inspection-modal__location">
-                    <span className="inspection-modal__location-icon">📍</span>
+                <div className={classes.location}>
+                    <span className={classes.locationIcon}>📍</span>
                     <span>Location: {selectedSchool.location || "Unknown"}</span>
                 </div>
             )}

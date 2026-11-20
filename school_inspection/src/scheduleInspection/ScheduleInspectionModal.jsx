@@ -15,7 +15,7 @@ import { SchoolField } from "./components/SchoolField";
 import { LastInspection } from "./components/LastInspection";
 import { TypeField } from "./components/TypeField";
 import { DateTimeFields } from "./components/DateTimeFields";
-import "./ScheduleInspectionModal.css";
+import classes from "./ScheduleInspectionModal.module.css";
 
 // followUp is optional: { schoolId, lastInspected, deadline }.
 // With it, the school and type are fixed and only the date and time can be chosen.
@@ -117,13 +117,13 @@ export function ScheduleInspectionModal({ open, onClose, followUp, onPlanned }) 
     return (
         <Modal onClose={handleClose}>
             <ModalTitle>
-                <span className="inspection-modal__title">
+                <span className={classes.title}>
                     {isFollowUp ? "Plan follow-up" : "Plan inspection"}
                 </span>
             </ModalTitle>
 
             <ModalContent>
-                <p className="inspection-modal__intro">
+                <p className={classes.intro}>
                     {isFollowUp
                         ? "Choose when to visit."
                         : "Add a school visit to your plan. You can change it later"}
@@ -163,7 +163,7 @@ export function ScheduleInspectionModal({ open, onClose, followUp, onPlanned }) 
                     {validationMessage && (
                         <p
                             role="alert"
-                            className="inspection-modal__submit-message inspection-modal__submit-message--error"
+                            className={classes.validationMessage}
                         >
                             {validationMessage}
                         </p>

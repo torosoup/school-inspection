@@ -1,5 +1,7 @@
 import React from "react";
 import { INSPECTION_TYPE_LABELS } from "../../api/dataStore/inspectionTypes";
+import fieldClasses from "./Field.module.css";
+import classes from "./TypeField.module.css";
 
 const DESCRIPTIONS = {
     ROUTINE: "Full inspection of all areas",
@@ -9,12 +11,12 @@ const DESCRIPTIONS = {
 // Choosing Routine or Follow-up
 export function TypeField({ value, onChange }) {
     return (
-        <fieldset className="inspection-modal__type-field">
-            <legend className="inspection-modal__label inspection-modal__type-label">
+        <fieldset className={classes.fieldset}>
+            <legend className={`${fieldClasses.label} ${classes.legend}`}>
                 Inspection type
             </legend>
 
-            <div className="inspection-modal__type-grid">
+            <div className={classes.grid}>
                 {Object.keys(INSPECTION_TYPE_LABELS).map((type) => {
                     const selected = value === type;
 
@@ -24,14 +26,12 @@ export function TypeField({ value, onChange }) {
                             type="button"
                             onClick={() => onChange(type)}
                             aria-pressed={selected}
-                            className={`inspection-modal__type-button ${
-                                selected ? "inspection-modal__type-button--selected" : ""
-                            }`}
+                            className={selected ? `${classes.button} ${classes.selected}` : classes.button}
                         >
-                            <strong className="inspection-modal__type-title">
+                            <strong className={classes.title}>
                                 {INSPECTION_TYPE_LABELS[type]}
                             </strong>
-                            <span className="inspection-modal__type-description">
+                            <span className={classes.description}>
                                 {DESCRIPTIONS[type]}
                             </span>
                         </button>
