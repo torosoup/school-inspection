@@ -19,7 +19,7 @@ export function SchoolField({ schools, loading, error, value, onChange }) {
                     disabled={loading || Boolean(error)}
                     error={Boolean(error)}
                     validationText={error ? "Could not load schools from DHIS2." : undefined}
-                    empty="No schools were found in this district."
+                    empty="No schools in this district have the inspection program."
                 >
                     {schools.map((school) => (
                         <SingleSelectOption key={school.id} value={school.id} label={school.name} />

@@ -92,12 +92,14 @@ const query = {
 
 ```js
 schools = [
-  { id: "Shc3qNhrPAz", name: "Albion LBS", location: "Banjul" },
+  { id: "Shc3qNhrPAz", name: "Albion LBS", location: "Banjul", inProgram: true },
   ...
 ]
 ```
 
 `location` is the name of the school's parent org unit. Since we only ask for schools in our district, it's always the district name.
+
+`inProgram` is `true` if the school has the School Inspection program assigned. DHIS2 only accepts inspections for those schools (rule `E1029`), so the schedule form only lists schools where `inProgram` is `true`.
 
 Our instance has no "cluster" level, so we use the district as the cluster.
 

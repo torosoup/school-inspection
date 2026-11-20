@@ -50,6 +50,9 @@ export function ScheduleInspectionModal({ open, onClose, followUp, onPlanned }) 
     const schoolId = isFollowUp ? followUp.schoolId : school;
     const type = isFollowUp ? "FOLLOW_UP" : inspectionType;
 
+    // DHIS2 only accepts inspections for schools with the program (rule E1029)
+    const schoolsInProgram = schools.filter((schoolOption) => schoolOption.inProgram);
+
     const selectedSchool = schools.find(
         (schoolOption) => schoolOption.id === schoolId
     );
@@ -142,7 +145,7 @@ export function ScheduleInspectionModal({ open, onClose, followUp, onPlanned }) 
                     {!isFollowUp && (
                         <>
                             <SchoolField
-                                schools={schools}
+                                schools={schoolsInProgram}
                                 loading={loadingSchools}
                                 error={schoolsError}
                                 value={school}
