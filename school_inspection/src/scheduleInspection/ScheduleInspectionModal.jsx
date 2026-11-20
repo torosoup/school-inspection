@@ -7,15 +7,16 @@ import {
     Button,
 } from "@dhis2/ui";
 import { useSchools } from "../api/schools";
+import { useCreateInspection } from "../api/events";
+import {
+    INSPECTION_TYPE_LABELS,
+    useInspectionTypes,
+} from "../api/dataStore/inspectionTypes";
 import "./ScheduleInspectionModal.css";
 
-const DHIS2_BASE_URL = "https://research.im.dhis2.org/in5320g11";
-const PROGRAM_UID = "UxK2o06ScIe";
-const PROGRAM_STAGE_UID = "eJiBjm9Rl7E";
-
 const inspectionTypes = [
-    { id: "Routine", title: "Routine", description: "Full inspection of all areas" },
-    { id: "Follow-up", title: "Follow-up", description: "Check progress on agreed priority areas" },
+    { id: "ROUTINE", description: "Full inspection of all areas" },
+    { id: "FOLLOW_UP", description: "Check progress on agreed priority areas" },
 ];
 
 const availableTimes = [
@@ -39,7 +40,7 @@ export function ScheduleInspectionModal({ open, onClose }) {
     const [school, setSchool] = useState("");
     const [inspectionDate, setInspectionDate] = useState("");
     const [inspectionTime, setInspectionTime] = useState("09:00");
-    const [inspectionType, setInspectionType] = useState("Routine");
+    const [inspectionType, setInspectionType] = useState("ROUTINE");
 
     const {
         schools,
@@ -47,15 +48,27 @@ export function ScheduleInspectionModal({ open, onClose }) {
         error: schoolsError,
     } = useSchools();
 
+    const { createInspection, createError } = useCreateInspection();
+    const { setType, saveError: typeError } = useInspectionTypes();
+
     const [submitting, setSubmitting] = useState(false);
     const [submitMessage, setSubmitMessage] = useState("");
     const [submitError, setSubmitError] = useState(false);
+
+    // createInspection and setType never finish when they fail, so their errors end the submit
+    const busy = submitting && !createError && !typeError;
+    const failureMessage = createError
+        ? "Could not add the inspection to DHIS2."
+        : typeError
+            ? "The inspection was added, but its type could not be saved."
+            : "";
+    const message = failureMessage || submitMessage;
+    const isError = Boolean(failureMessage) || submitError;
 
     const selectedSchool = schools.find(
         (schoolOption) => schoolOption.id === school
     );
 
-    // Create and submit school inspection event
     const handleSubmit = async (event) => {
         event.preventDefault();
 
@@ -69,91 +82,36 @@ export function ScheduleInspectionModal({ open, onClose }) {
         setSubmitMessage("");
         setSubmitError(false);
 
-        const inspectionDateTime = `${inspectionDate}T${inspectionTime}:00.000`;
-
-        const payload = {
-            events: [
-                // Both occurredAt and scheduledAt are required by DHIS2.
-                // FollowUp is read-only and is therefore not included.
-                {
-                    program: PROGRAM_UID,
-                    programStage: PROGRAM_STAGE_UID,
-                    orgUnit: school,
-                    status: "SCHEDULE",
-                    occurredAt: inspectionDateTime,
-                    scheduledAt: inspectionDateTime,
-                    dataValues: [],
-                },
-            ],
-        };
-
         try {
-            console.log("Sending event to DHIS2:", payload);
-
-            const response = await fetch(
-                `${DHIS2_BASE_URL}/api/tracker?async=false`,
-                {
-                    method: "POST",
-                    credentials: "include",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Accept: "application/json",
-                    },
-                    body: JSON.stringify(payload),
-                }
-            );
-
-            const responseData = await response.json().catch(() => null);
-            console.log("DHIS2 response:", responseData);
-
-            if (!response.ok) {
-                throw new Error(
-                    `HTTP ${response.status}: ${JSON.stringify(responseData, null, 2)}`
-                );
-            }
-
-            // DHIS2 import status
-            const importStatus = responseData?.status;
-            const importError =
-                responseData?.message ||
-                responseData?.description ||
-                responseData?.importSummaries?.[0]?.description;
-
-            if (
-                importStatus === "ERROR" ||
-                importStatus === "WARNING" ||
-                responseData?.importSummaries?.some(
-                    (summary) => summary.status === "ERROR"
-                )
-            ) {
-                throw new Error(
-                    importError || "DHIS2 could not import the event."
-                );
-            }
-
-            setSubmitMessage("Inspection successfully added to DHIS2!");
-            setSubmitError(false);
-
-            // empty schema
-            setSchool("");
-            setInspectionDate("");
-            setInspectionTime("09:00");
-            setInspectionType("Routine");
-
-            // close after showing user message
-            setTimeout(() => {
-                onClose();
-                setSubmitMessage("");
-            }, 1200);
+            const id = await createInspection({
+                schoolId: school,
+                date: inspectionDate,
+                time: inspectionTime,
+            });
+            await setType(id, inspectionType);
         } catch (error) {
+            // Only the ID check throws
             console.error("Could not create inspection:", error);
             setSubmitError(true);
-            setSubmitMessage(
-                error.message || "Could not create inspection in DHIS2."
-            );
-        } finally {
+            setSubmitMessage("Could not add the inspection to DHIS2.");
             setSubmitting(false);
+            return;
         }
+
+        setSubmitting(false);
+        setSubmitMessage("Inspection successfully added to DHIS2!");
+
+        // empty schema
+        setSchool("");
+        setInspectionDate("");
+        setInspectionTime("09:00");
+        setInspectionType("ROUTINE");
+
+        // close after showing user message
+        setTimeout(() => {
+            onClose();
+            setSubmitMessage("");
+        }, 1200);
     };
 
     if (!open) return null;
@@ -248,7 +206,7 @@ export function ScheduleInspectionModal({ open, onClose }) {
                                         }`}
                                     >
                                         <strong className="inspection-modal__type-title">
-                                            {type.title}
+                                            {INSPECTION_TYPE_LABELS[type.id]}
                                         </strong>
                                         <span className="inspection-modal__type-description">
                                             {type.description}
@@ -293,23 +251,23 @@ export function ScheduleInspectionModal({ open, onClose }) {
                     </div>
 
                     {/* API response message */}
-                    {submitMessage && (
+                    {message && (
                         <p
-                            role={submitError ? "alert" : "status"}
+                            role={isError ? "alert" : "status"}
                             className={`inspection-modal__submit-message ${
-                                submitError
+                                isError
                                     ? "inspection-modal__submit-message--error"
                                     : "inspection-modal__submit-message--success"
                             }`}
                         >
-                            {submitMessage}
+                            {message}
                         </p>
                     )}
                 </form>
             </ModalContent>
 
             <ModalActions>
-                <Button onClick={onClose} disabled={submitting}>
+                <Button onClick={onClose} disabled={busy}>
                     Cancel
                 </Button>
 
@@ -321,10 +279,10 @@ export function ScheduleInspectionModal({ open, onClose }) {
                         loadingSchools ||
                         Boolean(schoolsError) ||
                         schools.length === 0 ||
-                        submitting
+                        busy
                     }
                 >
-                    {submitting ? "Adding..." : "Add to plan"}
+                    {busy ? "Adding..." : "Add to plan"}
                 </Button>
             </ModalActions>
         </Modal>
