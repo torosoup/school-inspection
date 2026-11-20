@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import {
   Button,
+  Checkbox,
   Pagination,
   SingleSelect,
   SingleSelectOption,
@@ -27,14 +28,15 @@ export function SchoolsPanel({
 }) {
   const [activeTab, setActiveTab] = useState("list");
   const [reason, setReason] = useState("all");
+  // Only schools that can get inspections, i.e. that have the inspection program
+  const [onlyInProgram, setOnlyInProgram] = useState(true);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const filtered = useMemo(
-    () =>
-      reason === "all" ? schools : schools.filter((s) => s.reason === reason),
-    [reason, schools]
-  );
+  const filtered = useMemo(() => {
+    const inProgram = onlyInProgram ? schools.filter((s) => s.inProgram) : schools;
+    return reason === "all" ? inProgram : inProgram.filter((s) => s.reason === reason);
+  }, [onlyInProgram, reason, schools]);
   const { rows, currentPage, totalPages } = paginate(filtered, page, pageSize);
 
   return (
@@ -67,6 +69,14 @@ export function SchoolsPanel({
             ))}
           </SingleSelect>
         </div>
+        <Checkbox
+          label="Only schools with the inspection program"
+          checked={onlyInProgram}
+          onChange={({ checked }) => {
+            setOnlyInProgram(checked);
+            setPage(1);
+          }}
+        />
       </DataTableToolbar>
 
       {error ? (
