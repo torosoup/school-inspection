@@ -36,6 +36,13 @@ const getLocalDate = () => {
     return `${year}-${month}-${day}`;
 };
 
+// Helper for ScheduleInspectionModal: the error to show after a failed submit
+function getFailureMessage(createError, typeError) {
+    if (createError) return "Could not add the inspection to DHIS2.";
+    if (typeError) return "The inspection was added, but its type could not be saved.";
+    return "";
+}
+
 export function ScheduleInspectionModal({ open, onClose }) {
     const [school, setSchool] = useState("");
     const [inspectionDate, setInspectionDate] = useState("");
@@ -57,11 +64,7 @@ export function ScheduleInspectionModal({ open, onClose }) {
 
     // createInspection and setType never finish when they fail, so their errors end the submit
     const busy = submitting && !createError && !typeError;
-    const failureMessage = createError
-        ? "Could not add the inspection to DHIS2."
-        : typeError
-            ? "The inspection was added, but its type could not be saved."
-            : "";
+    const failureMessage = getFailureMessage(createError, typeError);
     const message = failureMessage || submitMessage;
     const isError = Boolean(failureMessage) || submitError;
 
