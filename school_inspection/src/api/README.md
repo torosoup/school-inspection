@@ -173,8 +173,9 @@ All three hooks work the same way:
 3. A save replaces the whole value. If two people save at the same time, the last save wins and the other change is lost.
 
 ```jsx
-const { getType } = useInspectionTypes();
+const { getType, setType } = useInspectionTypes();
 getType(inspection.id); // "ROUTINE" or "FOLLOW_UP"
+await setType(inspection.id, "FOLLOW_UP");
 
 const { getGoals, saveGoals } = useGoals();
 getGoals(inspection.id); // null if none are saved

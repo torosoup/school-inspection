@@ -46,13 +46,21 @@ const label = INSPECTION_TYPE_LABELS[type]; // "Routine" or "Follow-up"
 
 Use the code (`type`) in your logic, and show the label to users.
 
-## Still to build: new inspections
+## Setting a type
 
-So far, the app can only read the list and create it from the JSON file. It can't add to it. When we build new inspections, the app will need to:
+`setType()` adds an inspection to the list, or changes its type:
 
-1. Save the inspection in DHIS2, which gives it an ID.
-2. If it's a follow-up, add that ID to the list.
-3. Show an error if adding the ID fails. Otherwise, the inspection will count as routine without anyone noticing.
+```jsx
+const { setType, saving, saveError } = useInspectionTypes();
+
+await setType(inspectionId, "FOLLOW_UP");
+```
+
+When a new inspection is planned, the app:
+
+1. Creates the inspection in DHIS2 with `useCreateInspection()`, which gives back its ID.
+2. Saves its type with `setType()`.
+3. Shows an error if `saveError` is set. Otherwise, the inspection would count as routine without anyone noticing.
 
 ## Limitations
 

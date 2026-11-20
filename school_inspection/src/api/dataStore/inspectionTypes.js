@@ -26,9 +26,15 @@ const createInspectionTypesMutation = {
   data: defaultInspectionTypes,
 };
 
+const updateInspectionTypesMutation = {
+  resource: RESOURCE,
+  type: "update",
+  data: ({ list }) => list,
+};
+
 // Gets inspection types from the dataStore, and recreates them from the defaults if they're missing
 export function useInspectionTypes() {
-  const { data, error, loading } = useDataQuery(inspectionTypesQuery);
+  const { data, error, loading, refetch } = useDataQuery(inspectionTypesQuery);
   const [createInspectionTypes] = useDataMutation(
     createInspectionTypesMutation,
     {
@@ -36,6 +42,8 @@ export function useInspectionTypes() {
         console.error("Could not create inspection types:", postError),
     }
   );
+  const [updateInspectionTypes, { loading: saving, error: saveError }] =
+    useDataMutation(updateInspectionTypesMutation);
 
   // A ref (store data without triggering re-render)
   // Makes sure the list is only created once, even if the effect runs again
@@ -59,5 +67,15 @@ export function useInspectionTypes() {
     return types[eventId] ?? "ROUTINE";
   }
 
-  return { getType, loading };
+  // Sets one inspection's type ("ROUTINE" or "FOLLOW_UP"), and keeps everyone else's
+  async function setType(eventId, type) {
+    const list = {
+      version: defaultInspectionTypes.version,
+      types: { ...types, [eventId]: type },
+    };
+    await updateInspectionTypes({ list });
+    refetch();
+  }
+
+  return { getType, setType, loading, saving, saveError };
 }
