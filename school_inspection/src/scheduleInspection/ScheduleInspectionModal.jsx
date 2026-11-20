@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
     Modal,
     ModalTitle,
@@ -9,6 +9,8 @@ import {
 import { useSchools } from "../api/schools";
 import { usePlanInspection } from "../api/planInspection";
 import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
+import { PlannedModal } from "./components/PlannedModal";
+import { FailedModal } from "./components/FailedModal";
 import "./ScheduleInspectionModal.css";
 
 const inspectionTypes = [
@@ -47,32 +49,46 @@ export function ScheduleInspectionModal({ open, onClose }) {
 
     const { planInspection, error: planError } = usePlanInspection();
 
+    const [view, setView] = useState("form"); // "form", "planned" or "failed"
     const [submitting, setSubmitting] = useState(false);
-    const [submitMessage, setSubmitMessage] = useState("");
-    const [submitError, setSubmitError] = useState(false);
+    const [validationMessage, setValidationMessage] = useState("");
 
-    // planInspection never finishes when it fails, so its error ends the submit
-    const busy = submitting && !planError;
-    const failureMessage = planError ? "Could not add the inspection to DHIS2." : "";
-    const message = failureMessage || submitMessage;
-    const isError = Boolean(failureMessage) || submitError;
+    // planInspection never finishes when it fails, so we watch its error instead
+    useEffect(() => {
+        if (planError) {
+            setSubmitting(false);
+            setView("failed");
+        }
+    }, [planError]);
 
     const selectedSchool = schools.find(
         (schoolOption) => schoolOption.id === school
     );
 
+    function resetForm() {
+        setSchool("");
+        setInspectionDate("");
+        setInspectionTime("09:00");
+        setInspectionType("ROUTINE");
+        setValidationMessage("");
+        setView("form");
+    }
+
+    function handleClose() {
+        resetForm();
+        onClose();
+    }
+
     const handleSubmit = async (event) => {
         event.preventDefault();
 
         if (!school || !inspectionDate || !inspectionTime) {
-            setSubmitError(true);
-            setSubmitMessage("Please fill in all required fields.");
+            setValidationMessage("Please fill in all required fields.");
             return;
         }
 
+        setValidationMessage("");
         setSubmitting(true);
-        setSubmitMessage("");
-        setSubmitError(false);
 
         await planInspection({
             schoolId: school,
@@ -82,27 +98,35 @@ export function ScheduleInspectionModal({ open, onClose }) {
         });
 
         setSubmitting(false);
-        setSubmitMessage("Inspection successfully added to DHIS2!");
-
-        // empty schema
-        setSchool("");
-        setInspectionDate("");
-        setInspectionTime("09:00");
-        setInspectionType("ROUTINE");
-
-        // close after showing user message
-        setTimeout(() => {
-            onClose();
-            setSubmitMessage("");
-        }, 1200);
+        setView("planned");
     };
 
     if (!open) return null;
 
+    if (view === "planned") {
+        return (
+            <PlannedModal
+                schoolName={selectedSchool?.name}
+                location={selectedSchool?.location}
+                date={inspectionDate}
+                time={inspectionTime}
+                type={inspectionType}
+                onPlanAnother={resetForm}
+                onDone={handleClose}
+            />
+        );
+    }
+
+    if (view === "failed") {
+        return (
+            <FailedModal onBack={() => setView("form")} onClose={handleClose} />
+        );
+    }
+
     const today = getLocalDate();
 
     return (
-        <Modal onClose={onClose}>
+        <Modal onClose={handleClose}>
             <ModalTitle>
                 <span className="inspection-modal__title">Plan inspection</span>
             </ModalTitle>
@@ -233,24 +257,19 @@ export function ScheduleInspectionModal({ open, onClose }) {
                         </div>
                     </div>
 
-                    {/* API response message */}
-                    {message && (
+                    {validationMessage && (
                         <p
-                            role={isError ? "alert" : "status"}
-                            className={`inspection-modal__submit-message ${
-                                isError
-                                    ? "inspection-modal__submit-message--error"
-                                    : "inspection-modal__submit-message--success"
-                            }`}
+                            role="alert"
+                            className="inspection-modal__submit-message inspection-modal__submit-message--error"
                         >
-                            {message}
+                            {validationMessage}
                         </p>
                     )}
                 </form>
             </ModalContent>
 
             <ModalActions>
-                <Button onClick={onClose} disabled={busy}>
+                <Button onClick={handleClose} disabled={submitting}>
                     Cancel
                 </Button>
 
@@ -262,10 +281,10 @@ export function ScheduleInspectionModal({ open, onClose }) {
                         loadingSchools ||
                         Boolean(schoolsError) ||
                         schools.length === 0 ||
-                        busy
+                        submitting
                     }
                 >
-                    {busy ? "Adding..." : "Add to plan"}
+                    {submitting ? "Adding..." : "Add to plan"}
                 </Button>
             </ModalActions>
         </Modal>
