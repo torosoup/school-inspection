@@ -44,7 +44,7 @@ export function DateTimeFields({ date, time, maxDate, onDateChange, onTimeChange
 
     return (
         <div className={classes.row}>
-            <div className={classes.field}>
+            <div className={`${classes.field} ${classes.dateInput}`}>
                 {/* CalendarInput gets its id from name, so htmlFor links the label */}
                 <label htmlFor="schedule-date" className={fieldClasses.label}>
                     <IconCalendar16 color={colors.grey700} />

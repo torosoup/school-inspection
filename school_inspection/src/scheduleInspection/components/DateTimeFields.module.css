@@ -9,3 +9,9 @@
     flex-direction: column;
     gap: 4px;
 }
+
+/* The date can only be picked in the calendar, so hide the text cursor */
+.dateInput input {
+    caret-color: transparent;
+    cursor: pointer;
+}
