@@ -86,5 +86,5 @@ export function useInspectionTypes() {
     refetch();
   }
 
-  return { getType, setType, removeType, loading, saving, saveError };
+  return { getType, setType, removeType, refetch, loading, saving, saveError };
 }

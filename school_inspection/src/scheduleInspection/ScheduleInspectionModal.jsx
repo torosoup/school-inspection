@@ -11,6 +11,7 @@ import { usePlanInspection } from "../api/planInspection";
 import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
 import { PlannedModal } from "./components/PlannedModal";
 import { FailedModal } from "./components/FailedModal";
+import { FollowUpSummary } from "./components/FollowUpSummary";
 import "./ScheduleInspectionModal.css";
 
 const inspectionTypes = [
@@ -35,7 +36,9 @@ const getLocalDate = () => {
     return `${year}-${month}-${day}`;
 };
 
-export function ScheduleInspectionModal({ open, onClose }) {
+// followUp is optional: { schoolId, lastInspected, deadline }.
+// With it, the school and type are fixed and only the date and time can be chosen.
+export function ScheduleInspectionModal({ open, onClose, followUp, onPlanned }) {
     const [school, setSchool] = useState("");
     const [inspectionDate, setInspectionDate] = useState("");
     const [inspectionTime, setInspectionTime] = useState("09:00");
@@ -61,8 +64,12 @@ export function ScheduleInspectionModal({ open, onClose }) {
         }
     }, [planError]);
 
+    const isFollowUp = Boolean(followUp);
+    const schoolId = isFollowUp ? followUp.schoolId : school;
+    const type = isFollowUp ? "FOLLOW_UP" : inspectionType;
+
     const selectedSchool = schools.find(
-        (schoolOption) => schoolOption.id === school
+        (schoolOption) => schoolOption.id === schoolId
     );
 
     function resetForm() {
@@ -82,7 +89,7 @@ export function ScheduleInspectionModal({ open, onClose }) {
     const handleSubmit = async (event) => {
         event.preventDefault();
 
-        if (!school || !inspectionDate || !inspectionTime) {
+        if (!schoolId || !inspectionDate || !inspectionTime) {
             setValidationMessage("Please fill in all required fields.");
             return;
         }
@@ -91,14 +98,17 @@ export function ScheduleInspectionModal({ open, onClose }) {
         setSubmitting(true);
 
         await planInspection({
-            schoolId: school,
+            schoolId,
             date: inspectionDate,
             time: inspectionTime,
-            type: inspectionType,
+            type,
         });
 
         setSubmitting(false);
         setView("planned");
+        if (onPlanned) {
+            onPlanned();
+        }
     };
 
     if (!open) return null;
@@ -110,8 +120,8 @@ export function ScheduleInspectionModal({ open, onClose }) {
                 location={selectedSchool?.location}
                 date={inspectionDate}
                 time={inspectionTime}
-                type={inspectionType}
-                onPlanAnother={resetForm}
+                type={type}
+                onPlanAnother={isFollowUp ? null : resetForm}
                 onDone={handleClose}
             />
         );
@@ -128,102 +138,118 @@ export function ScheduleInspectionModal({ open, onClose }) {
     return (
         <Modal onClose={handleClose}>
             <ModalTitle>
-                <span className="inspection-modal__title">Plan inspection</span>
+                <span className="inspection-modal__title">
+                    {isFollowUp ? "Plan follow-up" : "Plan inspection"}
+                </span>
             </ModalTitle>
 
             <ModalContent>
                 <p className="inspection-modal__intro">
-                    Add a school visit to your plan. You can change it later
+                    {isFollowUp
+                        ? "Choose when to visit."
+                        : "Add a school visit to your plan. You can change it later"}
                 </p>
 
                 <form id="inspection-form" onSubmit={handleSubmit}>
-                    {/* School */}
-                    <div className="inspection-modal__field">
-                        <label htmlFor="schedule-school" className="inspection-modal__label">School</label>
-
-                        <select
-                            id="schedule-school"
-                            value={school}
-                            onChange={(e) => setSchool(e.target.value)}
-                            required
-                            disabled={loadingSchools || Boolean(schoolsError)}
-                            className="inspection-modal__input"
-                        >
-                            <option value="">
-                                {loadingSchools ? "Loading schools..." : "Select school"}
-                            </option>
-
-                            {schools.map((schoolOption) => (
-                                <option key={schoolOption.id} value={schoolOption.id}>
-                                    {schoolOption.name}
-                                </option>
-                            ))}
-                        </select>
-
-                        {schoolsError && (
-                            <p role="alert" className="inspection-modal__error-text">
-                                Could not load schools from DHIS2.
-                            </p>
-                        )}
-
-                        {!loadingSchools && !schoolsError && schools.length === 0 && (
-                            <p className="inspection-modal__empty">
-                                No schools were found in this district.
-                            </p>
-                        )}
-                    </div>
-
-                    {/* Location */}
-                    {selectedSchool && (
-                        <div className="inspection-modal__location">
-                            <span className="inspection-modal__location-icon">📍</span>
-                            <span>
-                                Location: {selectedSchool.location || "Unknown"}
-                            </span>
-                        </div>
+                    {isFollowUp && (
+                        <FollowUpSummary
+                            school={selectedSchool}
+                            lastInspected={followUp.lastInspected}
+                            deadline={followUp.deadline}
+                        />
                     )}
 
-                    {/* Previous inspections */}
-                    <div className="inspection-modal__history">
-                        <strong className="inspection-modal__history-title">
-                            Last inspection
-                        </strong>
-                        <p className="inspection-modal__history-text">
-                            Previous inspection history will be displayed here.
-                        </p>
-                    </div>
+                    {!isFollowUp && (
+                        <>
+                            {/* School */}
+                            <div className="inspection-modal__field">
+                                <label htmlFor="schedule-school" className="inspection-modal__label">School</label>
 
-                    {/* Inspection type */}
-                    <fieldset className="inspection-modal__type-field">
-                        <legend className="inspection-modal__label inspection-modal__type-label">
-                            Inspection type
-                        </legend>
+                                <select
+                                    id="schedule-school"
+                                    value={school}
+                                    onChange={(e) => setSchool(e.target.value)}
+                                    required
+                                    disabled={loadingSchools || Boolean(schoolsError)}
+                                    className="inspection-modal__input"
+                                >
+                                    <option value="">
+                                        {loadingSchools ? "Loading schools..." : "Select school"}
+                                    </option>
 
-                        <div className="inspection-modal__type-grid">
-                            {inspectionTypes.map((type) => {
-                                const selected = inspectionType === type.id;
+                                    {schools.map((schoolOption) => (
+                                        <option key={schoolOption.id} value={schoolOption.id}>
+                                            {schoolOption.name}
+                                        </option>
+                                    ))}
+                                </select>
 
-                                return (
-                                    <button
-                                        key={type.id}
-                                        type="button"
-                                        onClick={() => setInspectionType(type.id)}
-                                        aria-pressed={selected}
-                                        className={`inspection-modal__type-button ${
-                                            selected ? "inspection-modal__type-button--selected" : ""
-                                        }`}
-                                    >
-                                        <strong className="inspection-modal__type-title">
-                                            {INSPECTION_TYPE_LABELS[type.id]}
-                                        </strong>
-                                        <span className="inspection-modal__type-description">
-                                            {type.description}
-                                        </span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </fieldset>
+                                {schoolsError && (
+                                    <p role="alert" className="inspection-modal__error-text">
+                                        Could not load schools from DHIS2.
+                                    </p>
+                                )}
+
+                                {!loadingSchools && !schoolsError && schools.length === 0 && (
+                                    <p className="inspection-modal__empty">
+                                        No schools were found in this district.
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Location */}
+                            {selectedSchool && (
+                                <div className="inspection-modal__location">
+                                    <span className="inspection-modal__location-icon">📍</span>
+                                    <span>
+                                        Location: {selectedSchool.location || "Unknown"}
+                                    </span>
+                                </div>
+                            )}
+
+                            {/* Previous inspections */}
+                            <div className="inspection-modal__history">
+                                <strong className="inspection-modal__history-title">
+                                    Last inspection
+                                </strong>
+                                <p className="inspection-modal__history-text">
+                                    Previous inspection history will be displayed here.
+                                </p>
+                            </div>
+
+                            {/* Inspection type */}
+                            <fieldset className="inspection-modal__type-field">
+                                <legend className="inspection-modal__label inspection-modal__type-label">
+                                    Inspection type
+                                </legend>
+
+                                <div className="inspection-modal__type-grid">
+                                    {inspectionTypes.map((type) => {
+                                        const selected = inspectionType === type.id;
+
+                                        return (
+                                            <button
+                                                key={type.id}
+                                                type="button"
+                                                onClick={() => setInspectionType(type.id)}
+                                                aria-pressed={selected}
+                                                className={`inspection-modal__type-button ${
+                                                    selected ? "inspection-modal__type-button--selected" : ""
+                                                }`}
+                                            >
+                                                <strong className="inspection-modal__type-title">
+                                                    {INSPECTION_TYPE_LABELS[type.id]}
+                                                </strong>
+                                                <span className="inspection-modal__type-description">
+                                                    {type.description}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </fieldset>
+                        </>
+                    )}
 
                     {/* Date and time */}
                     <div className="inspection-modal__date-time">
@@ -237,6 +263,7 @@ export function ScheduleInspectionModal({ open, onClose }) {
                                 value={inspectionDate}
                                 onChange={(e) => setInspectionDate(e.target.value)}
                                 min={today}
+                                max={isFollowUp ? followUp.deadline : undefined}
                                 required
                                 className="inspection-modal__input"
                             />

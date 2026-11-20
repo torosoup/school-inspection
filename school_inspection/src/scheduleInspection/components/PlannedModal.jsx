@@ -4,7 +4,7 @@ import { INSPECTION_TYPE_LABELS } from "../../api/dataStore/inspectionTypes";
 import { longDate } from "../../inspection/dates";
 import classes from "./PlannedModal.module.css";
 
-// Shown after an inspection was planned
+// Shown after an inspection was planned. Without onPlanAnother, only Done is shown.
 export function PlannedModal({ schoolName, location, date, time, type, onPlanAnother, onDone }) {
     return (
         <Modal position="middle" onClose={onDone}>
@@ -27,7 +27,9 @@ export function PlannedModal({ schoolName, location, date, time, type, onPlanAno
 
                     <div className={classes.actions}>
                         <Button primary large onClick={onDone}>Done</Button>
-                        <Button large onClick={onPlanAnother}>Plan another visit</Button>
+                        {onPlanAnother && (
+                            <Button large onClick={onPlanAnother}>Plan another visit</Button>
+                        )}
                     </div>
                 </div>
             </ModalContent>

@@ -74,13 +74,19 @@ function toInspection(event, getType) {
 // All inspections in the district, with their type from the dataStore
 export function useInspections() {
   const { data, loading, error, refetch } = useDataQuery(inspectionsQuery);
-  const { getType, loading: typesLoading } = useInspectionTypes();
+  const { getType, loading: typesLoading, refetch: refetchTypes } = useInspectionTypes();
 
   // With paging: false, DHIS2 puts the list in "events" (with paging it's "instances")
   const events = data?.events?.events ?? data?.events?.instances ?? [];
   const inspections = events.map((event) => toInspection(event, getType));
 
-  return { inspections, loading: loading || typesLoading, error, refetch };
+  // Reloads the types too, so a newly planned follow-up isn't shown as routine
+  function refetchAll() {
+    refetch();
+    refetchTypes();
+  }
+
+  return { inspections, loading: loading || typesLoading, error, refetch: refetchAll };
 }
 
 // ---------- Helpers ----------

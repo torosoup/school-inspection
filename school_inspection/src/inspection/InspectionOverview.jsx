@@ -136,6 +136,7 @@ export function InspectionOverview({ activePageHandler }) {
           inspections={inspections}
           getGoals={getGoals}
           getComments={getComments}
+          onFollowUpPlanned={refetchInspections}
         />
       )}
 

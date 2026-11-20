@@ -3,6 +3,7 @@ import { Button, colors, IconCheckmark24, IconCross24, IconWarningFilled16, Noti
 import { INSPECTION_STATUS } from "../../../api/constants";
 import { InspectionList } from "./InspectionList";
 import { ReportModal } from "./ReportModal";
+import { ScheduleInspectionModal } from "../../../scheduleInspection/ScheduleInspectionModal";
 import { addMonths, daysFromToday, longDate, timeAgo } from "../../dates";
 import listClasses from "./InspectionList.module.css";
 import classes from "./UpcomingTab.module.css";
@@ -16,9 +17,11 @@ const WARN_DAYS = 30;
 // and whether a follow-up visit is planned. View opens the report, with all the school's
 // inspections in a timeline on the left.
 // rows are all completed inspections, sorted newest first.
-export function CompletedTab({ rows, inspections, getGoals, getComments }) {
+export function CompletedTab({ rows, inspections, getGoals, getComments, onFollowUpPlanned }) {
   // The row whose report is open, or null
   const [viewingRow, setViewingRow] = useState(null);
+  // The row a follow-up is being planned for, or null
+  const [planningRow, setPlanningRow] = useState(null);
 
   // The list is newest first, so the first row of each school is its newest inspection
   const schoolRows = rows.filter(
@@ -81,8 +84,7 @@ export function CompletedTab({ rows, inspections, getGoals, getComments }) {
       <span className={listClasses.actions}>
         <Button onClick={() => setViewingRow(row)}>View</Button>
         {canPlanFollowUp(row) && (
-          // TODO: open the visit planner, ready to plan a follow-up visit for this school
-          <Button primary onClick={() => {}}>
+          <Button primary onClick={() => setPlanningRow(row)}>
             Plan follow-up
           </Button>
         )}
@@ -176,6 +178,19 @@ export function CompletedTab({ rows, inspections, getGoals, getComments }) {
           startRow={viewingRow}
           getComments={getComments}
           onClose={() => setViewingRow(null)}
+        />
+      )}
+
+      {planningRow && (
+        <ScheduleInspectionModal
+          open
+          followUp={{
+            schoolId: planningRow.inspection.schoolId,
+            lastInspected: planningRow.date,
+            deadline: deadline(planningRow),
+          }}
+          onPlanned={onFollowUpPlanned}
+          onClose={() => setPlanningRow(null)}
         />
       )}
     </div>
