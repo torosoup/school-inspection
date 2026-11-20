@@ -80,6 +80,7 @@ const query = {
 | [inspections.js](inspections.js) | `useInspections()` and helpers for one school's inspections |
 | [dataStore/inspectionTypes.js](dataStore/inspectionTypes.js) | Whether an inspection is routine or a follow-up |
 | [events.js](events.js) | Creating, saving and deleting inspections (events) through the `tracker` endpoint |
+| [planInspection.js](planInspection.js) | `usePlanInspection()`: plans an inspection and saves its type in one go |
 | [dataStore/goals.js](dataStore/goals.js) | Goals agreed with the head teacher after an inspection |
 | [dataStore/comments.js](dataStore/comments.js) | The inspector's comments on each area of an inspection |
 | [dummyData.js](dummyData.js) | Made-up data from before the API was ready. Its shapes are a bit different from the real hooks. |
@@ -145,16 +146,22 @@ invalidConditions(inspections, schoolId, [DE.labCondition, DE.waterCondition])
 
 ### Planning an inspection
 
-`useCreateInspection()` creates a planned inspection (a `SCHEDULE` event) and gives back its new ID:
+`usePlanInspection()` creates a planned inspection (a `SCHEDULE` event) and saves its type:
 
 ```jsx
-const { createInspection, creating, createError } = useCreateInspection();
-const id = await createInspection({ schoolId: "Shc3qNhrPAz", date: "2026-09-15", time: "09:00" });
+const { planInspection, error } = usePlanInspection();
+const id = await planInspection({ schoolId: "Shc3qNhrPAz", date: "2026-09-15", time: "09:00", type: "FOLLOW_UP" });
 ```
 
-- The app makes the ID itself before saving, so it's known right away, for example to save the inspection's type.
-- Before using an ID, it asks `tracker/events/<id>` whether an event already has it. A 404 means the ID is free.
-- The planned date is sent as both `scheduledAt` and `occurredAt` (rule `E1031`), and no `dataValues` are sent (rule `E1315`).
+It does three things in this order:
+
+1. Makes a new ID with `useGenerateEventId()`. It asks `tracker/events/<id>` whether an event already has the ID, and a 404 means it's free.
+2. Saves the type with `setType()`. If this fails, nothing has been created yet.
+3. Creates the event with `useCreateInspection()`. If this fails, the type is removed again with `removeType()`.
+
+So the user only ever sees success or failure, and an inspection never exists without its type.
+
+The event is sent with the planned date as both `scheduledAt` and `occurredAt` (rule `E1031`), and without `dataValues` (rule `E1315`).
 
 ## dataStore
 
@@ -173,9 +180,10 @@ All three hooks work the same way:
 3. A save replaces the whole value. If two people save at the same time, the last save wins and the other change is lost.
 
 ```jsx
-const { getType, setType } = useInspectionTypes();
+const { getType, setType, removeType } = useInspectionTypes();
 getType(inspection.id); // "ROUTINE" or "FOLLOW_UP"
 await setType(inspection.id, "FOLLOW_UP");
+await removeType(inspection.id);
 
 const { getGoals, saveGoals } = useGoals();
 getGoals(inspection.id); // null if none are saved

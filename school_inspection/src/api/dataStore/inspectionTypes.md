@@ -48,19 +48,16 @@ Use the code (`type`) in your logic, and show the label to users.
 
 ## Setting a type
 
-`setType()` adds an inspection to the list, or changes its type:
+`setType()` adds an inspection to the list, or changes its type. `removeType()` takes it off the list:
 
 ```jsx
-const { setType, saving, saveError } = useInspectionTypes();
+const { setType, removeType, saving, saveError } = useInspectionTypes();
 
 await setType(inspectionId, "FOLLOW_UP");
+await removeType(inspectionId);
 ```
 
-When a new inspection is planned, the app:
-
-1. Creates the inspection in DHIS2 with `useCreateInspection()`, which gives back its ID.
-2. Saves its type with `setType()`.
-3. Shows an error if `saveError` is set. Otherwise, the inspection would count as routine without anyone noticing.
+New inspections are planned with `usePlanInspection()` in [../planInspection.js](../planInspection.js). It saves the type first and then creates the inspection, so an inspection never exists without its type. If the create fails, it removes the type again.
 
 ## Limitations
 

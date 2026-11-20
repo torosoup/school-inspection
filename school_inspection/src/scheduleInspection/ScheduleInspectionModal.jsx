@@ -7,11 +7,8 @@ import {
     Button,
 } from "@dhis2/ui";
 import { useSchools } from "../api/schools";
-import { useCreateInspection } from "../api/events";
-import {
-    INSPECTION_TYPE_LABELS,
-    useInspectionTypes,
-} from "../api/dataStore/inspectionTypes";
+import { usePlanInspection } from "../api/planInspection";
+import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
 import "./ScheduleInspectionModal.css";
 
 const inspectionTypes = [
@@ -36,13 +33,6 @@ const getLocalDate = () => {
     return `${year}-${month}-${day}`;
 };
 
-// Helper for ScheduleInspectionModal: the error to show after a failed submit
-function getFailureMessage(createError, typeError) {
-    if (createError) return "Could not add the inspection to DHIS2.";
-    if (typeError) return "The inspection was added, but its type could not be saved.";
-    return "";
-}
-
 export function ScheduleInspectionModal({ open, onClose }) {
     const [school, setSchool] = useState("");
     const [inspectionDate, setInspectionDate] = useState("");
@@ -55,16 +45,15 @@ export function ScheduleInspectionModal({ open, onClose }) {
         error: schoolsError,
     } = useSchools();
 
-    const { createInspection, createError } = useCreateInspection();
-    const { setType, saveError: typeError } = useInspectionTypes();
+    const { planInspection, error: planError } = usePlanInspection();
 
     const [submitting, setSubmitting] = useState(false);
     const [submitMessage, setSubmitMessage] = useState("");
     const [submitError, setSubmitError] = useState(false);
 
-    // createInspection and setType never finish when they fail, so their errors end the submit
-    const busy = submitting && !createError && !typeError;
-    const failureMessage = getFailureMessage(createError, typeError);
+    // planInspection never finishes when it fails, so its error ends the submit
+    const busy = submitting && !planError;
+    const failureMessage = planError ? "Could not add the inspection to DHIS2." : "";
     const message = failureMessage || submitMessage;
     const isError = Boolean(failureMessage) || submitError;
 
@@ -85,21 +74,12 @@ export function ScheduleInspectionModal({ open, onClose }) {
         setSubmitMessage("");
         setSubmitError(false);
 
-        try {
-            const id = await createInspection({
-                schoolId: school,
-                date: inspectionDate,
-                time: inspectionTime,
-            });
-            await setType(id, inspectionType);
-        } catch (error) {
-            // Only the ID check throws
-            console.error("Could not create inspection:", error);
-            setSubmitError(true);
-            setSubmitMessage("Could not add the inspection to DHIS2.");
-            setSubmitting(false);
-            return;
-        }
+        await planInspection({
+            schoolId: school,
+            date: inspectionDate,
+            time: inspectionTime,
+            type: inspectionType,
+        });
 
         setSubmitting(false);
         setSubmitMessage("Inspection successfully added to DHIS2!");

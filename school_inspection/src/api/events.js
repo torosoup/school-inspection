@@ -60,7 +60,7 @@ async function eventExists(engine, id) {
   }
 }
 
-// Helper for useCreateInspection: returns a random ID that no event in DHIS2 has
+// Helper for useGenerateEventId: returns a random ID that no event in DHIS2 has
 async function generateNewId(engine) {
   let id = randomId();
   while (await eventExists(engine, id)) {
@@ -69,18 +69,22 @@ async function generateNewId(engine) {
   return id;
 }
 
-// Creates a planned inspection and returns its ID.
-// If the create fails, the promise never finishes and createError is set instead.
-export function useCreateInspection() {
+// Returns a function that gives a new event ID, so the ID is known before saving
+export function useGenerateEventId() {
   const engine = useDataEngine();
-  const [mutate, { loading: creating, error: createError }] =
-    useDataMutation(createEventMutation);
+  return () => generateNewId(engine);
+}
 
-  async function createInspection({ schoolId, date, time }) {
-    const id = await generateNewId(engine);
+// Creates a planned inspection with the given ID.
+// If the create fails, onError is called, the promise never finishes and createError is set instead.
+export function useCreateInspection({ onError } = {}) {
+  const [mutate, { loading: creating, error: createError }] =
+    useDataMutation(createEventMutation, { onError });
+
+  function createInspection({ id, schoolId, date, time }) {
     const plannedAt = `${date}T${time}:00.000`;
 
-    await mutate({
+    return mutate({
       event: {
         event: id,
         program: PROGRAM_ID,
@@ -91,7 +95,6 @@ export function useCreateInspection() {
         scheduledAt: plannedAt,
       },
     });
-    return id;
   }
 
   return { createInspection, creating, createError };

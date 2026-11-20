@@ -77,5 +77,14 @@ export function useInspectionTypes() {
     refetch();
   }
 
-  return { getType, setType, loading, saving, saveError };
+  // Removes one inspection's type, and keeps everyone else's
+  async function removeType(eventId) {
+    const remaining = { ...types };
+    delete remaining[eventId];
+    const list = { version: defaultInspectionTypes.version, types: remaining };
+    await updateInspectionTypes({ list });
+    refetch();
+  }
+
+  return { getType, setType, removeType, loading, saving, saveError };
 }
