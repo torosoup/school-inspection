@@ -1,10 +1,17 @@
-import { useDataMutation } from "@dhis2/app-runtime";
+import { useDataEngine, useDataMutation } from "@dhis2/app-runtime";
 import { INSPECTION_STATUS, PROGRAM_ID, PROGRAM_STAGE_ID } from "./constants";
 import { toDataValues } from "./inspections";
 
 // The tracker endpoint creates, updates and deletes events, and importStrategy says which.
 // It always takes a POST ("create"), even for updates and deletes.
 // async: false makes DHIS2 answer when the job is done, so we know right away if it worked.
+
+const createEventMutation = {
+  resource: "tracker",
+  type: "create",
+  params: { async: false, importStrategy: "CREATE" },
+  data: ({ event }) => ({ events: [event] }),
+};
 
 const saveEventMutation = {
   resource: "tracker",
@@ -26,6 +33,69 @@ const deleteEventsMutation = {
   params: { async: false, importStrategy: "DELETE" },
   data: ({ ids }) => ({ events: ids.map((id) => ({ event: id })) }),
 };
+
+// DHIS2 IDs are 11 characters, and the first must be a letter
+const ID_LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const ID_CHARACTERS = ID_LETTERS + "0123456789";
+
+// Helper for generateNewId: makes a random ID
+function randomId() {
+  const random = crypto.getRandomValues(new Uint32Array(11));
+  return Array.from(random, (number, index) => {
+    const characters = index === 0 ? ID_LETTERS : ID_CHARACTERS;
+    return characters[number % characters.length];
+  }).join("");
+}
+
+// Helper for generateNewId: checks if an event already has the ID
+async function eventExists(engine, id) {
+  try {
+    await engine.query({
+      event: { resource: "tracker/events", id, params: { fields: "event" } },
+    });
+    return true;
+  } catch (error) {
+    if (error?.details?.httpStatusCode === 404) return false;
+    throw error;
+  }
+}
+
+// Helper for useCreateInspection: returns a random ID that no event in DHIS2 has
+async function generateNewId(engine) {
+  let id = randomId();
+  while (await eventExists(engine, id)) {
+    id = randomId();
+  }
+  return id;
+}
+
+// Creates a planned inspection and returns its ID.
+// If the create fails, the promise never finishes and createError is set instead.
+export function useCreateInspection() {
+  const engine = useDataEngine();
+  const [mutate, { loading: creating, error: createError }] =
+    useDataMutation(createEventMutation);
+
+  async function createInspection({ schoolId, date, time }) {
+    const id = await generateNewId(engine);
+    const plannedAt = `${date}T${time}:00.000`;
+
+    await mutate({
+      event: {
+        event: id,
+        program: PROGRAM_ID,
+        programStage: PROGRAM_STAGE_ID,
+        orgUnit: schoolId,
+        status: INSPECTION_STATUS.SCHEDULE,
+        occurredAt: plannedAt,
+        scheduledAt: plannedAt,
+      },
+    });
+    return id;
+  }
+
+  return { createInspection, creating, createError };
+}
 
 // Saves an inspection's values and status on its DHIS2 event.
 // If the save fails, the promise never finishes and saveError is set instead.

@@ -79,7 +79,7 @@ const query = {
 | [schools.js](schools.js) | `useSchools()`: the schools in the district |
 | [inspections.js](inspections.js) | `useInspections()` and helpers for one school's inspections |
 | [dataStore/inspectionTypes.js](dataStore/inspectionTypes.js) | Whether an inspection is routine or a follow-up |
-| [events.js](events.js) | Saving and deleting inspections (events) through the `tracker` endpoint |
+| [events.js](events.js) | Creating, saving and deleting inspections (events) through the `tracker` endpoint |
 | [dataStore/goals.js](dataStore/goals.js) | Goals agreed with the head teacher after an inspection |
 | [dataStore/comments.js](dataStore/comments.js) | The inspector's comments on each area of an inspection |
 | [dummyData.js](dummyData.js) | Made-up data from before the API was ready. Its shapes are a bit different from the real hooks. |
@@ -142,6 +142,19 @@ conditionsHistory(inspections, schoolId, [DE.labCondition, DE.waterCondition])
 invalidConditions(inspections, schoolId, [DE.labCondition, DE.waterCondition])
 // the values that were left out: [{ date: "2026-03-10", id: "gzhjCMe7OyS", value: 5 }, ...]
 ```
+
+### Planning an inspection
+
+`useCreateInspection()` creates a planned inspection (a `SCHEDULE` event) and gives back its new ID:
+
+```jsx
+const { createInspection, creating, createError } = useCreateInspection();
+const id = await createInspection({ schoolId: "Shc3qNhrPAz", date: "2026-09-15", time: "09:00" });
+```
+
+- The app makes the ID itself before saving, so it's known right away, for example to save the inspection's type.
+- Before using an ID, it asks `tracker/events/<id>` whether an event already has it. A 404 means the ID is free.
+- The planned date is sent as both `scheduledAt` and `occurredAt` (rule `E1031`), and no `dataValues` are sent (rule `E1315`).
 
 ## dataStore
 
