@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
     Modal,
     ModalTitle,
@@ -6,6 +6,7 @@ import {
     ModalActions,
     Button,
 } from "@dhis2/ui";
+import { useSchools } from "../api/schools";
 import "./ScheduleInspectionModal.css";
 
 const DHIS2_BASE_URL = "https://research.im.dhis2.org/in5320g11";
@@ -40,71 +41,15 @@ export function ScheduleInspectionModal({ open, onClose }) {
     const [inspectionTime, setInspectionTime] = useState("09:00");
     const [inspectionType, setInspectionType] = useState("Routine");
 
-    const [schools, setSchools] = useState([]);
-    const [loadingSchools, setLoadingSchools] = useState(false);
-    const [schoolsError, setSchoolsError] = useState("");
+    const {
+        schools,
+        loading: loadingSchools,
+        error: schoolsError,
+    } = useSchools();
 
     const [submitting, setSubmitting] = useState(false);
     const [submitMessage, setSubmitMessage] = useState("");
     const [submitError, setSubmitError] = useState(false);
-
-    // gets schools that have the inspection program
-    useEffect(() => {
-        if (!open) return;
-
-        const controller = new AbortController();
-
-        const fetchSchools = async () => {
-            setLoadingSchools(true);
-            setSchoolsError("");
-
-            try {
-                const params = new URLSearchParams({
-                    fields: "id,displayName,level,parent[displayName]",
-                    filter: `programs.id:eq:${PROGRAM_UID}`,
-                });
-
-                const response = await fetch(
-                    `${DHIS2_BASE_URL}/api/organisationUnits?${params.toString()}`,
-                    {
-                        method: "GET",
-                        credentials: "include",
-                        headers: { Accept: "application/json" },
-                        signal: controller.signal,
-                    }
-                );
-
-                if (!response.ok) {
-                    throw new Error(
-                        `DHIS2 returned HTTP ${response.status}. Check your login and access.`
-                    );
-                }
-
-                const data = await response.json();
-                const organisationUnits = data.organisationUnits || [];
-
-                organisationUnits.sort((a, b) =>
-                    a.displayName.localeCompare(b.displayName, "en")
-                );
-
-                setSchools(organisationUnits);
-            } catch (error) {
-                if (error.name !== "AbortError") {
-                    console.error("Could not fetch schools:", error);
-                    setSchoolsError(
-                        error.message || "Could not fetch schools from DHIS2."
-                    );
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setLoadingSchools(false);
-                }
-            }
-        };
-
-        fetchSchools();
-        return () => controller.abort();
-    }, [open]);
 
     const selectedSchool = schools.find(
         (schoolOption) => schoolOption.id === school
@@ -244,20 +189,20 @@ export function ScheduleInspectionModal({ open, onClose }) {
 
                             {schools.map((schoolOption) => (
                                 <option key={schoolOption.id} value={schoolOption.id}>
-                                    {schoolOption.displayName}
+                                    {schoolOption.name}
                                 </option>
                             ))}
                         </select>
 
                         {schoolsError && (
                             <p role="alert" className="inspection-modal__error-text">
-                                {schoolsError}
+                                Could not load schools from DHIS2.
                             </p>
                         )}
 
                         {!loadingSchools && !schoolsError && schools.length === 0 && (
                             <p className="inspection-modal__empty">
-                                No schools were found for this program.
+                                No schools were found in this district.
                             </p>
                         )}
                     </div>
@@ -267,7 +212,7 @@ export function ScheduleInspectionModal({ open, onClose }) {
                         <div className="inspection-modal__location">
                             <span className="inspection-modal__location-icon">📍</span>
                             <span>
-                                Location: {selectedSchool.parent?.displayName || "Unknown"}
+                                Location: {selectedSchool.location || "Unknown"}
                             </span>
                         </div>
                     )}

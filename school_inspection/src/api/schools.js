@@ -5,7 +5,7 @@ const schoolsQuery = {
   schools: {
     resource: "organisationUnits",
     params: {
-      fields: "id,displayName",
+      fields: "id,displayName,parent[displayName]",
       filter: [`level:eq:${SCHOOL_LEVEL}`, `parent.id:eq:${DISTRICT.id}`],
       order: "displayName:asc",
       paging: false,
@@ -17,9 +17,10 @@ const schoolsQuery = {
  * @typedef {Object} School
  * @property {string} id
  * @property {string} name
+ * @property {string} location  name of the parent org unit (the district)
  */
 
-// All schools in the district, sorted by name: [{ id, name }]
+// All schools in the district, sorted by name: [{ id, name, location }]
 /** @returns {{ schools: School[], loading: boolean, error: any }} */
 export function useSchools() {
   const { data, loading, error } = useDataQuery(schoolsQuery);
@@ -27,6 +28,7 @@ export function useSchools() {
   const schools = (data?.schools?.organisationUnits ?? []).map((unit) => ({
     id: unit.id,
     name: unit.displayName,
+    location: unit.parent?.displayName ?? "",
   }));
 
   return { schools, loading, error };

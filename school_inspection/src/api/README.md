@@ -91,10 +91,12 @@ const query = {
 
 ```js
 schools = [
-  { id: "Shc3qNhrPAz", name: "Albion LBS" },
+  { id: "Shc3qNhrPAz", name: "Albion LBS", location: "Banjul" },
   ...
 ]
 ```
+
+`location` is the name of the school's parent org unit. Since we only ask for schools in our district, it's always the district name.
 
 Our instance has no "cluster" level, so we use the district as the cluster.
 
