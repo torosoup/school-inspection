@@ -1,4 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
+import {
+    CalendarInput,
+    colors,
+    IconCalendar16,
+    IconClock16,
+    Required,
+    SingleSelect,
+    SingleSelectOption,
+} from "@dhis2/ui";
 import { today } from "../../inspection/dates";
 import fieldClasses from "./Field.module.css";
 import classes from "./DateTimeFields.module.css";
@@ -12,40 +21,63 @@ const TIMES = [
 ];
 
 // Choosing the date and time. maxDate is optional, like a follow-up's deadline.
+// The labels are our own, since DHIS2's field labels can't hold an icon.
 export function DateTimeFields({ date, time, maxDate, onDateChange, onTimeChange }) {
+    // The date shown in the field, also when it's invalid. The modal only gets valid dates.
+    const [shownDate, setShownDate] = useState(date);
+    // DHIS2's check of the chosen date, like "less than the minimum allowed date"
+    const [dateValidation, setDateValidation] = useState(null);
+
+    // result is null when the date is cleared.
+    // An invalid date is passed on as "", so the form's required check stops the submit.
+    function handleDateSelect(result) {
+        const validation = result ? result.validation : null;
+        setShownDate(result ? result.calendarDateString : "");
+        setDateValidation(validation);
+
+        if (!result || validation?.error) {
+            onDateChange("");
+        } else {
+            onDateChange(result.calendarDateString);
+        }
+    }
+
     return (
         <div className={classes.row}>
-            <div>
+            <div className={classes.field}>
+                {/* CalendarInput gets its id from name, so htmlFor links the label */}
                 <label htmlFor="schedule-date" className={fieldClasses.label}>
-                    <span className={classes.icon} aria-hidden="true">▦</span> Date
+                    <IconCalendar16 color={colors.grey700} />
+                    Date
+                    <Required />
                 </label>
-                <input
-                    id="schedule-date"
-                    type="date"
-                    value={date}
-                    onChange={(e) => onDateChange(e.target.value)}
-                    min={today()}
-                    max={maxDate}
-                    required
-                    className={fieldClasses.input}
+                <CalendarInput
+                    calendar="gregory"
+                    name="schedule-date"
+                    label={undefined}
+                    readOnly
+                    date={shownDate}
+                    minDate={today()}
+                    maxDate={maxDate}
+                    strictValidation
+                    error={dateValidation?.error}
+                    validationText={dateValidation?.validationText}
+                    onDateSelect={handleDateSelect}
                 />
             </div>
 
-            <div>
-                <label htmlFor="schedule-time" className={fieldClasses.label}>
-                    <span className={classes.icon} aria-hidden="true">◷</span> Time
-                </label>
-                <select
-                    id="schedule-time"
-                    value={time}
-                    onChange={(e) => onTimeChange(e.target.value)}
-                    className={fieldClasses.input}
-                    required
-                >
+            <div className={classes.field}>
+                {/* SingleSelect isn't a native field, so this label can't be linked to it */}
+                <span className={fieldClasses.label}>
+                    <IconClock16 color={colors.grey700} />
+                    Time
+                    <Required />
+                </span>
+                <SingleSelect selected={time} onChange={({ selected }) => onTimeChange(selected)}>
                     {TIMES.map((option) => (
-                        <option key={option} value={option}>{option}</option>
+                        <SingleSelectOption key={option} value={option} label={option} />
                     ))}
-                </select>
+                </SingleSelect>
             </div>
         </div>
     );

@@ -8,6 +8,7 @@ import {
 } from "@dhis2/ui";
 import { useSchools } from "../api/schools";
 import { usePlanInspection } from "../api/planInspection";
+import { today } from "../inspection/dates";
 import { PlannedModal } from "./components/PlannedModal";
 import { FailedModal } from "./components/FailedModal";
 import { FollowUpSummary } from "./components/FollowUpSummary";
@@ -21,7 +22,7 @@ import classes from "./ScheduleInspectionModal.module.css";
 // With it, the school and type are fixed and only the date and time can be chosen.
 export function ScheduleInspectionModal({ open, onClose, followUp, onPlanned }) {
     const [school, setSchool] = useState("");
-    const [inspectionDate, setInspectionDate] = useState("");
+    const [inspectionDate, setInspectionDate] = useState(today());
     const [inspectionTime, setInspectionTime] = useState("09:00");
     const [inspectionType, setInspectionType] = useState("ROUTINE");
 
@@ -55,7 +56,7 @@ export function ScheduleInspectionModal({ open, onClose, followUp, onPlanned }) 
 
     function resetForm() {
         setSchool("");
-        setInspectionDate("");
+        setInspectionDate(today());
         setInspectionTime("09:00");
         setInspectionType("ROUTINE");
         setValidationMessage("");

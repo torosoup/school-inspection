@@ -1,5 +1,5 @@
 import React from "react";
-import fieldClasses from "./Field.module.css";
+import { colors, IconLocation16, SingleSelectField, SingleSelectOption } from "@dhis2/ui";
 import classes from "./SchoolField.module.css";
 
 // Choosing a school, with its location below
@@ -9,43 +9,27 @@ export function SchoolField({ schools, loading, error, value, onChange }) {
     return (
         <>
             <div className={classes.field}>
-                <label htmlFor="schedule-school" className={fieldClasses.label}>School</label>
-
-                <select
-                    id="schedule-school"
-                    value={value}
-                    onChange={(e) => onChange(e.target.value)}
+                <SingleSelectField
+                    label="School"
                     required
+                    placeholder="Select school"
+                    selected={value}
+                    onChange={({ selected }) => onChange(selected)}
+                    loading={loading}
                     disabled={loading || Boolean(error)}
-                    className={fieldClasses.input}
+                    error={Boolean(error)}
+                    validationText={error ? "Could not load schools from DHIS2." : undefined}
+                    empty="No schools were found in this district."
                 >
-                    <option value="">
-                        {loading ? "Loading schools..." : "Select school"}
-                    </option>
-
                     {schools.map((school) => (
-                        <option key={school.id} value={school.id}>
-                            {school.name}
-                        </option>
+                        <SingleSelectOption key={school.id} value={school.id} label={school.name} />
                     ))}
-                </select>
-
-                {error && (
-                    <p role="alert" className={classes.error}>
-                        Could not load schools from DHIS2.
-                    </p>
-                )}
-
-                {!loading && !error && schools.length === 0 && (
-                    <p className={classes.empty}>
-                        No schools were found in this district.
-                    </p>
-                )}
+                </SingleSelectField>
             </div>
 
             {selectedSchool && (
                 <div className={classes.location}>
-                    <span className={classes.locationIcon}>📍</span>
+                    <IconLocation16 color={colors.grey700} />
                     <span>Location: {selectedSchool.location || "Unknown"}</span>
                 </div>
             )}
