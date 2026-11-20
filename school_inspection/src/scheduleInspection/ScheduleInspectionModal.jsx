@@ -8,33 +8,14 @@ import {
 } from "@dhis2/ui";
 import { useSchools } from "../api/schools";
 import { usePlanInspection } from "../api/planInspection";
-import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
 import { PlannedModal } from "./components/PlannedModal";
 import { FailedModal } from "./components/FailedModal";
 import { FollowUpSummary } from "./components/FollowUpSummary";
+import { SchoolField } from "./components/SchoolField";
+import { LastInspection } from "./components/LastInspection";
+import { TypeField } from "./components/TypeField";
+import { DateTimeFields } from "./components/DateTimeFields";
 import "./ScheduleInspectionModal.css";
-
-const inspectionTypes = [
-    { id: "ROUTINE", description: "Full inspection of all areas" },
-    { id: "FOLLOW_UP", description: "Check progress on agreed priority areas" },
-];
-
-const availableTimes = [
-    "08:00", "08:30", "09:00", "09:30",
-    "10:00", "10:30", "11:00", "11:30",
-    "12:00", "12:30", "13:00", "13:30",
-    "14:00", "14:30", "15:00", "15:30",
-    "16:00",
-];
-
-// get date
-const getLocalDate = () => {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-};
 
 // followUp is optional: { schoolId, lastInspected, deadline }.
 // With it, the school and type are fixed and only the date and time can be chosen.
@@ -133,8 +114,6 @@ export function ScheduleInspectionModal({ open, onClose, followUp, onPlanned }) 
         );
     }
 
-    const today = getLocalDate();
-
     return (
         <Modal onClose={handleClose}>
             <ModalTitle>
@@ -161,131 +140,25 @@ export function ScheduleInspectionModal({ open, onClose, followUp, onPlanned }) 
 
                     {!isFollowUp && (
                         <>
-                            {/* School */}
-                            <div className="inspection-modal__field">
-                                <label htmlFor="schedule-school" className="inspection-modal__label">School</label>
-
-                                <select
-                                    id="schedule-school"
-                                    value={school}
-                                    onChange={(e) => setSchool(e.target.value)}
-                                    required
-                                    disabled={loadingSchools || Boolean(schoolsError)}
-                                    className="inspection-modal__input"
-                                >
-                                    <option value="">
-                                        {loadingSchools ? "Loading schools..." : "Select school"}
-                                    </option>
-
-                                    {schools.map((schoolOption) => (
-                                        <option key={schoolOption.id} value={schoolOption.id}>
-                                            {schoolOption.name}
-                                        </option>
-                                    ))}
-                                </select>
-
-                                {schoolsError && (
-                                    <p role="alert" className="inspection-modal__error-text">
-                                        Could not load schools from DHIS2.
-                                    </p>
-                                )}
-
-                                {!loadingSchools && !schoolsError && schools.length === 0 && (
-                                    <p className="inspection-modal__empty">
-                                        No schools were found in this district.
-                                    </p>
-                                )}
-                            </div>
-
-                            {/* Location */}
-                            {selectedSchool && (
-                                <div className="inspection-modal__location">
-                                    <span className="inspection-modal__location-icon">📍</span>
-                                    <span>
-                                        Location: {selectedSchool.location || "Unknown"}
-                                    </span>
-                                </div>
-                            )}
-
-                            {/* Previous inspections */}
-                            <div className="inspection-modal__history">
-                                <strong className="inspection-modal__history-title">
-                                    Last inspection
-                                </strong>
-                                <p className="inspection-modal__history-text">
-                                    Previous inspection history will be displayed here.
-                                </p>
-                            </div>
-
-                            {/* Inspection type */}
-                            <fieldset className="inspection-modal__type-field">
-                                <legend className="inspection-modal__label inspection-modal__type-label">
-                                    Inspection type
-                                </legend>
-
-                                <div className="inspection-modal__type-grid">
-                                    {inspectionTypes.map((type) => {
-                                        const selected = inspectionType === type.id;
-
-                                        return (
-                                            <button
-                                                key={type.id}
-                                                type="button"
-                                                onClick={() => setInspectionType(type.id)}
-                                                aria-pressed={selected}
-                                                className={`inspection-modal__type-button ${
-                                                    selected ? "inspection-modal__type-button--selected" : ""
-                                                }`}
-                                            >
-                                                <strong className="inspection-modal__type-title">
-                                                    {INSPECTION_TYPE_LABELS[type.id]}
-                                                </strong>
-                                                <span className="inspection-modal__type-description">
-                                                    {type.description}
-                                                </span>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </fieldset>
+                            <SchoolField
+                                schools={schools}
+                                loading={loadingSchools}
+                                error={schoolsError}
+                                value={school}
+                                onChange={setSchool}
+                            />
+                            <LastInspection />
+                            <TypeField value={inspectionType} onChange={setInspectionType} />
                         </>
                     )}
 
-                    {/* Date and time */}
-                    <div className="inspection-modal__date-time">
-                        <div>
-                            <label htmlFor="schedule-date" className="inspection-modal__label">
-                                <span className="inspection-modal__date-icon" aria-hidden="true">▦</span> Date
-                            </label>
-                            <input
-                                id="schedule-date"
-                                type="date"
-                                value={inspectionDate}
-                                onChange={(e) => setInspectionDate(e.target.value)}
-                                min={today}
-                                max={isFollowUp ? followUp.deadline : undefined}
-                                required
-                                className="inspection-modal__input"
-                            />
-                        </div>
-
-                        <div>
-                            <label htmlFor="schedule-time" className="inspection-modal__label">
-                                <span className="inspection-modal__time-icon" aria-hidden="true">◷</span> Time
-                            </label>
-                            <select
-                                id="schedule-time"
-                                value={inspectionTime}
-                                onChange={(e) => setInspectionTime(e.target.value)}
-                                className="inspection-modal__input"
-                                required
-                            >
-                                {availableTimes.map((time) => (
-                                    <option key={time} value={time}>{time}</option>
-                                ))}
-                            </select>
-                        </div>
-                    </div>
+                    <DateTimeFields
+                        date={inspectionDate}
+                        time={inspectionTime}
+                        maxDate={isFollowUp ? followUp.deadline : undefined}
+                        onDateChange={setInspectionDate}
+                        onTimeChange={setInspectionTime}
+                    />
 
                     {validationMessage && (
                         <p
