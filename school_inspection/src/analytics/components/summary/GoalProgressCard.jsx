@@ -34,7 +34,10 @@ export function GoalProgressCard({ inspection, previous, previousGoals }) {
                             {reached.includes(area)
                                 ? <IconCheckmark16 color={colors.green600} />
                                 : <IconCross16 color={colors.red600} />}
-                            {area.name}: goal {areaText(area, previousGoals)}, now {areaText(area, inspection.values)}
+                            <span>
+                                <strong>{area.name}</strong> – goal: {areaText(area, previousGoals)} · now:{' '}
+                                {areaText(area, inspection.values)}
+                            </span>
                         </li>
                     ))}
                 </ul>

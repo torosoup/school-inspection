@@ -45,20 +45,27 @@ export function areaText(area, values) {
     return hasCondition ? conditionText(area, values) : 'Yes'
 }
 
-// The data elements that hold an area's answers
-function fields(area) {
+// The data elements that matter for a goal. When the goal says the area isn't there (no library,
+// 0 classrooms), the form hides its condition and clean count, so only the Yes/No or the count matters.
+function goalFields(area, goals) {
+    if (!isPresent(area, goals)) {
+        return [area.available ?? area.count]
+    }
     return [area.available, area.count, area.condition, area.cleanCount].filter(Boolean)
 }
 
 // True if the goal asks for something other than how the area was at that inspection.
 // A goal that only keeps things as they were isn't counted.
+// Compared as text, since a count typed in the form can be "4" while DHIS2 gives 4.
 export function goalAsksForChange(area, before, goals) {
-    return fields(area).some((field) => goals[field] !== undefined && goals[field] !== before[field])
+    return goalFields(area, goals).some(
+        (field) => goals[field] !== undefined && String(goals[field]) !== String(before[field])
+    )
 }
 
 // True if the area now is at least as good as the goal: the same Yes/No, and counts and conditions as high
 export function goalReached(area, goals, now) {
-    return fields(area).every((field) => {
+    return goalFields(area, goals).every((field) => {
         const goal = goals[field]
         if (goal === undefined) {
             return true
