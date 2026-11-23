@@ -1,6 +1,6 @@
 .container {
   width: 100%;
-  min-height: 100vh;
+  min-height: 100%;
   display: flex;
   color: #212934;
   background: #ffffff;
@@ -8,15 +8,17 @@
 
 .sidebar {
   position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: calc(100vh - 48px);
   flex: 0 0 220px;
-  align-self: stretch;
-  min-height: 100%;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
   border-right: 1px solid #d5dce2;
   background: #ffffff;
 }
+
 
 .navigation {
   display: flex;
@@ -52,8 +54,6 @@
 }
 
 .christmasToggle {
-  position: fixed;
-  bottom: 0;  
   display: flex;
   align-items: center;
   justify-content: space-between;
