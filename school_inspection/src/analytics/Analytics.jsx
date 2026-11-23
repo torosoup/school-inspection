@@ -11,6 +11,7 @@ import {
 import { Essential } from './components/essential/Essential';
 import { OverTimeCard } from './components/over_time/OverTimeChart';
 import { ThresholdCard } from './components/threshold/ThresholdChart';
+import { HeadTeacherReport } from './components/report/HeadTeacherReport';
 import { DISTRICT } from '../api/constants'
 import { useSchools } from '../api/schools'
 import { useInspections, latestCompleted, inspectionsForSchool } from '../api/inspections'
@@ -24,6 +25,7 @@ export function Analytics({ inspection, onBack }) {
 	const [schoolId, setSchoolId] = useState(null)
 	const [menuOpen, setMenuOpen] = useState(false)
 	const [onlyInspected, setOnlyInspected] = useState(true)
+	const [showReport, setShowReport] = useState(false)
 
 	const error = schoolsError || inspectionsError
 	if (error) {
@@ -51,6 +53,9 @@ export function Analytics({ inspection, onBack }) {
 		.filter((i) => i.status === 'COMPLETED')
 		.length
 
+	// The inspection prop was passed before the inspection was saved, so get the saved one
+	const reportInspection = inspection && inspections.find((i) => i.id === inspection.id)
+
 	return (
 		<>
 		<div>
@@ -58,6 +63,11 @@ export function Analytics({ inspection, onBack }) {
 			{inspection ? (
 				<div className={classes.selection}>
 					<Button onClick={onBack}>Back to inspection overview</Button>
+					{reportInspection && (
+						<Button primary onClick={() => setShowReport(true)}>
+							Create report for head teacher
+						</Button>
+					)}
 				</div>
 			) : (
 				<div className={classes.selection}>
@@ -99,6 +109,14 @@ export function Analytics({ inspection, onBack }) {
 		<Essential inspections={inspections} schoolId={school.id}/>
 		<OverTimeCard inspections={inspections} schoolId={school.id}/>
 		<ThresholdCard inspections={inspections} schoolId={school.id}/>
+
+		{showReport && (
+			<HeadTeacherReport
+				inspection={reportInspection}
+				schoolName={school.name}
+				onClose={() => setShowReport(false)}
+			/>
+		)}
 
 		</>
 	);

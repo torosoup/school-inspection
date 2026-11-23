@@ -1,0 +1,39 @@
+.details {
+  margin: 0 0 16px;
+  line-height: 1.6;
+}
+
+/* The line between the results and the goals, like in the inspection form */
+.separator {
+  border-left: 2px solid #a0adba;
+}
+
+/* The modal already has a title, so this one is only shown on paper */
+.printTitle {
+  display: none;
+}
+
+/* Prints only the report, not the app and the modal around it */
+@media print {
+  :global(body *) {
+    visibility: hidden;
+  }
+
+  .printArea,
+  .printArea * {
+    visibility: visible;
+  }
+
+  .printArea {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  .printTitle {
+    display: block;
+    margin: 0 0 8px;
+    font-weight: 500;
+  }
+}
