@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Button, colors, IconCheckmark24, IconCross24, IconWarningFilled16, NoticeBox, Tag } from "@dhis2/ui";
 import { INSPECTION_STATUS } from "../../../api/constants";
+import { goalAsksForChange } from "../../../analytics/standards";
+import { AREAS } from "../InspectionForm/areas";
 import { InspectionList } from "./InspectionList";
 import { ReportModal } from "./ReportModal";
 import { ScheduleInspectionModal } from "../../../scheduleInspection/ScheduleInspectionModal";
@@ -40,9 +42,11 @@ export function CompletedTab({
     return rows.filter((row) => row.inspection.schoolId === schoolId);
   }
 
-  // Goals are the reason for a follow-up. Without them, none is needed.
+  // Goals that aren't met yet are the reason for a follow-up. The Goals tab starts as a copy of the
+  // answers, so only goals that ask for more than the area had at this inspection count.
   function hasGoals(row) {
-    return getGoals(row.id) !== null;
+    const goals = getGoals(row.id);
+    return goals !== null && AREAS.some((area) => goalAsksForChange(area, row.inspection.values, goals));
   }
 
   // A follow-up visit for the same school, planned or started after this inspection
