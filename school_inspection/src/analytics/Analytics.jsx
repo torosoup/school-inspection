@@ -59,7 +59,7 @@ export function Analytics() {
 	function renderReportBanner() {
 		const receipt = getReceipt(lastInspection.id)
 		const openButton = (
-			<Button primary={!receipt} onClick={() => setShowReport(true)}>Open report</Button>
+			<Button primary={!receipt} onClick={() => setShowReport(true)}>Open latest report</Button>
 		)
 		if (!receipt) {
 			return (

@@ -91,7 +91,7 @@ export function GoalsTab({ values, comments, goals, hasInvalidGoals, saving, onG
                 <div className={classes.goalsActions}>
                     <Button secondary onClick={onBack}>Back to Review</Button>
                     <Button disabled={hasInvalidGoals || saving} onClick={onSave}>{saving ? 'Saving...' : 'Save'}</Button>
-                    <Button primary disabled={hasInvalidGoals || saving} onClick={onFinish}>Finish and send to approval</Button>
+                    <Button primary disabled={hasInvalidGoals || saving} onClick={onFinish}>Finish inspection</Button>
                 </div>
             </div>
             {hasInvalidGoals && (

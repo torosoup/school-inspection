@@ -5,7 +5,7 @@ Problems and ideas for the analytics feature. The current inspection process is 
 ## Requirments checklist
 - [ ] A **dashboard** with relevant indicators calculated from the inspection
 - [ ] At least one comparison: **over time, with other schools in the cluster, or against thresholds**
-- [ ] An **inspection report for head teacher approval** at the end of the inspection
+- [x] An **inspection report for head teacher approval** at the end of the inspection
 - [ ] Charts made with an **external library**
 - [ ] Dummy data where real data is missing, clearly labelled
 
@@ -29,5 +29,11 @@ The inspector and head teacher look at both screens together on the inspector's 
 - Used to agree on the action points, which are recorded in core.
 
 ### Report and approval
-- Summary of the results and the action points agreed with the head teacher.
-- The head teacher approves the report before the inspector leaves.
+- Opens straight after the inspection is finished, and later from **Report** in the Completed tab.
+- Shows the answers, comments and goals, then the same analytics as the dashboard:
+  - **Summary:** which areas are below the minimum standard, and whether a goal was set for them.
+  - **Progress on last goals:** how many goals from the previous inspection were reached.
+  - Essential facilities, condition over time (one chart per item) and the minimum standard.
+- Head teachers don't use the app, so the inspector records that the head teacher received the report: name and date, saved in the dataStore (`report-receipts`).
+- **Download PDF** gives the head teacher a copy, through the browser's "Save as PDF".
+- The dashboard (Analytics in the menu) shows whether the latest report has been received, with a button to open it.
