@@ -26,6 +26,7 @@ export function InspectionTab({
     saving,
     onValueChange,
     onCommentChange,
+    onReset,
     onCancel,
     onSave,
     onReview,
@@ -104,8 +105,17 @@ export function InspectionTab({
                     rowKey={(area) => area.id}
                     emptyMessage="No inspection areas to show."
                 />
-                {previousDate && (
-                    <p className={classes.footnote}>* Same as the inspection on {niceDate(previousDate)}</p>
+                {/* The star's footnote, and Reset next to it so it's there without taking much room.
+                    onReset is null when Reset wouldn't change anything. */}
+                {(previousDate || onReset) && (
+                    <div className={classes.footnote}>
+                        {previousDate && <span>* Same as the inspection on {niceDate(previousDate)}</span>}
+                        {onReset && (
+                            <button type="button" className={classes.textButton} onClick={onReset}>
+                                Reset inspection
+                            </button>
+                        )}
+                    </div>
                 )}
                 <TablePagination
                     page={page}

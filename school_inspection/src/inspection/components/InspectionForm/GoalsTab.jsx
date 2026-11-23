@@ -20,6 +20,7 @@ export function GoalsTab({
     emptyGoalFields,
     saving,
     onGoalChange,
+    onReset,
     onBack,
     onSave,
     onFinish,
@@ -92,6 +93,15 @@ export function GoalsTab({
                         { key: 'goals-group', label: 'Goals', colSpan: 2 },
                     ]}
                 />
+                {/* The same place as Reset inspection on the Inspection tab.
+                    onReset is null when the goals are already the same as this inspection's answers. */}
+                {onReset && (
+                    <div className={classes.footnote}>
+                        <button type="button" className={classes.textButton} onClick={onReset}>
+                            Reset goals
+                        </button>
+                    </div>
+                )}
                 <TablePagination
                     page={page}
                     pageCount={pageCount}

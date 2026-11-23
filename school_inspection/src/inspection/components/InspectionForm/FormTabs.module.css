@@ -57,13 +57,31 @@
   font-size: 16px;
 }
 
-/* Explains the star, under the table */
+/* The line under the table: the star's footnote and the Reset button */
 .footnote {
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
   padding: 10px 16px;
   border-top: 1px solid #e8edf2;
   color: #4a5768;
   font-size: 13px;
+}
+
+/* A button that looks like a link, so it doesn't take much attention */
+.textButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1565c0;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.textButton:hover {
+  color: #0d47a1;
 }
 
 .goalsFooter {

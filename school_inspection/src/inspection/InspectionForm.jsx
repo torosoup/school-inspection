@@ -14,6 +14,7 @@ import { ReviewTab } from './components/InspectionForm/ReviewTab'
 import { FinishedModal } from './components/InspectionForm/FinishedModal'
 import { ConfirmationModal } from './components/shared/ConfirmationModal'
 import { conditionCountError, isValidCount } from './components/InspectionForm/validation'
+import { niceDate } from './dates'
 import classes from './InspectionForm.module.css'
 
 // Loads the data the form needs, then shows the form.
@@ -111,6 +112,12 @@ function hasEmptyField(area, values) {
     return values[field] === undefined || values[field] === ''
 }
 
+// True if two sets of answers are the same. Compared as text, since a count typed in the form
+// can be "4" while DHIS2 gives 4, and an empty field counts as no answer.
+function sameValues(a, b) {
+    return Object.values(DE).every((id) => String(a[id] ?? '') === String(b[id] ?? ''))
+}
+
 // How many fields are still empty
 function countEmptyFields(values) {
     return AREAS.filter((area) => hasEmptyField(area, values)).length
@@ -152,20 +159,28 @@ function InspectionFormContent({
     onFinish,
     onOpenReport,
 }) {
+    // How a new inspection starts: present and count as last time, everything else empty
+    function startValues() {
+        return { ...STARTING_COUNTS, ...presenceValues(previousValues) }
+    }
+
     const [activeTab, setActiveTab] = useState('inspection')
-    // Present and count start as last time. A saved draft's own answers replace them.
-    const [values, setValues] = useState({
-        ...STARTING_COUNTS,
-        ...presenceValues(previousValues),
-        ...inspection.values,
-    })
+    // A saved draft's own answers replace the starting values
+    const [values, setValues] = useState({ ...startValues(), ...inspection.values })
     // { [area id]: text }
     const [comments, setComments] = useState(initialComments)
     // null until goals are saved or the Goals tab is first opened, see openTab
     const [goals, setGoals] = useState(initialGoals)
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false)
+    const [isResetInspectionOpen, setIsResetInspectionOpen] = useState(false)
+    const [isResetGoalsOpen, setIsResetGoalsOpen] = useState(false)
     const [isFinishedModalOpen, setIsFinishedModalOpen] = useState(false)
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+
+    // Reset is only offered when it would change something
+    const canResetInspection = !sameValues(values, startValues())
+        || Object.values(comments).some((text) => text !== '')
+    const canResetGoals = goals !== null && !sameValues(goals, values)
 
     // Invalid (empty or wrong) blocks Review and Finish. Only wrong values block Save.
     const hasInvalidAreas = AREAS.some((area) => isInvalid(area, values))
@@ -200,6 +215,21 @@ function InspectionFormContent({
     function updateGoal(dataElementId, value) {
         setHasUnsavedChanges(true)
         setGoals((prev) => ({ ...prev, [dataElementId]: value }))
+    }
+
+    // Answers and comments go back to how the inspection started. The goals are kept.
+    function resetInspection() {
+        setHasUnsavedChanges(true)
+        setValues(startValues())
+        setComments({})
+        setIsResetInspectionOpen(false)
+    }
+
+    // Goals go back to a copy of this inspection's answers, like when the Goals tab first opens
+    function resetGoals() {
+        setHasUnsavedChanges(true)
+        setGoals({ ...values })
+        setIsResetGoalsOpen(false)
     }
 
     // Saves a draft. It shows under Unfinished in the overview.
@@ -268,6 +298,7 @@ function InspectionFormContent({
                     saving={saving}
                     onValueChange={updateValue}
                     onCommentChange={updateComment}
+                    onReset={canResetInspection ? () => setIsResetInspectionOpen(true) : null}
                     onCancel={handleCancel}
                     onSave={handleSave}
                     onReview={() => openTab('review')}
@@ -295,6 +326,7 @@ function InspectionFormContent({
                     emptyGoalFields={goals === null ? 0 : countEmptyFields(goals)}
                     saving={saving}
                     onGoalChange={updateGoal}
+                    onReset={canResetGoals ? () => setIsResetGoalsOpen(true) : null}
                     onBack={() => openTab('review')}
                     onSave={handleSave}
                     onFinish={handleFinish}
@@ -308,6 +340,30 @@ function InspectionFormContent({
                     confirmLabel="Discard"
                     onConfirm={onCancel}
                     onCancel={() => setIsCancelModalOpen(false)}
+                />
+            )}
+
+            {isResetInspectionOpen && (
+                <ConfirmationModal
+                    title="Reset inspection?"
+                    message={
+                        previousDate
+                            ? `All answers and comments go back to how the inspection started. Present and count are filled in from ${niceDate(previousDate)} again.`
+                            : 'All answers and comments go back to how the inspection started.'
+                    }
+                    confirmLabel="Reset"
+                    onConfirm={resetInspection}
+                    onCancel={() => setIsResetInspectionOpen(false)}
+                />
+            )}
+
+            {isResetGoalsOpen && (
+                <ConfirmationModal
+                    title="Reset goals?"
+                    message="All goals go back to this inspection's answers, the same as when you first opened Goals."
+                    confirmLabel="Reset"
+                    onConfirm={resetGoals}
+                    onCancel={() => setIsResetGoalsOpen(false)}
                 />
             )}
 
