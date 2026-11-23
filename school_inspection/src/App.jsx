@@ -31,7 +31,7 @@ function MyApp() {
 
   function activePageHandler(page, inspection = null) {
     setActivePage(page);
-    setSelectedInspection(page === "InspectionForm" ? inspection : null);
+    setSelectedInspection(inspection);
   }
 
   return (
@@ -51,13 +51,19 @@ function MyApp() {
       </div>
       <div className={classes.content}>
         {activePage === "VisitPlanner" && <VisitPlanner />}
-        {activePage === "Analytics" && <Analytics />}
+        {activePage === "Analytics" && (
+          <Analytics
+            inspection={selectedInspection}
+            onBack={() => activePageHandler("InspectionOverview")}
+          />
+        )}
         {activePage === "InspectionOverview" && (<InspectionOverview activePageHandler={activePageHandler} />)}
         {activePage === "InspectionForm" && (
           <InspectionForm
             inspection={selectedInspection}
             onCancel={() => activePageHandler("InspectionOverview")}
             onFinish={() => activePageHandler("InspectionOverview")}
+            onReview={() => activePageHandler("Analytics", selectedInspection)}
           />
         )}
       </div>

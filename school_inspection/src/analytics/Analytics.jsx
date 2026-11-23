@@ -16,7 +16,9 @@ import { useSchools } from '../api/schools'
 import { useInspections, latestCompleted, inspectionsForSchool } from '../api/inspections'
 
 
-export function Analytics() {
+// inspection is set when the inspector reviews a completed inspection with the head teacher.
+// Then the page shows only that school.
+export function Analytics({ inspection, onBack }) {
 	const { schools, loading: schoolsLoading, error: schoolsError } = useSchools()
 	const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections()
 	const [schoolId, setSchoolId] = useState(null)
@@ -36,8 +38,10 @@ export function Analytics() {
 	? schools.filter((s) => inspectionsForSchool(inspections, s.id).length > 0)
 	: schools
 
-	// Until a school is picked, show the first one
-	const school = shownSchools.find((s) => s.id === schoolId) ?? shownSchools[0]
+	// The inspected school, or the picked one. Until a school is picked, show the first one.
+	const school = inspection
+		? schools.find((s) => s.id === inspection.schoolId)
+		: shownSchools.find((s) => s.id === schoolId) ?? shownSchools[0]
 	if (!school) {
 		return <p>No schools found in {DISTRICT.name}.</p>
 	}
@@ -51,34 +55,39 @@ export function Analytics() {
 		<>
 		<div>
 			<h1 className={classes.title}>Inspection Analytics: {school.name}</h1>
-			<div className={classes.selection}>
-				<DropdownButton
-					open = { menuOpen }
-					onClick={({ open }) => setMenuOpen(open) }
-					component={
-						<FlyoutMenu maxHeight="400px">
-							{shownSchools.map((s) => (
-								<MenuItem
-									key={s.id}
-									label={s.name}
-									onClick={() => {
-										setSchoolId(s.id)
-										setMenuOpen(false)
-									}}
-								/>
-							))}
-						</FlyoutMenu>
-					}
-				>
-					Change school
-				</DropdownButton>
-				<Checkbox
-					label="Only schools with inspections"
-					checked={onlyInspected}
-					onChange={({ checked }) => setOnlyInspected(checked)}
-				/>
-			</div>
-			<Button>Create report for head teacher</Button>
+			{inspection ? (
+				<div className={classes.selection}>
+					<Button onClick={onBack}>Back to inspection overview</Button>
+				</div>
+			) : (
+				<div className={classes.selection}>
+					<DropdownButton
+						open = { menuOpen }
+						onClick={({ open }) => setMenuOpen(open) }
+						component={
+							<FlyoutMenu maxHeight="400px">
+								{shownSchools.map((s) => (
+									<MenuItem
+										key={s.id}
+										label={s.name}
+										onClick={() => {
+											setSchoolId(s.id)
+											setMenuOpen(false)
+										}}
+									/>
+								))}
+							</FlyoutMenu>
+						}
+					>
+						Change school
+					</DropdownButton>
+					<Checkbox
+						label="Only schools with inspections"
+						checked={onlyInspected}
+						onChange={({ checked }) => setOnlyInspected(checked)}
+					/>
+				</div>
+			)}
 		</div>
 
 		<div className={classes.subtitle}>
