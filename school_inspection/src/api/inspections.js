@@ -80,10 +80,10 @@ export function useInspections() {
   const events = data?.events?.events ?? data?.events?.instances ?? [];
   const inspections = events.map((event) => toInspection(event, getType));
 
-  // Reloads the types too, so a newly planned follow-up isn't shown as routine
+  // Reloads the types too, so a newly planned follow-up isn't shown as routine.
+  // Returns a promise, so callers can wait until both are loaded.
   function refetchAll() {
-    refetch();
-    refetchTypes();
+    return Promise.all([refetch(), refetchTypes()]);
   }
 
   return { inspections, loading: loading || typesLoading, error, refetch: refetchAll };

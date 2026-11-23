@@ -13,8 +13,11 @@ import { useReportReceipts } from "../api/dataStore/reportReceipts";
 import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
 import { INSPECTION_STATUS } from "../api/constants";
 import { StartModal } from "./components/InspectionOverview/StartModal";
+import { HeadTeacherReport } from "../analytics/components/report/HeadTeacherReport";
 
-export function InspectionOverview({ activePageHandler }) {
+// openReportFor is the id of an inspection that was just finished. Its report opens straight away,
+// over the Completed tab, so closing it shows the new row.
+export function InspectionOverview({ activePageHandler, openReportFor }) {
   const { inspections, loading: inspectionsLoading, error: inspectionsError, refetch: refetchInspections } = useInspections();
   const { schools, loading: schoolsLoading, error: schoolsError } = useSchools();
   const { getComments, removeComments, loading: commentsLoading, error: commentsError, saveError: commentsSaveError } = useComments();
@@ -22,9 +25,11 @@ export function InspectionOverview({ activePageHandler }) {
   const { getReceipt, loading: receiptsLoading, error: receiptsError } = useReportReceipts();
   const { deleteInspections, deleteError } = useDeleteInspections();
   const { clearAnswers, clearError } = useClearAnswers();
-  const [activeTab, setActiveTab] = useState("upcoming");
+  const [activeTab, setActiveTab] = useState(openReportFor ? "completed" : "upcoming");
   // The upcoming row whose Start was clicked, waiting for the inspector to confirm, or null
   const [startingRow, setStartingRow] = useState(null);
+  // The id of the inspection whose head teacher report is open, or null
+  const [reportId, setReportId] = useState(openReportFor ?? null);
 
   // Deletes on DHIS2, then loads the list again so the deleted rows disappear.
   // If the delete fails, the promise never finishes and deleteError is shown instead.
@@ -83,6 +88,8 @@ export function InspectionOverview({ activePageHandler }) {
       row.inspection.status === INSPECTION_STATUS.COMPLETED
     ).sort((a, b) => b.date.localeCompare(a.date));
 
+  const reportRow = completedRows.find((row) => row.id === reportId);
+
   // The counts show work still to do. Completed only grows, so it has no count.
   const tabs = [
     { label: `Upcoming (${upcomingRows.length})`, value: "upcoming" },
@@ -140,7 +147,15 @@ export function InspectionOverview({ activePageHandler }) {
           getComments={getComments}
           getReceipt={getReceipt}
           onFollowUpPlanned={refetchInspections}
-          onReviewResults={(row) => activePageHandler("Analytics", row.inspection)}
+          onOpenReport={(row) => setReportId(row.id)}
+        />
+      )}
+
+      {reportRow && (
+        <HeadTeacherReport
+          inspection={reportRow.inspection}
+          schoolName={reportRow.school}
+          onClose={() => setReportId(null)}
         />
       )}
 

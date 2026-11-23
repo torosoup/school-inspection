@@ -7,6 +7,7 @@ import {
   FlyoutMenu,
   MenuItem,
   Checkbox,
+  NoticeBox,
 } from "@dhis2/ui";
 import { ResultCards } from './components/ResultCards';
 import { HeadTeacherReport } from './components/report/HeadTeacherReport';
@@ -15,11 +16,12 @@ import { useSchools } from '../api/schools'
 import { useInspections, latestCompleted, inspectionsForSchool } from '../api/inspections'
 import { useReportReceipts } from '../api/dataStore/reportReceipts'
 import { useGoals } from '../api/dataStore/goals'
+import { longDate } from '../inspection/dates'
 
 
-// inspection is set when the inspector reviews a completed inspection with the head teacher.
-// Then the page shows only that school.
-export function Analytics({ inspection, onBack }) {
+// The analytics for one school's latest completed inspection, with a banner that says
+// whether the head teacher has received its report.
+export function Analytics() {
 	const { schools, loading: schoolsLoading, error: schoolsError } = useSchools()
 	const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections()
 	const { getReceipt, loading: receiptsLoading, error: receiptsError } = useReportReceipts()
@@ -42,10 +44,8 @@ export function Analytics({ inspection, onBack }) {
 	? schools.filter((s) => inspectionsForSchool(inspections, s.id).length > 0)
 	: schools
 
-	// The inspected school, or the picked one. Until a school is picked, show the first one.
-	const school = inspection
-		? schools.find((s) => s.id === inspection.schoolId)
-		: shownSchools.find((s) => s.id === schoolId) ?? shownSchools[0]
+	// Until a school is picked, show the first one
+	const school = shownSchools.find((s) => s.id === schoolId) ?? shownSchools[0]
 	if (!school) {
 		return <p>No schools found in {DISTRICT.name}.</p>
 	}
@@ -55,53 +55,69 @@ export function Analytics({ inspection, onBack }) {
 		.filter((i) => i.status === 'COMPLETED')
 		.length
 
-	// The inspection prop was passed before the inspection was saved, so get the saved one
-	const reportInspection = inspection && inspections.find((i) => i.id === inspection.id)
-	// Once the head teacher has received the report, it can only be viewed
-	const isReceived = reportInspection && getReceipt(reportInspection.id) !== null
+	// Yellow until the head teacher has received the report, then green with who and when
+	function renderReportBanner() {
+		const receipt = getReceipt(lastInspection.id)
+		const openButton = (
+			<Button primary={!receipt} onClick={() => setShowReport(true)}>Open report</Button>
+		)
+		if (!receipt) {
+			return (
+				<NoticeBox warning title="The head teacher hasn't received the report yet">
+					<div className={classes.banner}>
+						<span>
+							Inspection of {longDate(lastInspection.date)}. Go through the report with the
+							head teacher and record that they received it.
+						</span>
+						{openButton}
+					</div>
+				</NoticeBox>
+			)
+		}
+		return (
+			<NoticeBox valid title={`Received by ${receipt.name}`}>
+				<div className={classes.banner}>
+					<span>
+						Inspection of {longDate(lastInspection.date)}. The head teacher received the report
+						on {longDate(receipt.date)}.
+					</span>
+					{openButton}
+				</div>
+			</NoticeBox>
+		)
+	}
 
 	return (
 		<>
 		<div>
 			<h1 className={classes.title}>Inspection Analytics: {school.name}</h1>
-			{inspection ? (
-				<div className={classes.selection}>
-					<Button onClick={onBack}>Back to inspection overview</Button>
-					{reportInspection && (
-						<Button primary onClick={() => setShowReport(true)}>
-							{isReceived ? 'View report' : 'Create report for head teacher'}
-						</Button>
-					)}
-				</div>
-			) : (
-				<div className={classes.selection}>
-					<DropdownButton
-						open = { menuOpen }
-						onClick={({ open }) => setMenuOpen(open) }
-						component={
-							<FlyoutMenu maxHeight="400px">
-								{shownSchools.map((s) => (
-									<MenuItem
-										key={s.id}
-										label={s.name}
-										onClick={() => {
-											setSchoolId(s.id)
-											setMenuOpen(false)
-										}}
-									/>
-								))}
-							</FlyoutMenu>
-						}
-					>
-						Change school
-					</DropdownButton>
-					<Checkbox
-						label="Only schools with inspections"
-						checked={onlyInspected}
-						onChange={({ checked }) => setOnlyInspected(checked)}
-					/>
-				</div>
-			)}
+			<div className={classes.selection}>
+				<DropdownButton
+					open = { menuOpen }
+					onClick={({ open }) => setMenuOpen(open) }
+					component={
+						<FlyoutMenu maxHeight="400px">
+							{shownSchools.map((s) => (
+								<MenuItem
+									key={s.id}
+									label={s.name}
+									onClick={() => {
+										setSchoolId(s.id)
+										setMenuOpen(false)
+									}}
+								/>
+							))}
+						</FlyoutMenu>
+					}
+				>
+					Change school
+				</DropdownButton>
+				<Checkbox
+					label="Only schools with inspections"
+					checked={onlyInspected}
+					onChange={({ checked }) => setOnlyInspected(checked)}
+				/>
+			</div>
 		</div>
 
 		<div className={classes.subtitle}>
@@ -110,16 +126,19 @@ export function Analytics({ inspection, onBack }) {
 			<span><b>Completed:</b> {completedCount}</span>
 		</div>
 
-		{/* The cards show the school's latest completed inspection */}
+		{/* The banner and the cards are about the school's latest completed inspection */}
 		{lastInspection ? (
-			<ResultCards inspections={inspections} inspection={lastInspection} getGoals={getGoals}/>
+			<>
+				<div className={classes.reportBanner}>{renderReportBanner()}</div>
+				<ResultCards inspections={inspections} inspection={lastInspection} getGoals={getGoals}/>
+			</>
 		) : (
 			<p>No completed inspection for this school yet.</p>
 		)}
 
 		{showReport && (
 			<HeadTeacherReport
-				inspection={reportInspection}
+				inspection={lastInspection}
 				schoolName={school.name}
 				onClose={() => setShowReport(false)}
 			/>

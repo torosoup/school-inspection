@@ -51,19 +51,20 @@ function MyApp() {
       </div>
       <div className={classes.content}>
         {activePage === "VisitPlanner" && <VisitPlanner />}
-        {activePage === "Analytics" && (
-          <Analytics
-            inspection={selectedInspection}
-            onBack={() => activePageHandler("InspectionOverview")}
+        {activePage === "Analytics" && <Analytics />}
+        {/* After finishing an inspection, the overview opens with its report */}
+        {activePage === "InspectionOverview" && (
+          <InspectionOverview
+            activePageHandler={activePageHandler}
+            openReportFor={selectedInspection?.id}
           />
         )}
-        {activePage === "InspectionOverview" && (<InspectionOverview activePageHandler={activePageHandler} />)}
         {activePage === "InspectionForm" && (
           <InspectionForm
             inspection={selectedInspection}
             onCancel={() => activePageHandler("InspectionOverview")}
             onFinish={() => activePageHandler("InspectionOverview")}
-            onReview={() => activePageHandler("Analytics", selectedInspection)}
+            onOpenReport={() => activePageHandler("InspectionOverview", selectedInspection)}
           />
         )}
       </div>

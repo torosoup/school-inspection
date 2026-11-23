@@ -19,8 +19,13 @@ import classes from './InspectionForm.module.css'
 // Loads the data the form needs, then shows the form.
 // The form's state is made in InspectionFormContent, because useState only uses its
 // starting value on the first render, so the data must be loaded before that.
-export function InspectionForm({ inspection, onCancel, onFinish, onReview }) {
-    const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections()
+export function InspectionForm({ inspection, onCancel, onFinish, onOpenReport }) {
+    const {
+        inspections,
+        loading: inspectionsLoading,
+        error: inspectionsError,
+        refetch: refetchInspections,
+    } = useInspections()
     const { schools, loading: schoolsLoading, error: schoolsError } = useSchools()
     const {
         getComments,
@@ -64,6 +69,10 @@ export function InspectionForm({ inspection, onCancel, onFinish, onReview }) {
         if (goals !== null) {
             await saveGoals(inspection.id, goals)
         }
+        // Loads the list again, so the report after finishing shows the saved answers, not the old ones
+        if (status === 'COMPLETED') {
+            await refetchInspections()
+        }
     }
 
     return (
@@ -79,7 +88,7 @@ export function InspectionForm({ inspection, onCancel, onFinish, onReview }) {
             onSave={save}
             onCancel={onCancel}
             onFinish={onFinish}
-            onReview={onReview}
+            onOpenReport={onOpenReport}
         />
     )
 }
@@ -112,7 +121,7 @@ function InspectionFormContent({
     onSave,
     onCancel,
     onFinish,
-    onReview,
+    onOpenReport,
 }) {
     const [activeTab, setActiveTab] = useState('inspection')
     // Counts start at 0 when the inspection has no answer yet. Real answers replace the 0s.
@@ -268,7 +277,7 @@ function InspectionFormContent({
             )}
 
             {isFinishedModalOpen && (
-                <FinishedModal schoolName={school?.name} onBackToOverview={onFinish} onReview={onReview} />
+                <FinishedModal schoolName={school?.name} onBackToOverview={onFinish} onOpenReport={onOpenReport} />
             )}
         </div>
     )

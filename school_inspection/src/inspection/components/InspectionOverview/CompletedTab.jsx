@@ -14,9 +14,8 @@ const FOLLOW_UP_MONTHS = 6;
 const WARN_DAYS = 30;
 
 // Completed inspections, one row per school: its newest inspection, how long ago it was,
-// and whether a follow-up visit is planned. View opens the report, with all the school's
-// inspections in a timeline on the left. Review results opens the analytics, where the report for the
-// head teacher is made.
+// and whether a follow-up visit is planned. View shows the answers, with all the school's
+// inspections in a timeline on the left. Report opens the report for the head teacher.
 // rows are all completed inspections, sorted newest first.
 export function CompletedTab({
   rows,
@@ -25,7 +24,7 @@ export function CompletedTab({
   getComments,
   getReceipt,
   onFollowUpPlanned,
-  onReviewResults,
+  onOpenReport,
 }) {
   // The row whose report is open, or null
   const [viewingRow, setViewingRow] = useState(null);
@@ -87,12 +86,12 @@ export function CompletedTab({
     return left !== null && left >= 0;
   }
 
-  // View, Review results, and Plan follow-up furthest right
+  // View, Report, and Plan follow-up furthest right
   function renderActions(row) {
     return (
       <span className={listClasses.actions}>
         <Button onClick={() => setViewingRow(row)}>View</Button>
-        <Button onClick={() => onReviewResults(row)}>Review results</Button>
+        <Button onClick={() => onOpenReport(row)}>Report</Button>
         {canPlanFollowUp(row) && (
           <Button primary onClick={() => setPlanningRow(row)}>
             Plan follow-up
