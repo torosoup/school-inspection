@@ -4,7 +4,7 @@ import { INSPECTION_STATUS } from "../../../api/constants";
 import { goalAsksForChange } from "../../../analytics/standards";
 import { AREAS } from "../InspectionForm/areas";
 import { InspectionList } from "./InspectionList";
-import { ReportModal } from "./ReportModal";
+import { HistoryModal } from "./HistoryModal";
 import { ScheduleInspectionModal } from "../../../scheduleInspection/ScheduleInspectionModal";
 import { addMonths, daysFromToday, longDate, niceDate, timeAgo } from "../../dates";
 import listClasses from "./InspectionList.module.css";
@@ -28,7 +28,7 @@ export function CompletedTab({
   onFollowUpPlanned,
   onOpenReport,
 }) {
-  // The row whose report is open, or null
+  // The row opened with View, or null
   const [viewingRow, setViewingRow] = useState(null);
   // The row a follow-up is being planned for, or null
   const [planningRow, setPlanningRow] = useState(null);
@@ -42,9 +42,9 @@ export function CompletedTab({
     return rows.filter((row) => row.inspection.schoolId === schoolId);
   }
 
-  // Goals that aren't met yet are the reason for a follow-up. The Goals tab starts as a copy of the
-  // answers, so only goals that ask for more than the area had at this inspection count.
-  function hasGoals(row) {
+  // Goals that ask for a change are the reason for a follow-up. The Goals tab starts as a copy
+  // of the answers, so goals that only keep things as they were don't count.
+  function hasGoalsToReach(row) {
     const goals = getGoals(row.id);
     return goals !== null && AREAS.some((area) => goalAsksForChange(area, row.inspection.values, goals));
   }
@@ -67,7 +67,7 @@ export function CompletedTab({
   // Days left to plan a needed follow-up, or null when none is needed.
   // Every row is a school's newest inspection, the only one that can still get a follow-up.
   function daysLeft(row) {
-    if (!hasGoals(row) || hasFollowUpPlanned(row)) {
+    if (!hasGoalsToReach(row) || hasFollowUpPlanned(row)) {
       return null;
     }
     return daysFromToday(deadline(row));
@@ -141,7 +141,7 @@ export function CompletedTab({
             </span>
           );
         }
-        if (hasGoals(row)) {
+        if (hasGoalsToReach(row)) {
           return (
             <span className={listClasses.followUpIcon} role="img" aria-label="No">
               <IconCross24 color={colors.grey900} />
@@ -201,7 +201,7 @@ export function CompletedTab({
       <InspectionList rows={schoolRows} dataColumns={columns} renderActions={renderActions} />
 
       {viewingRow && (
-        <ReportModal
+        <HistoryModal
           schoolName={viewingRow.school}
           rows={schoolHistory(viewingRow.inspection.schoolId)}
           startRow={viewingRow}

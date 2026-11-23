@@ -1,10 +1,10 @@
 import React from 'react'
 import { Card, colors, IconCross16 } from '@dhis2/ui'
-import { AREAS } from '../../../inspection/components/InspectionForm/areas'
+import { AREAS, hasData } from '../../../inspection/components/InspectionForm/areas'
 import { areaText, meetsStandard } from '../../standards'
 import classes from './Summary.module.css'
 
-// Which areas are below the minimum standard, and whether a goal was set to reach it.
+// Which areas are below the minimum standard, and the goal set for each of them.
 // Areas without an answer are counted on their own, so an unfinished inspection doesn't look fine.
 // goals are the goals set at this inspection, or null
 export function SummaryCard({ inspection, goals }) {
@@ -35,6 +35,14 @@ export function SummaryCard({ inspection, goals }) {
         )
     }
 
+    // The goal for an area, or "no goal set" when there is none
+    function goalText(area) {
+        if (!goals || !hasData(area, goals)) {
+            return <span className={classes.missing}>no goal set</span>
+        }
+        return `goal: ${areaText(area, goals)}`
+    }
+
     return (
         <div className={classes.container}>
             <Card>
@@ -48,11 +56,7 @@ export function SummaryCard({ inspection, goals }) {
                                     <IconCross16 color={colors.red600} />
                                     <span>
                                         <strong>{area.name}</strong> – now: {areaText(area, values)} ·{' '}
-                                        {goals && meetsStandard(area, goals) ? (
-                                            `goal: ${areaText(area, goals)}`
-                                        ) : (
-                                            <span className={classes.missing}>no goal set</span>
-                                        )}
+                                        {goalText(area)}
                                     </span>
                                 </li>
                             ))}
