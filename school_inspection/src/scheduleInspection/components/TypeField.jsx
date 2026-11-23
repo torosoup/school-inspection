@@ -8,8 +8,9 @@ const DESCRIPTIONS = {
     FOLLOW_UP: "Check progress on agreed priority areas",
 };
 
-// Choosing Routine or Follow-up
-export function TypeField({ value, onChange }) {
+// Choosing Routine or Follow-up.
+// followUpDisabledReason is set when Follow-up can't be chosen. It's shown under the buttons.
+export function TypeField({ value, onChange, followUpDisabledReason }) {
     return (
         <fieldset className={classes.fieldset}>
             <legend className={`${fieldClasses.label} ${classes.legend}`}>
@@ -19,13 +20,16 @@ export function TypeField({ value, onChange }) {
             <div className={classes.grid}>
                 {Object.keys(INSPECTION_TYPE_LABELS).map((type) => {
                     const selected = value === type;
+                    const disabled = type === "FOLLOW_UP" && Boolean(followUpDisabledReason);
 
                     return (
                         <button
                             key={type}
                             type="button"
                             onClick={() => onChange(type)}
+                            disabled={disabled}
                             aria-pressed={selected}
+                            aria-describedby={disabled ? "follow-up-reason" : undefined}
                             className={selected ? `${classes.button} ${classes.selected}` : classes.button}
                         >
                             <strong className={classes.title}>
@@ -38,6 +42,10 @@ export function TypeField({ value, onChange }) {
                     );
                 })}
             </div>
+
+            {followUpDisabledReason && (
+                <p id="follow-up-reason" className={classes.reason}>{followUpDisabledReason}</p>
+            )}
         </fieldset>
     );
 }

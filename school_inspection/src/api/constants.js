@@ -47,6 +47,9 @@ export const INSPECTION_STATUS = {
   COMPLETED: "COMPLETED",
 };
 
+// From the requirements: a follow-up is for a school inspected within the last six months
+export const FOLLOW_UP_MONTHS = 6;
+
 // DHIS2 does not stop other values (like 5), so check before using one
 export function isValidCondition(value) {
   return Number.isInteger(value) && value >= 1 && value <= 4;

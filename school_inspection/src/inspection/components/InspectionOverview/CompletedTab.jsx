@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Button, colors, IconCheckmark24, IconCross24, IconWarningFilled16, NoticeBox, Tag } from "@dhis2/ui";
-import { INSPECTION_STATUS } from "../../../api/constants";
+import { FOLLOW_UP_MONTHS, INSPECTION_STATUS } from "../../../api/constants";
 import { goalAsksForChange } from "../../../analytics/standards";
 import { AREAS } from "../InspectionForm/areas";
 import { InspectionList } from "./InspectionList";
@@ -10,8 +10,6 @@ import { addMonths, daysFromToday, longDate, niceDate, timeAgo } from "../../dat
 import listClasses from "./InspectionList.module.css";
 import classes from "./UpcomingTab.module.css";
 
-// From the requirements: a follow-up is for a school inspected within the last six months
-const FOLLOW_UP_MONTHS = 6;
 // Only warn about a missing follow-up visit in the last month before that deadline
 const WARN_DAYS = 30;
 
