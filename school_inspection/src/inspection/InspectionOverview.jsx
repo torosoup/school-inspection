@@ -137,6 +137,7 @@ export function InspectionOverview({ activePageHandler }) {
           getGoals={getGoals}
           getComments={getComments}
           onFollowUpPlanned={refetchInspections}
+          onReviewResults={(row) => activePageHandler("Analytics", row.inspection)}
         />
       )}
 
