@@ -41,6 +41,11 @@ export function valuesToSave(values) {
     return result
 }
 
+// The data elements that hold one area's answers
+export function areaFields(area) {
+    return [area.available, area.count, area.condition, area.cleanCount].filter(Boolean)
+}
+
 // False if the inspection has no answer for the area at all
 export function hasData(area, values) {
     return values[area.available ?? area.count] !== undefined

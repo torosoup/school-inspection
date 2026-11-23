@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { NoticeBox, SegmentedControl } from '@dhis2/ui'
+import { goalAsksForChange } from '../analytics/standards'
 import { DE, DISTRICT, isValidCondition } from '../api/constants'
 import { useComments } from '../api/dataStore/comments'
 import { useGoals } from '../api/dataStore/goals'
@@ -7,7 +8,7 @@ import { INSPECTION_TYPE_LABELS } from '../api/dataStore/inspectionTypes'
 import { useSaveInspection } from '../api/events'
 import { latestCompleted, useInspections } from '../api/inspections'
 import { useSchools } from '../api/schools'
-import { AREAS, isPresent, presenceValues, valuesToSave } from './components/InspectionForm/areas'
+import { AREAS, areaFields, isPresent, presenceValues, valuesToSave } from './components/InspectionForm/areas'
 import { GoalsTab } from './components/InspectionForm/GoalsTab'
 import { InspectionTab } from './components/InspectionForm/InspectionTab'
 import { ReviewTab } from './components/InspectionForm/ReviewTab'
@@ -118,6 +119,20 @@ function sameValues(a, b) {
     return Object.values(DE).every((id) => String(a[id] ?? '') === String(b[id] ?? ''))
 }
 
+// The goals as they are shown and saved. A goal whose switch is off is the same as now,
+// so it always follows the latest answers. A goal whose switch is on keeps the inspector's own values.
+function combineGoals(values, ownGoals, goalAreaIds) {
+    const result = { ...values }
+    AREAS.forEach((area) => {
+        if (goalAreaIds.includes(area.id)) {
+            areaFields(area).forEach((field) => {
+                result[field] = ownGoals[field]
+            })
+        }
+    })
+    return result
+}
+
 // How many fields are still empty
 function countEmptyFields(values) {
     return AREAS.filter((area) => hasEmptyField(area, values)).length
@@ -169,8 +184,18 @@ function InspectionFormContent({
     const [values, setValues] = useState({ ...startValues(), ...inspection.values })
     // { [area id]: text }
     const [comments, setComments] = useState(initialComments)
-    // null until goals are saved or the Goals tab is first opened, see openTab
+    // The inspector's own goal values. null until goals are saved or the Goals tab is first opened, see openTab.
+    // Only the areas whose switch is on use them, see combineGoals.
     const [goals, setGoals] = useState(initialGoals)
+    // The areas whose "New goal" switch is on. The switches aren't saved, so a reopened draft
+    // switches on the areas where the saved goal differs from the answers.
+    const [goalAreaIds, setGoalAreaIds] = useState(() => {
+        if (initialGoals === null) {
+            return []
+        }
+        const initialValues = { ...startValues(), ...inspection.values }
+        return AREAS.filter((area) => goalAsksForChange(area, initialValues, initialGoals)).map((area) => area.id)
+    })
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false)
     const [isResetInspectionOpen, setIsResetInspectionOpen] = useState(false)
     const [isResetGoalsOpen, setIsResetGoalsOpen] = useState(false)
@@ -185,14 +210,17 @@ function InspectionFormContent({
     const [missingAreaIds, setMissingAreaIds] = useState([])
     const [missingGoalAreaIds, setMissingGoalAreaIds] = useState([])
 
+    // The goals as they are shown and saved, or null before the Goals tab is opened
+    const shownGoals = goals === null ? null : combineGoals(values, goals, goalAreaIds)
+
     // Reset is only offered when it would change something
     const canResetInspection = !sameValues(values, startValues())
         || Object.values(comments).some((text) => text !== '')
-    const canResetGoals = goals !== null && !sameValues(goals, values)
+    const canResetGoals = goalAreaIds.length > 0
 
     // Invalid (empty or wrong) stops Review and Finish. Only wrong values block Save.
     const hasInvalidAreas = AREAS.some((area) => isInvalid(area, values))
-    const hasInvalidGoals = goals !== null && AREAS.some((area) => isInvalid(area, goals))
+    const hasInvalidGoals = shownGoals !== null && AREAS.some((area) => isInvalid(area, shownGoals))
 
     // The ids of the areas that are empty now
     function emptyAreaIds(answers) {
@@ -214,7 +242,6 @@ function InspectionFormContent({
     // Review and Goals need every field filled in. Otherwise the form stays on the Inspection tab
     // and shows what's missing.
     // The first time the Goals tab opens, the goals start as a copy of this inspection's values.
-    // After that they are the inspector's own, so later changes to the inspection don't overwrite them.
     function openTab(tab) {
         if (tab !== 'inspection' && hasInvalidAreas) {
             setMissingClicks((count) => count + 1)
@@ -243,6 +270,22 @@ function InspectionFormContent({
         setGoals((prev) => ({ ...prev, [dataElementId]: value }))
     }
 
+    // Switching on opens the area's goal for editing, starting as the same as now.
+    // Switching off makes it the same as now again.
+    function toggleGoal(area, on) {
+        setHasUnsavedChanges(true)
+        if (on) {
+            const sameAsNow = {}
+            areaFields(area).forEach((field) => {
+                sameAsNow[field] = values[field]
+            })
+            setGoals((prev) => ({ ...prev, ...sameAsNow }))
+            setGoalAreaIds((prev) => [...prev, area.id])
+        } else {
+            setGoalAreaIds((prev) => prev.filter((id) => id !== area.id))
+        }
+    }
+
     // Answers and comments go back to how the inspection started. The goals are kept.
     function resetInspection() {
         setHasUnsavedChanges(true)
@@ -253,10 +296,12 @@ function InspectionFormContent({
         setIsResetInspectionOpen(false)
     }
 
-    // Goals go back to a copy of this inspection's answers, like when the Goals tab first opens
+    // Goals go back to a copy of this inspection's answers, like when the Goals tab first opens.
+    // Every switch is turned off.
     function resetGoals() {
         setHasUnsavedChanges(true)
         setGoals({ ...values })
+        setGoalAreaIds([])
         setMissingGoalClicks(0)
         setMissingGoalAreaIds([])
         setIsResetGoalsOpen(false)
@@ -264,7 +309,7 @@ function InspectionFormContent({
 
     // Saves a draft. It shows under Unfinished in the overview.
     async function handleSave() {
-        await onSave('ACTIVE', values, comments, goals)
+        await onSave('ACTIVE', values, comments, shownGoals)
         setHasUnsavedChanges(false)
     }
 
@@ -282,10 +327,10 @@ function InspectionFormContent({
     async function handleFinish() {
         if (hasInvalidGoals) {
             setMissingGoalClicks((count) => count + 1)
-            setMissingGoalAreaIds(emptyAreaIds(goals))
+            setMissingGoalAreaIds(emptyAreaIds(shownGoals))
             return
         }
-        await onSave('COMPLETED', values, comments, goals)
+        await onSave('COMPLETED', values, comments, shownGoals)
         setHasUnsavedChanges(false)
         setIsFinishedModalOpen(true)
     }
@@ -358,14 +403,16 @@ function InspectionFormContent({
                 <GoalsTab
                     values={values}
                     comments={comments}
-                    goals={goals}
-                    hasWrongGoals={goals !== null && hasWrongValues(goals)}
-                    emptyGoalFields={goals === null ? 0 : countEmptyFields(goals)}
+                    goals={shownGoals}
+                    goalAreaIds={goalAreaIds}
+                    hasWrongGoals={shownGoals !== null && hasWrongValues(shownGoals)}
+                    emptyGoalFields={shownGoals === null ? 0 : countEmptyFields(shownGoals)}
                     missingClicks={missingGoalClicks}
                     missingAreaIds={missingGoalAreaIds}
-                    missingCount={goals === null ? 0 : stillMissing(missingGoalAreaIds, goals)}
+                    missingCount={shownGoals === null ? 0 : stillMissing(missingGoalAreaIds, shownGoals)}
                     saving={saving}
                     onGoalChange={updateGoal}
+                    onToggleGoal={toggleGoal}
                     onReset={canResetGoals ? () => setIsResetGoalsOpen(true) : null}
                     onBack={() => openTab('review')}
                     onSave={handleSave}

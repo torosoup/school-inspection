@@ -19,9 +19,9 @@
   border-left: 2px solid #a0adba;
 }
 
-.goalArrow {
-  color: #536273;
-  font-size: 28px;
+/* Text in the grey cells of the Goals tab, which can't be changed there */
+.muted {
+  color: #4a5768;
 }
 
 /* The warning above the table when Review or Finish was clicked too early.
