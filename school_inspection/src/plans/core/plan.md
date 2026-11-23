@@ -53,7 +53,6 @@ Map- [ ] **Review comparisons:** previous inspection, census data, or both; whic
 - [ ] **What counts as a significant change** in the review (e.g. more than ±20%)
 - [ ] **Connectivity:** how far we go (drafts and retry) without implementing offline support
 - [ ] **Threshold values** for analytics, e.g. what counts as too many learners per toilet
-- [ ] **Report approval:** stored somewhere or only verbal
 - [ ] **Chart library** (e.g. Recharts or Highcharts)
 - [ ] **Test and dummy data:** how much, which schools, and how it is labelled; follow-ups need inspections with action points (only 3 schools and 4 inspections exist today)
 - [ ] **Devices:** tablet as default (Android 1280×800), desktop as secondary, mobile out of scope. For now we only build for landscape (1280×800); portrait still needs its own layout
@@ -63,6 +62,7 @@ Map- [ ] **Review comparisons:** previous inspection, census data, or both; whic
 #### Decided
 - [x] **Form layout:** a table with one row per item (Present, Condition, Comments)
 - [x] **Form built from metadata or hard-coded:** hybrid. A mapping in the code defines each row's display name and which DHIS2 fields belong to it (present, condition, count). Field types and option sets (the 1–4 scale) are read from the API
+- [x] **Report approval:** head teachers don't use the app, so the inspector records in the report that the head teacher received it. The name and date are saved in the dataStore (`report-receipts`). The head teacher gets a copy with **Download PDF**
 
 ## Constraints
 - Must work on tablets and desktops. Inspectors don't have work phones.
@@ -114,6 +114,8 @@ All screens in the order they are used. Each one says which feature it belongs t
 - The report comes last, so it includes both the results and the action points, like the report did in the paper workflow.
 - The head teacher approves the report before the inspector leaves, so the school gets feedback on the day instead of waiting for it.
 
+**In the app:** the goals (action points) are set in the form's Goals tab before the inspection is finished. Finishing leads straight to the report, which shows the answers, the goals and the analytics together. So the dashboard comes after the goals, not before them as in the BPMN.
+
 #### 0. Home (core)
 - Where the app opens. Navigation only, so it's not in the BPMN
 - Upcoming planned inspections, each with a **Start** button that opens the inspection form
@@ -143,7 +145,7 @@ All screens in the order they are used. Each one says which feature it belongs t
 - Jump back to edit
 - **Submit** button at the bottom
 - Pop-up to confirm before sending: "Submit inspection? You can't edit it afterwards."
-- After sending: a success message that leads on to the dashboard, or a pop-up saying what went wrong, with the option to try again
+- After sending: a success message that leads on to the report, or a pop-up saying what went wrong, with the option to try again
 
 #### 5. Dashboard (analytics)
 - Inspector and head teacher go through the results together
@@ -154,8 +156,10 @@ All screens in the order they are used. Each one says which feature it belongs t
 - Stored per school, shown in the form at the next follow-up
 
 #### 7. Report and approval (analytics)
-- Summary of the results and the action points
-- Head teacher approves it before the inspector leaves
+- The answers, comments and goals, then the analytics: summary, progress on last goals, essential facilities, condition over time and the minimum standard
+- Opens straight after finishing the inspection, and later from **Report** in the Completed tab
+- The inspector records that the head teacher received it: name and date, saved in the dataStore
+- **Download PDF** gives the head teacher a copy
 
 ## Parked
 

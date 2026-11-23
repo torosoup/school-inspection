@@ -7,27 +7,35 @@ import {
   FlyoutMenu,
   MenuItem,
   Checkbox,
+  NoticeBox,
 } from "@dhis2/ui";
-import { Essential } from './components/essential/Essential';
-import { OverTimeCard } from './components/over_time/OverTimeChart';
-import { ThresholdCard } from './components/threshold/ThresholdChart';
+import { ResultCards } from './components/ResultCards';
+import { HeadTeacherReport } from './components/report/HeadTeacherReport';
 import { DISTRICT } from '../api/constants'
 import { useSchools } from '../api/schools'
 import { useInspections, latestCompleted, inspectionsForSchool } from '../api/inspections'
+import { useReportReceipts } from '../api/dataStore/reportReceipts'
+import { useGoals } from '../api/dataStore/goals'
+import { longDate } from '../inspection/dates'
 
 
+// The analytics for one school's latest completed inspection, with a banner that says
+// whether the head teacher has received its report.
 export function Analytics() {
 	const { schools, loading: schoolsLoading, error: schoolsError } = useSchools()
 	const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections()
+	const { getReceipt, loading: receiptsLoading, error: receiptsError } = useReportReceipts()
+	const { getGoals, loading: goalsLoading, error: goalsError } = useGoals()
 	const [schoolId, setSchoolId] = useState(null)
 	const [menuOpen, setMenuOpen] = useState(false)
 	const [onlyInspected, setOnlyInspected] = useState(true)
+	const [showReport, setShowReport] = useState(false)
 
-	const error = schoolsError || inspectionsError
+	const error = schoolsError || inspectionsError || receiptsError || goalsError
 	if (error) {
 		return <p>Could not load data: {error.message}</p>
 	}
-	if (schoolsLoading || inspectionsLoading) {
+	if (schoolsLoading || inspectionsLoading || receiptsLoading || goalsLoading) {
 		return <p>Loading...</p>
 	}
 
@@ -46,6 +54,38 @@ export function Analytics() {
 	const completedCount = inspectionsForSchool(inspections, school.id)
 		.filter((i) => i.status === 'COMPLETED')
 		.length
+
+	// Yellow until the head teacher has received the report, then green with who and when
+	function renderReportBanner() {
+		const receipt = getReceipt(lastInspection.id)
+		const openButton = (
+			<Button primary={!receipt} onClick={() => setShowReport(true)}>Open latest report</Button>
+		)
+		if (!receipt) {
+			return (
+				<NoticeBox warning title="The head teacher hasn't received the report yet">
+					<div className={classes.banner}>
+						<span>
+							Inspection of {longDate(lastInspection.date)}. Go through the report with the
+							head teacher and record that they received it.
+						</span>
+						{openButton}
+					</div>
+				</NoticeBox>
+			)
+		}
+		return (
+			<NoticeBox valid title={`Received by ${receipt.name}`}>
+				<div className={classes.banner}>
+					<span>
+						Inspection of {longDate(lastInspection.date)}. The head teacher received the report
+						on {longDate(receipt.date)}.
+					</span>
+					{openButton}
+				</div>
+			</NoticeBox>
+		)
+	}
 
 	return (
 		<>
@@ -78,7 +118,6 @@ export function Analytics() {
 					onChange={({ checked }) => setOnlyInspected(checked)}
 				/>
 			</div>
-			<Button>Create report for head teacher</Button>
 		</div>
 
 		<div className={classes.subtitle}>
@@ -87,9 +126,23 @@ export function Analytics() {
 			<span><b>Completed:</b> {completedCount}</span>
 		</div>
 
-		<Essential inspections={inspections} schoolId={school.id}/>
-		<OverTimeCard inspections={inspections} schoolId={school.id}/>
-		<ThresholdCard inspections={inspections} schoolId={school.id}/>
+		{/* The banner and the cards are about the school's latest completed inspection */}
+		{lastInspection ? (
+			<>
+				<div className={classes.reportBanner}>{renderReportBanner()}</div>
+				<ResultCards inspections={inspections} inspection={lastInspection} getGoals={getGoals}/>
+			</>
+		) : (
+			<p>No completed inspection for this school yet.</p>
+		)}
+
+		{showReport && (
+			<HeadTeacherReport
+				inspection={lastInspection}
+				schoolName={school.name}
+				onClose={() => setShowReport(false)}
+			/>
+		)}
 
 		</>
 	);

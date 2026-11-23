@@ -1,10 +1,12 @@
 import React, { useState } from "react";
-import { Button, colors, IconCheckmark24, IconCross24, IconWarningFilled16, NoticeBox } from "@dhis2/ui";
+import { Button, colors, IconCheckmark24, IconCross24, IconWarningFilled16, NoticeBox, Tag } from "@dhis2/ui";
 import { INSPECTION_STATUS } from "../../../api/constants";
+import { goalAsksForChange } from "../../../analytics/standards";
+import { AREAS } from "../InspectionForm/areas";
 import { InspectionList } from "./InspectionList";
-import { ReportModal } from "./ReportModal";
+import { HistoryModal } from "./HistoryModal";
 import { ScheduleInspectionModal } from "../../../scheduleInspection/ScheduleInspectionModal";
-import { addMonths, daysFromToday, longDate, timeAgo } from "../../dates";
+import { addMonths, daysFromToday, longDate, niceDate, timeAgo } from "../../dates";
 import listClasses from "./InspectionList.module.css";
 import classes from "./UpcomingTab.module.css";
 
@@ -14,11 +16,19 @@ const FOLLOW_UP_MONTHS = 6;
 const WARN_DAYS = 30;
 
 // Completed inspections, one row per school: its newest inspection, how long ago it was,
-// and whether a follow-up visit is planned. View opens the report, with all the school's
-// inspections in a timeline on the left.
+// and whether a follow-up visit is planned. View shows the answers, with all the school's
+// inspections in a timeline on the left. Report opens the report for the head teacher.
 // rows are all completed inspections, sorted newest first.
-export function CompletedTab({ rows, inspections, getGoals, getComments, onFollowUpPlanned }) {
-  // The row whose report is open, or null
+export function CompletedTab({
+  rows,
+  inspections,
+  getGoals,
+  getComments,
+  getReceipt,
+  onFollowUpPlanned,
+  onOpenReport,
+}) {
+  // The row opened with View, or null
   const [viewingRow, setViewingRow] = useState(null);
   // The row a follow-up is being planned for, or null
   const [planningRow, setPlanningRow] = useState(null);
@@ -32,9 +42,11 @@ export function CompletedTab({ rows, inspections, getGoals, getComments, onFollo
     return rows.filter((row) => row.inspection.schoolId === schoolId);
   }
 
-  // Goals are the reason for a follow-up. Without them, none is needed.
-  function hasGoals(row) {
-    return getGoals(row.id) !== null;
+  // Goals that ask for a change are the reason for a follow-up. The Goals tab starts as a copy
+  // of the answers, so goals that only keep things as they were don't count.
+  function hasGoalsToReach(row) {
+    const goals = getGoals(row.id);
+    return goals !== null && AREAS.some((area) => goalAsksForChange(area, row.inspection.values, goals));
   }
 
   // A follow-up visit for the same school, planned or started after this inspection
@@ -55,7 +67,7 @@ export function CompletedTab({ rows, inspections, getGoals, getComments, onFollo
   // Days left to plan a needed follow-up, or null when none is needed.
   // Every row is a school's newest inspection, the only one that can still get a follow-up.
   function daysLeft(row) {
-    if (!hasGoals(row) || hasFollowUpPlanned(row)) {
+    if (!hasGoalsToReach(row) || hasFollowUpPlanned(row)) {
       return null;
     }
     return daysFromToday(deadline(row));
@@ -78,11 +90,12 @@ export function CompletedTab({ rows, inspections, getGoals, getComments, onFollo
     return left !== null && left >= 0;
   }
 
-  // View, and Plan follow-up furthest right
+  // View, Report, and Plan follow-up furthest right
   function renderActions(row) {
     return (
       <span className={listClasses.actions}>
         <Button onClick={() => setViewingRow(row)}>View</Button>
+        <Button onClick={() => onOpenReport(row)}>Report</Button>
         {canPlanFollowUp(row) && (
           <Button primary onClick={() => setPlanningRow(row)}>
             Plan follow-up
@@ -128,7 +141,7 @@ export function CompletedTab({ rows, inspections, getGoals, getComments, onFollo
             </span>
           );
         }
-        if (hasGoals(row)) {
+        if (hasGoalsToReach(row)) {
           return (
             <span className={listClasses.followUpIcon} role="img" aria-label="No">
               <IconCross24 color={colors.grey900} />
@@ -139,6 +152,22 @@ export function CompletedTab({ rows, inspections, getGoals, getComments, onFollo
           <span className={listClasses.followUpIcon} role="img" aria-label="Not needed">
             –
           </span>
+        );
+      },
+    },
+    {
+      key: "received",
+      label: "Received by head teacher",
+      // Green with the name and date once received, grey until then
+      render: (row) => {
+        const receipt = getReceipt(row.id);
+        if (!receipt) {
+          return <Tag>Not yet</Tag>;
+        }
+        return (
+          <Tag positive>
+            ✓ {receipt.name} · {niceDate(receipt.date)}
+          </Tag>
         );
       },
     },
@@ -172,7 +201,7 @@ export function CompletedTab({ rows, inspections, getGoals, getComments, onFollo
       <InspectionList rows={schoolRows} dataColumns={columns} renderActions={renderActions} />
 
       {viewingRow && (
-        <ReportModal
+        <HistoryModal
           schoolName={viewingRow.school}
           rows={schoolHistory(viewingRow.inspection.schoolId)}
           startRow={viewingRow}

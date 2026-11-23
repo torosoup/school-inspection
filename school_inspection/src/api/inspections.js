@@ -80,10 +80,10 @@ export function useInspections() {
   const events = data?.events?.events ?? data?.events?.instances ?? [];
   const inspections = events.map((event) => toInspection(event, getType));
 
-  // Reloads the types too, so a newly planned follow-up isn't shown as routine
+  // Reloads the types too, so a newly planned follow-up isn't shown as routine.
+  // Returns a promise, so callers can wait until both are loaded.
   function refetchAll() {
-    refetch();
-    refetchTypes();
+    return Promise.all([refetch(), refetchTypes()]);
   }
 
   return { inspections, loading: loading || typesLoading, error, refetch: refetchAll };
@@ -99,6 +99,13 @@ export function inspectionsForSchool(inspections, schoolId) {
 export function latestCompleted(inspections, schoolId) {
   return inspectionsForSchool(inspections, schoolId)
     .filter((i) => i.status === "COMPLETED")
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+}
+
+// The school's completed inspection before this one, or undefined
+export function previousCompleted(inspections, inspection) {
+  return inspectionsForSchool(inspections, inspection.schoolId)
+    .filter((i) => i.status === "COMPLETED" && i.id !== inspection.id && i.date <= inspection.date)
     .sort((a, b) => b.date.localeCompare(a.date))[0];
 }
 
