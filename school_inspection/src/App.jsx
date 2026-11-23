@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import classes from "./App.module.css";
-import "./christmas.css";
 import Snowflake from "react-snowfall";
 
 import { VisitPlanner } from "./visitplanner/VisitPlanner";
@@ -36,7 +35,7 @@ function MyApp() {
   }
 
   return (
-    <div className={`${classes.container}${christmasMode ? " christmas-mode" : ""}`}>
+    <div className={christmasMode ? `${classes.container} ${classes.christmas}` : classes.container}>
       {christmasMode && <Snowflake 
       color="#ffffff"
       snowflakeCount={50}

@@ -129,6 +129,29 @@
   font-size: 1.5rem;
 }
 
+.christmas .sidebar {
+  background-color: #D8CCB5;
+}
+
+.christmas .navigation [data-test="dhis2-uicore-menuitem"] {
+  background-color: #D8CCB5 !important;
+}
+
+.christmas .content {
+  position: relative;
+  isolation: isolate;
+}
+
+.christmas .content::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("./imgs/christmas-content-bg-2.jpeg") top center / 100% auto repeat-y;
+  opacity: 0.15;
+  pointer-events: none;
+}
+
 @media (max-width: 600px) {
   .sidebar {
     flex-basis: 152px;
