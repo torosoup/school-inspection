@@ -5,6 +5,7 @@ import { AREAS } from './areas'
 import { ConditionInput, PresenceInput } from './AreaInputs'
 import { conditionText, presenceText } from './conditionText'
 import { fieldsLeftText } from './validation'
+import { longDate } from '../../dates'
 import classes from './FormTabs.module.css'
 
 // The light grey for cells that can't be changed here (DHIS2's grey200, as on the Review tab)
@@ -12,6 +13,9 @@ const GREY = { backgroundColor: '#f3f5f7' }
 
 // Goals have the same shape as values: { [data element id]: value }
 // All areas are shown on one page, so the inspector scrolls instead of paging.
+// followUp is null for a full inspection. In a follow-up it's { checkedAreas, lastKnownDate, fromRoutine }:
+// the checked areas come first, then the others under "Not covered in this follow-up",
+// with their last known answers in values.
 // goalAreaIds are the areas whose "New goal" switch is on. Only those goals can be changed;
 // the others are the same as this inspection and are shown as grey text.
 // hasWrongGoals (red fields) locks Save. emptyGoalFields is how many are left.
@@ -19,6 +23,7 @@ const GREY = { backgroundColor: '#f3f5f7' }
 // that were empty at that click, and missingCount is how many of them are still empty (see InspectionForm).
 export function GoalsTab({
     values,
+    followUp,
     comments,
     goals,
     goalAreaIds,
@@ -50,6 +55,26 @@ export function GoalsTab({
 
     function isNewGoal(area) {
         return goalAreaIds.includes(area.id)
+    }
+
+    // In a follow-up, the checked areas first and then the ones it didn't cover
+    const notCoveredAreas = followUp ? AREAS.filter((area) => !followUp.checkedAreas.includes(area)) : []
+    const rows = followUp ? [...followUp.checkedAreas, ...notCoveredAreas] : AREAS
+
+    // The heading above the first area the follow-up didn't cover
+    function rowHeading(area) {
+        if (area !== notCoveredAreas[0]) {
+            return null
+        }
+        const source = followUp.fromRoutine ? 'the routine inspection' : 'the inspection'
+        return (
+            <div className={classes.groupHeading}>
+                <h2 className={classes.groupTitle}>Not covered in this follow-up ({notCoveredAreas.length})</h2>
+                <span className={classes.muted}>
+                    Last known answers, from {source} on {longDate(followUp.lastKnownDate)}
+                </span>
+            </div>
+        )
     }
 
     // A new goal's cells are white, the others grey
@@ -152,11 +177,12 @@ export function GoalsTab({
             <div className={`${classes.list} ${classes.comparison}`}>
                 <Table
                     columns={goalColumns}
-                    rows={AREAS}
+                    rows={rows}
                     rowKey={(area) => area.id}
+                    rowHeading={followUp ? rowHeading : undefined}
                     emptyMessage="No inspection areas to set goals for."
                     columnGroups={[
-                        { key: 'current-group', label: 'This Inspection', colSpan: 4 },
+                        { key: 'current-group', label: followUp ? 'This Follow-up' : 'This Inspection', colSpan: 4 },
                         { key: 'goals-group', label: 'Goals', colSpan: 3, className: classes.separator },
                     ]}
                 />

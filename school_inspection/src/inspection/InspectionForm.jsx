@@ -76,6 +76,13 @@ export function InspectionForm({ inspection, onCancel, onFinish, onOpenReport })
         ...presenceValues(lastRoutine?.values ?? {}),
         ...presenceValues(previousInspection?.values ?? {}),
     }
+    // The newest known answers for every area, for the Goals tab of a follow-up:
+    // the last routine inspection's, updated with the previous inspection's
+    const lastKnown = {
+        values: { ...(lastRoutine?.values ?? {}), ...(previousInspection?.values ?? {}) },
+        date: lastRoutine?.date ?? previousInspection?.date,
+        fromRoutine: Boolean(lastRoutine),
+    }
 
     // Saves the answers on the DHIS2 event, and the comments and goals in the dataStore.
     // If a save fails, the promise never finishes and saveError says what went wrong.
@@ -99,6 +106,7 @@ export function InspectionForm({ inspection, onCancel, onFinish, onOpenReport })
             previousDate={previousInspection?.date}
             previousGoals={previousInspection ? getGoals(previousInspection.id) : null}
             startPresence={startPresence}
+            lastKnown={lastKnown}
             initialComments={getComments(inspection.id)}
             previousComments={previousInspection ? getComments(previousInspection.id) : {}}
             initialGoals={getGoals(inspection.id)}
@@ -149,6 +157,18 @@ function combineGoals(values, ownGoals, goalAreaIds) {
     return result
 }
 
+// What a follow-up's goals start from and are compared with: this follow-up's answers for
+// the areas it checked, and the last known answers for the areas it didn't cover
+function followUpGoalBase(values, lastKnownValues, checkedAreas) {
+    const result = { ...lastKnownValues }
+    checkedAreas.forEach((area) => {
+        areaFields(area).forEach((field) => {
+            result[field] = values[field]
+        })
+    })
+    return result
+}
+
 // How many fields of these areas are still empty
 function countEmptyFields(values, areas) {
     return areas.filter((area) => hasEmptyField(area, values)).length
@@ -182,6 +202,7 @@ function InspectionFormContent({
     previousDate,
     previousGoals,
     startPresence,
+    lastKnown,
     initialComments,
     previousComments,
     initialGoals,
@@ -236,8 +257,19 @@ function InspectionFormContent({
     const [missingAreaIds, setMissingAreaIds] = useState([])
     const [missingGoalAreaIds, setMissingGoalAreaIds] = useState([])
 
-    // The goals as they are shown and saved, or null before the Goals tab is opened
-    const shownGoals = goals === null ? null : combineGoals(values, goals, goalAreaIds)
+    // What the goals start from and are compared with: this inspection's answers.
+    // A follow-up's Goals tab also has the areas it didn't cover, with their last known answers.
+    const goalBase = isShortForm ? followUpGoalBase(values, lastKnown.values, inspectedAreas) : values
+
+    // The goals as they are shown, or null before the Goals tab is opened
+    const shownGoals = goals === null ? null : combineGoals(goalBase, goals, goalAreaIds)
+
+    // The areas whose goals are checked and saved. A follow-up only saves goals for the areas
+    // it checked, and for the others whose switch is on.
+    const goalAreas = isShortForm
+        ? AREAS.filter((area) => inspectedAreas.includes(area) || goalAreaIds.includes(area.id))
+        : AREAS
+    const goalsToSave = shownGoals === null ? null : valuesForAreas(shownGoals, goalAreas)
 
     // Reset is only offered when it would change something
     const canResetInspection = !sameValues(values, startValues())
@@ -247,7 +279,7 @@ function InspectionFormContent({
     // Invalid (empty or wrong) stops Review and Finish. Only wrong values block Save.
     // A follow-up only checks its goal areas, so the other areas don't count.
     const hasInvalidAreas = inspectedAreas.some((area) => isInvalid(area, values))
-    const hasInvalidGoals = shownGoals !== null && AREAS.some((area) => isInvalid(area, shownGoals))
+    const hasInvalidGoals = shownGoals !== null && goalAreas.some((area) => isInvalid(area, shownGoals))
 
     // The ids of these areas that are empty now
     function emptyAreaIds(answers, areas) {
@@ -285,7 +317,7 @@ function InspectionFormContent({
             return
         }
         if (tab === 'goals' && goals === null) {
-            setGoals({ ...values })
+            setGoals({ ...goalBase })
         }
         setActiveTab(tab)
     }
@@ -312,7 +344,7 @@ function InspectionFormContent({
         if (on) {
             const sameAsNow = {}
             areaFields(area).forEach((field) => {
-                sameAsNow[field] = values[field]
+                sameAsNow[field] = goalBase[field]
             })
             setGoals((prev) => ({ ...prev, ...sameAsNow }))
             setGoalAreaIds((prev) => [...prev, area.id])
@@ -335,7 +367,7 @@ function InspectionFormContent({
     // Every switch is turned off.
     function resetGoals() {
         setHasUnsavedChanges(true)
-        setGoals({ ...values })
+        setGoals({ ...goalBase })
         setGoalAreaIds([])
         setMissingGoalClicks(0)
         setMissingGoalAreaIds([])
@@ -345,7 +377,7 @@ function InspectionFormContent({
     // Saves a draft. It shows under Unfinished in the overview.
     // A follow-up only saves the answers for the areas it checks, not the filled-in ones for the rest.
     async function handleSave() {
-        await onSave('ACTIVE', valuesForAreas(values, inspectedAreas), comments, shownGoals)
+        await onSave('ACTIVE', valuesForAreas(values, inspectedAreas), comments, goalsToSave)
         setHasUnsavedChanges(false)
     }
 
@@ -363,10 +395,10 @@ function InspectionFormContent({
     async function handleFinish() {
         if (hasInvalidGoals) {
             setMissingGoalClicks((count) => count + 1)
-            setMissingGoalAreaIds(emptyAreaIds(shownGoals, AREAS))
+            setMissingGoalAreaIds(emptyAreaIds(shownGoals, goalAreas))
             return
         }
-        await onSave('COMPLETED', valuesForAreas(values, inspectedAreas), comments, shownGoals)
+        await onSave('COMPLETED', valuesForAreas(values, inspectedAreas), comments, goalsToSave)
         setHasUnsavedChanges(false)
         setIsFinishedModalOpen(true)
     }
@@ -455,12 +487,17 @@ function InspectionFormContent({
             )}
             {activeTab === 'goals' && (
                 <GoalsTab
-                    values={values}
+                    values={goalBase}
+                    followUp={
+                        isShortForm
+                            ? { checkedAreas: inspectedAreas, lastKnownDate: lastKnown.date, fromRoutine: lastKnown.fromRoutine }
+                            : null
+                    }
                     comments={comments}
                     goals={shownGoals}
                     goalAreaIds={goalAreaIds}
-                    hasWrongGoals={shownGoals !== null && hasWrongValues(shownGoals, AREAS)}
-                    emptyGoalFields={shownGoals === null ? 0 : countEmptyFields(shownGoals, AREAS)}
+                    hasWrongGoals={shownGoals !== null && hasWrongValues(shownGoals, goalAreas)}
+                    emptyGoalFields={shownGoals === null ? 0 : countEmptyFields(shownGoals, goalAreas)}
                     missingClicks={missingGoalClicks}
                     missingAreaIds={missingGoalAreaIds}
                     missingCount={shownGoals === null ? 0 : stillMissing(missingGoalAreaIds, shownGoals)}

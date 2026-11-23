@@ -32,6 +32,20 @@
   white-space: nowrap;
 }
 
+/* "Not covered in this follow-up" on a follow-up's Goals tab, with its note under it */
+.groupHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
 /* Text in the grey cells of the Goals tab, which can't be changed there */
 .muted {
   color: #4a5768;
