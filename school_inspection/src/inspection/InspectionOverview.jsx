@@ -9,7 +9,7 @@ import { useInspections } from "../api/inspections";
 import { useSchools } from "../api/schools";
 import { useComments } from "../api/dataStore/comments";
 import { useGoals } from "../api/dataStore/goals";
-import { useReports } from "../api/dataStore/reports";
+import { useReportReceipts } from "../api/dataStore/reportReceipts";
 import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
 import { INSPECTION_STATUS } from "../api/constants";
 import { StartModal } from "./components/InspectionOverview/StartModal";
@@ -19,7 +19,7 @@ export function InspectionOverview({ activePageHandler }) {
   const { schools, loading: schoolsLoading, error: schoolsError } = useSchools();
   const { getComments, removeComments, loading: commentsLoading, error: commentsError, saveError: commentsSaveError } = useComments();
   const { getGoals, removeGoals, loading: goalsLoading, error: goalsError, saveError: goalsSaveError } = useGoals();
-  const { getReport, loading: reportsLoading, error: reportsError } = useReports();
+  const { getReceipt, loading: receiptsLoading, error: receiptsError } = useReportReceipts();
   const { deleteInspections, deleteError } = useDeleteInspections();
   const { clearAnswers, clearError } = useClearAnswers();
   const [activeTab, setActiveTab] = useState("upcoming");
@@ -47,8 +47,8 @@ export function InspectionOverview({ activePageHandler }) {
   const clearFailed = clearError || commentsSaveError || goalsSaveError;
 
   // Comments and goals must be loaded before Clear answers, or removing them would save an empty list
-  const error = schoolsError || inspectionsError || commentsError || goalsError || reportsError;
-  const loading = schoolsLoading || inspectionsLoading || commentsLoading || goalsLoading || reportsLoading;
+  const error = schoolsError || inspectionsError || commentsError || goalsError || receiptsError;
+  const loading = schoolsLoading || inspectionsLoading || commentsLoading || goalsLoading || receiptsLoading;
 
   if (error) {
     return <p>Could not load data: {error.message}</p>
@@ -138,7 +138,7 @@ export function InspectionOverview({ activePageHandler }) {
           inspections={inspections}
           getGoals={getGoals}
           getComments={getComments}
-          getReport={getReport}
+          getReceipt={getReceipt}
           onFollowUpPlanned={refetchInspections}
           onReviewResults={(row) => activePageHandler("Analytics", row.inspection)}
         />

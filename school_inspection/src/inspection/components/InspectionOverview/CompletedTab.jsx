@@ -1,11 +1,10 @@
 import React, { useState } from "react";
 import { Button, colors, IconCheckmark24, IconCross24, IconWarningFilled16, NoticeBox, Tag } from "@dhis2/ui";
 import { INSPECTION_STATUS } from "../../../api/constants";
-import { REPORT_STATUS, REPORT_STATUS_LABELS } from "../../../api/dataStore/reports";
 import { InspectionList } from "./InspectionList";
 import { ReportModal } from "./ReportModal";
 import { ScheduleInspectionModal } from "../../../scheduleInspection/ScheduleInspectionModal";
-import { addMonths, daysFromToday, longDate, timeAgo } from "../../dates";
+import { addMonths, daysFromToday, longDate, niceDate, timeAgo } from "../../dates";
 import listClasses from "./InspectionList.module.css";
 import classes from "./UpcomingTab.module.css";
 
@@ -24,7 +23,7 @@ export function CompletedTab({
   inspections,
   getGoals,
   getComments,
-  getReport,
+  getReceipt,
   onFollowUpPlanned,
   onReviewResults,
 }) {
@@ -154,14 +153,17 @@ export function CompletedTab({
       },
     },
     {
-      key: "report",
-      label: "Report",
-      // Grey until sent, blue while waiting, green when approved
+      key: "received",
+      label: "Received by head teacher",
+      // Green with the name and date once received, grey until then
       render: (row) => {
-        const status = getReport(row.id).status;
+        const receipt = getReceipt(row.id);
+        if (!receipt) {
+          return <Tag>Not yet</Tag>;
+        }
         return (
-          <Tag neutral={status === REPORT_STATUS.WAITING} positive={status === REPORT_STATUS.APPROVED}>
-            {REPORT_STATUS_LABELS[status]}
+          <Tag positive>
+            ✓ {receipt.name} · {niceDate(receipt.date)}
           </Tag>
         );
       },
