@@ -23,7 +23,6 @@ function MyApp() {
   });
 
   useEffect(() => {
-    document.documentElement.classList.remove("christmas-mode");
     try {
       window.localStorage.setItem("christmas-mode", String(christmasMode));
     } catch {
