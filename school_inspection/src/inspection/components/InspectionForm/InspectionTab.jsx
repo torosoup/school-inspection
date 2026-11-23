@@ -4,21 +4,28 @@ import { Filter } from '../shared/Filter'
 import { Table } from '../shared/Table'
 import { TablePagination } from '../shared/TablePagination'
 import { Toolbar } from '../shared/Toolbar'
-import { AREAS } from './areas'
+import { niceDate } from '../../dates'
+import { AREAS, hasData } from './areas'
 import { ConditionInput, PresenceInput } from './AreaInputs'
 import { PAGE_SIZE } from './constants'
+import { fieldsLeftText } from './validation'
 import classes from './FormTabs.module.css'
 
 const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
 
+// previousValues and previousDate are from the school's last completed inspection, or {} and undefined.
+// hasInvalidAreas locks Review. hasWrongValues (red fields) also locks Save. emptyFields is how many are left.
 export function InspectionTab({
     values,
+    previousValues,
+    previousDate,
     comments,
     hasInvalidAreas,
+    hasWrongValues,
+    emptyFields,
     saving,
     onValueChange,
     onCommentChange,
-    onCopyPrevious,
     onCancel,
     onSave,
     onReview,
@@ -31,13 +38,29 @@ export function InspectionTab({
     const page = Math.min(requestedPage, pageCount)
     const pageAreas = visibleAreas.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
+    const sameText = previousDate ? `Same as ${niceDate(previousDate)}` : ''
+
+    // True while the Yes/No or count is the same as at the last inspection.
+    // Compared as text, since a count typed in the form can be "4" while DHIS2 gives 4.
+    function isSameAsBefore(area) {
+        const id = area.available ?? area.count
+        return hasData(area, previousValues) && String(values[id]) === String(previousValues[id])
+    }
+
     const columns = [
         { key: 'name', label: 'Area' },
         {
             key: 'presence',
             label: 'Present/ Count',
-            width: '120px',
-            render: (area) => <PresenceInput area={area} values={values} onChange={onValueChange} />,
+            width: '140px',
+            render: (area) => (
+                <span className={classes.presence}>
+                    <PresenceInput area={area} values={values} onChange={onValueChange} />
+                    {isSameAsBefore(area) && (
+                        <span className={classes.star} role="img" aria-label={sameText} title={sameText}>*</span>
+                    )}
+                </span>
+            ),
         },
         {
             key: 'condition',
@@ -74,11 +97,6 @@ export function InspectionTab({
                             setRequestedPage(1)
                         }}
                     />
-                    {onCopyPrevious && (
-                        <Button small onClick={onCopyPrevious}>
-                            Copy answers from last inspection
-                        </Button>
-                    )}
                 </Toolbar>
                 <Table
                     columns={columns}
@@ -86,6 +104,9 @@ export function InspectionTab({
                     rowKey={(area) => area.id}
                     emptyMessage="No inspection areas to show."
                 />
+                {previousDate && (
+                    <p className={classes.footnote}>* Same as the inspection on {niceDate(previousDate)}</p>
+                )}
                 <TablePagination
                     page={page}
                     pageCount={pageCount}
@@ -98,12 +119,15 @@ export function InspectionTab({
             <div className={classes.footer}>
                 <ButtonStrip>
                     <Button destructive secondary onClick={onCancel}>Cancel</Button>
-                    <Button disabled={hasInvalidAreas || saving} onClick={onSave}>{saving ? 'Saving...' : 'Save'}</Button>
+                    <Button disabled={hasWrongValues || saving} onClick={onSave}>{saving ? 'Saving...' : 'Save'}</Button>
                     <Button primary disabled={hasInvalidAreas} onClick={onReview}>Review</Button>
                 </ButtonStrip>
             </div>
-            {hasInvalidAreas && (
+            {hasWrongValues && (
                 <p className={classes.hint}>Fix the fields marked in red to continue.</p>
+            )}
+            {!hasWrongValues && emptyFields > 0 && (
+                <p className={classes.leftHint}>{fieldsLeftText(emptyFields)}</p>
             )}
         </>
     )

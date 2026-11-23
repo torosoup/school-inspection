@@ -40,7 +40,10 @@ export function ConditionInput({ area, values, onChange }) {
     const present = isPresent(area, values)
 
     if (area.cleanCount) {
-        const error = present ? conditionCountError(values[area.cleanCount], values[area.count]) : undefined
+        // An empty field isn't an error yet, only a wrong value is
+        const clean = values[area.cleanCount]
+        const isEmpty = clean === undefined || clean === ''
+        const error = present && !isEmpty ? conditionCountError(clean, values[area.count]) : undefined
         return (
             <InputField
                 dense
@@ -60,16 +63,16 @@ export function ConditionInput({ area, values, onChange }) {
 
     if (area.condition) {
         const value = values[area.condition]
-        // A present area must have a condition
-        const isMissing = present && !isValidCondition(value)
+        // An empty condition isn't an error yet. A value DHIS2 allows but the form doesn't (like 5) is.
+        const isWrong = present && value !== undefined && !isValidCondition(value)
         // The dropdown works with text, and DHIS2 stores numbers
         return (
             <SingleSelectField
                 dense
                 disabled={!present}
                 selected={present && isValidCondition(value) ? String(value) : ''}
-                error={isMissing}
-                validationText={isMissing ? CONDITION_ERROR : undefined}
+                error={isWrong}
+                validationText={isWrong ? CONDITION_ERROR : undefined}
                 onChange={({ selected }) => onChange(area.condition, Number(selected))}
             >
                 {Object.entries(CONDITION_LABELS).map(([number, label]) => (

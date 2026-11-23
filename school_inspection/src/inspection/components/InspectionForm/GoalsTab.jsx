@@ -6,10 +6,24 @@ import { AREAS } from './areas'
 import { ConditionInput, PresenceInput } from './AreaInputs'
 import { PAGE_SIZE } from './constants'
 import { conditionText, presenceText } from './conditionText'
+import { fieldsLeftText } from './validation'
 import classes from './FormTabs.module.css'
 
 // Goals have the same shape as values: { [data element id]: value }
-export function GoalsTab({ values, comments, goals, hasInvalidGoals, saving, onGoalChange, onBack, onSave, onFinish }) {
+// hasInvalidGoals locks Finish. hasWrongGoals (red fields) also locks Save. emptyGoalFields is how many are left.
+export function GoalsTab({
+    values,
+    comments,
+    goals,
+    hasInvalidGoals,
+    hasWrongGoals,
+    emptyGoalFields,
+    saving,
+    onGoalChange,
+    onBack,
+    onSave,
+    onFinish,
+}) {
     const [requestedPage, setRequestedPage] = useState(1)
 
     const pageCount = Math.max(1, Math.ceil(AREAS.length / PAGE_SIZE))
@@ -90,12 +104,15 @@ export function GoalsTab({ values, comments, goals, hasInvalidGoals, saving, onG
             <div className={`${classes.footer} ${classes.goalsFooter}`}>
                 <div className={classes.goalsActions}>
                     <Button secondary onClick={onBack}>Back to Review</Button>
-                    <Button disabled={hasInvalidGoals || saving} onClick={onSave}>{saving ? 'Saving...' : 'Save'}</Button>
+                    <Button disabled={hasWrongGoals || saving} onClick={onSave}>{saving ? 'Saving...' : 'Save'}</Button>
                     <Button primary disabled={hasInvalidGoals || saving} onClick={onFinish}>Finish inspection</Button>
                 </div>
             </div>
-            {hasInvalidGoals && (
+            {hasWrongGoals && (
                 <p className={classes.hint}>Fix the goals marked in red to continue.</p>
+            )}
+            {!hasWrongGoals && emptyGoalFields > 0 && (
+                <p className={classes.leftHint}>{fieldsLeftText(emptyGoalFields)}</p>
             )}
         </>
     )

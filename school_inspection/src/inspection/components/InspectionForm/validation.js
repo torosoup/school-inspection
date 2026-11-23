@@ -8,6 +8,11 @@ export function isValidCount(count) {
     return /^\d+$/.test(String(count)) && Number(count) <= MAX_COUNT
 }
 
+// The hint under the form while some fields are still empty
+export function fieldsLeftText(count) {
+    return count === 1 ? '1 field left to fill in' : `${count} fields left to fill in`
+}
+
 // A condition count (like clean classrooms) must be a valid count and not more than the total.
 // Returns the error message, or undefined when the value is fine.
 export function conditionCountError(condition, total) {

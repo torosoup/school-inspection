@@ -45,3 +45,16 @@ export function valuesToSave(values) {
 export function hasData(area, values) {
     return values[area.available ?? area.count] !== undefined
 }
+
+// Only the answers that rarely change: whether each area is there (Yes/No), or how many there are.
+// A new inspection starts with these from the last one, so the inspector doesn't have to recount.
+export function presenceValues(values) {
+    const result = {}
+    AREAS.forEach((area) => {
+        const id = area.available ?? area.count
+        if (values[id] !== undefined) {
+            result[id] = values[id]
+        }
+    })
+    return result
+}
