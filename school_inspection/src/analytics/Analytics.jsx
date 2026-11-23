@@ -110,9 +110,16 @@ export function Analytics({ inspection, onBack }) {
 			<span><b>Completed:</b> {completedCount}</span>
 		</div>
 
-		<Essential inspections={inspections} schoolId={school.id}/>
-		<OverTimeCard inspections={inspections} schoolId={school.id}/>
-		<ThresholdCard inspections={inspections} schoolId={school.id}/>
+		{/* The cards show the school's latest completed inspection */}
+		{lastInspection ? (
+			<>
+				<Essential inspection={lastInspection}/>
+				<OverTimeCard inspections={inspections} inspection={lastInspection}/>
+				<ThresholdCard inspection={lastInspection}/>
+			</>
+		) : (
+			<p>No completed inspection for this school yet.</p>
+		)}
 
 		{showReport && (
 			<HeadTeacherReport

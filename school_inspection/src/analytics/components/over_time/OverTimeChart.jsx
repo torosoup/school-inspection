@@ -71,13 +71,17 @@ function Chart({ data, items, minimum = 3 }) {
     )
 }
 
-export function OverTimeCard({ inspections, schoolId }) {
+// inspection is the completed inspection to show. The chart stops at its date,
+// so an older inspection shows the history as it was then.
+export function OverTimeCard({ inspections, inspection }) {
     const [items, setItems] = useState([ITEMS[0].id])
 
-    // Recalculated whenever the school or the picked item changes
+    const untilThisInspection = inspections.filter((i) => i.date <= inspection.date)
+
+    // Recalculated whenever the inspection or the picked item changes
     // Each element will have this structure: {date:"", conditionIDs:""++}
-    const data = conditionsHistory(inspections, schoolId, items)
-    const invalid = invalidConditions(inspections, schoolId, items)
+    const data = conditionsHistory(untilThisInspection, inspection.schoolId, items)
+    const invalid = invalidConditions(untilThisInspection, inspection.schoolId, items)
 
     return (
         <div className={classes.container}>
