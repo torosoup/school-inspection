@@ -7,16 +7,23 @@
 }
 
 .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: calc(100vh - 48px);
   flex: 0 0 220px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
   border-right: 1px solid #d5dce2;
   background: #ffffff;
 }
+
 
 .navigation {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 16px 12px;
 }
 
 .navigationItem {
@@ -46,6 +53,70 @@
   outline-offset: -4px;
 }
 
+.christmasToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 16px 14px;
+  border-top: 1px solid #d5dce2;
+  color: #4b5966;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.christmasToggleInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.christmasToggleLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toggleTrack {
+  position: relative;
+  flex: 0 0 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: #aab4bd;
+  transition: background-color 150ms ease;
+}
+
+.toggleTrack::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+  transition: transform 150ms ease;
+}
+
+.christmasToggleInput:checked + .christmasToggleLabel + .toggleTrack {
+  background: #1d5e8a;
+}
+
+.christmasToggleInput:checked + .christmasToggleLabel + .toggleTrack::after {
+  transform: translateX(16px);
+}
+
+.christmasToggleInput:focus-visible + .christmasToggleLabel + .toggleTrack {
+  outline: 2px solid #1d5e8a;
+  outline-offset: 3px;
+}
+
 .content {
   flex: 1;
   min-width: 0;
@@ -56,6 +127,37 @@
 .content h1 {
   margin: 0;
   font-size: 1.5rem;
+}
+
+.christmas .sidebar {
+  background-color: #D8CCB5;
+}
+
+.christmas .navigation [data-test="dhis2-uicore-menuitem"] {
+  background-color: #D8CCB5 !important;
+}
+
+.christmas .navigation [data-test="dhis2-uicore-menuitem"]:hover {
+  background-color: #c8bda7 !important;
+}
+
+.christmas .navigation [data-test="dhis2-uicore-menuitem"]:global(.active) {
+  background-color: #C9B99C !important;
+}
+
+.christmas .content {
+  position: relative;
+  isolation: isolate;
+}
+
+.christmas .content::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("./imgs/christmas-content-bg-2.jpeg") top center / 100% auto repeat-y;
+  opacity: 0.15;
+  pointer-events: none;
 }
 
 @media (max-width: 600px) {
