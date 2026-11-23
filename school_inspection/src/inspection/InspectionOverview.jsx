@@ -9,20 +9,27 @@ import { useInspections } from "../api/inspections";
 import { useSchools } from "../api/schools";
 import { useComments } from "../api/dataStore/comments";
 import { useGoals } from "../api/dataStore/goals";
+import { useReportReceipts } from "../api/dataStore/reportReceipts";
 import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
 import { INSPECTION_STATUS } from "../api/constants";
 import { StartModal } from "./components/InspectionOverview/StartModal";
+import { HeadTeacherReport } from "../analytics/components/report/HeadTeacherReport";
 
-export function InspectionOverview({ activePageHandler }) {
+// openReportFor is the id of an inspection that was just finished. Its report opens straight away,
+// over the Completed tab, so closing it shows the new row.
+export function InspectionOverview({ activePageHandler, openReportFor }) {
   const { inspections, loading: inspectionsLoading, error: inspectionsError, refetch: refetchInspections } = useInspections();
   const { schools, loading: schoolsLoading, error: schoolsError } = useSchools();
   const { getComments, removeComments, loading: commentsLoading, error: commentsError, saveError: commentsSaveError } = useComments();
   const { getGoals, removeGoals, loading: goalsLoading, error: goalsError, saveError: goalsSaveError } = useGoals();
+  const { getReceipt, loading: receiptsLoading, error: receiptsError } = useReportReceipts();
   const { deleteInspections, deleteError } = useDeleteInspections();
   const { clearAnswers, clearError } = useClearAnswers();
-  const [activeTab, setActiveTab] = useState("upcoming");
+  const [activeTab, setActiveTab] = useState(openReportFor ? "completed" : "upcoming");
   // The upcoming row whose Start was clicked, waiting for the inspector to confirm, or null
   const [startingRow, setStartingRow] = useState(null);
+  // The id of the inspection whose head teacher report is open, or null
+  const [reportId, setReportId] = useState(openReportFor ?? null);
 
   // Deletes on DHIS2, then loads the list again so the deleted rows disappear.
   // If the delete fails, the promise never finishes and deleteError is shown instead.
@@ -45,8 +52,8 @@ export function InspectionOverview({ activePageHandler }) {
   const clearFailed = clearError || commentsSaveError || goalsSaveError;
 
   // Comments and goals must be loaded before Clear answers, or removing them would save an empty list
-  const error = schoolsError || inspectionsError || commentsError || goalsError;
-  const loading = schoolsLoading || inspectionsLoading || commentsLoading || goalsLoading;
+  const error = schoolsError || inspectionsError || commentsError || goalsError || receiptsError;
+  const loading = schoolsLoading || inspectionsLoading || commentsLoading || goalsLoading || receiptsLoading;
 
   if (error) {
     return <p>Could not load data: {error.message}</p>
@@ -80,6 +87,8 @@ export function InspectionOverview({ activePageHandler }) {
   const completedRows = rows.filter((row) => 
       row.inspection.status === INSPECTION_STATUS.COMPLETED
     ).sort((a, b) => b.date.localeCompare(a.date));
+
+  const reportRow = completedRows.find((row) => row.id === reportId);
 
   // The counts show work still to do. Completed only grows, so it has no count.
   const tabs = [
@@ -136,7 +145,17 @@ export function InspectionOverview({ activePageHandler }) {
           inspections={inspections}
           getGoals={getGoals}
           getComments={getComments}
+          getReceipt={getReceipt}
           onFollowUpPlanned={refetchInspections}
+          onOpenReport={(row) => setReportId(row.id)}
+        />
+      )}
+
+      {reportRow && (
+        <HeadTeacherReport
+          inspection={reportRow.inspection}
+          schoolName={reportRow.school}
+          onClose={() => setReportId(null)}
         />
       )}
 

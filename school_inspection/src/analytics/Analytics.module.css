@@ -17,3 +17,16 @@
   display: flex;
   gap: 8px;
 }
+
+.reportBanner {
+  margin-top: 16px;
+}
+
+/* The banner's text on the left and Open report on the right, wrapping on narrow screens */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}

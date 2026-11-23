@@ -31,7 +31,7 @@ function MyApp() {
 
   function activePageHandler(page, inspection = null) {
     setActivePage(page);
-    setSelectedInspection(page === "InspectionForm" ? inspection : null);
+    setSelectedInspection(inspection);
   }
 
   return (
@@ -52,12 +52,19 @@ function MyApp() {
       <div className={classes.content}>
         {activePage === "VisitPlanner" && <VisitPlanner />}
         {activePage === "Analytics" && <Analytics />}
-        {activePage === "InspectionOverview" && (<InspectionOverview activePageHandler={activePageHandler} />)}
+        {/* After finishing an inspection, the overview opens with its report */}
+        {activePage === "InspectionOverview" && (
+          <InspectionOverview
+            activePageHandler={activePageHandler}
+            openReportFor={selectedInspection?.id}
+          />
+        )}
         {activePage === "InspectionForm" && (
           <InspectionForm
             inspection={selectedInspection}
             onCancel={() => activePageHandler("InspectionOverview")}
             onFinish={() => activePageHandler("InspectionOverview")}
+            onOpenReport={() => activePageHandler("InspectionOverview", selectedInspection)}
           />
         )}
       </div>

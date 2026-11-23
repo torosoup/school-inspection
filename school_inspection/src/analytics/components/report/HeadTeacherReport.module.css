@@ -1,0 +1,59 @@
+.details {
+  margin: 0 0 16px;
+  line-height: 1.6;
+}
+
+/* "Inspection and goals" and "Results" */
+.sectionTitle {
+  margin: 24px 0 8px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* The line between the results and the goals, like in the inspection form */
+.separator {
+  border-left: 2px solid #a0adba;
+}
+
+/* The box where the inspector records that the head teacher received the report */
+.confirm {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #d5dde5;
+  border-radius: 4px;
+  background: #f8f9fa;
+}
+
+.confirmTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.nameField {
+  max-width: 340px;
+}
+
+/* The copy of the report for paper. It's a direct child of body, outside the app. */
+.printCopy {
+  display: none;
+}
+
+.printTitle {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+/* When printing, hide the app and the popup, and show only the copy */
+@media print {
+  :global(body > *) {
+    display: none !important;
+  }
+
+  :global(body) > .printCopy {
+    display: block !important;
+  }
+}

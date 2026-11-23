@@ -1,0 +1,51 @@
+.container {
+    height: auto;
+    margin: 1rem 0;
+}
+
+.content {
+    padding: 1rem;
+    display: grid;
+    gap: 8px;
+}
+
+.title {
+    font-weight: 400;
+    margin: 0 0 4px;
+}
+
+/* The main number, like "2 of 9 areas are below the minimum standard" */
+.headline {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.good {
+    color: #1b5e20;
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 4px;
+    font-size: 14px;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.missing {
+    color: #b71c1c;
+    font-weight: 500;
+}
+
+.note {
+    margin: 0;
+    color: #4a5768;
+}

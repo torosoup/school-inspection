@@ -9,7 +9,6 @@ import {
 } from "@dhis2/ui";
 
 import { DE } from '../../../api/constants'
-import { latestCompleted } from '../../../api/inspections'
 
 // Which items can be picked, and their display names
 const ITEMS = [
@@ -20,17 +19,15 @@ const ITEMS = [
     { label: 'Anti-bullying policy', id: DE.antiBullying },
 ]
 
-export function Essential({ inspections, schoolId }) {
-    // Latest completed inspection for the school
-    const inspection = latestCompleted(inspections, schoolId)
-
+// inspection is the completed inspection to show
+export function Essential({ inspection }) {
     return (
         <div className={classes.container}>
             <Card className={classes.content}>
                 <h2 className={classes.title}>Essential facilities</h2>
                 <div className={classes.tags}>
                     {ITEMS.map((item) => {
-                        const value = inspection?.values[item.id]
+                        const value = inspection.values[item.id]
 
                         if (value === undefined) {
                             return <Tag key={item.id} icon={<IconQuestion16 />}>{item.label}: no data</Tag>

@@ -1,0 +1,12 @@
+/* Summary and Progress on last goals side by side, stacked on narrow screens */
+.summaryRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 900px) {
+  .summaryRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

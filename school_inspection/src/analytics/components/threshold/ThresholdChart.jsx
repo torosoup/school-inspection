@@ -1,16 +1,13 @@
 import React from 'react'
 import classes from "./ThresholdChart.module.css";
 import { CONDITION_LABELS, DE, isValidCondition } from '../../../api/constants'
-import { latestCompleted } from '../../../api/inspections'
+import { MINIMUM_CLEAN_SHARE, MINIMUM_CONDITION } from '../../standards'
 import {
   Card,
 colors,
   IconCheckmark16,
   IconCross16,
 } from "@dhis2/ui";
-
-const MINIMUM_CONDITION = 3   // Good
-const MINIMUM_CLEAN_SHARE = 80 // % of classrooms clean and secure
 
 // Condition items: the Yes/No field and the 1–4 field
 const ITEMS = [
@@ -96,13 +93,7 @@ function Row({ label, percent, marker, status, text }) {
 }
 
 
-function ThresholdChart({ inspections, schoolId }) {
-    const inspection = latestCompleted(inspections, schoolId)
-
-    if (!inspection) {
-        return <Card><p className={classes.content}>No completed inspection yet.</p></Card>
-    }
-
+function ThresholdChart({ inspection }) {
     const rows = [
         classroomRow(inspection.values),
         ...ITEMS.map((item) => conditionRow(item, inspection.values)),
@@ -119,13 +110,14 @@ function ThresholdChart({ inspections, schoolId }) {
 }
 
 
-export function ThresholdCard({ inspections, schoolId }) {
+// inspection is the completed inspection to show
+export function ThresholdCard({ inspection }) {
     return (
         <div className={classes.container}>
             <Card>
                 <div className={classes.content}>
                     <h2 className={classes.title} >Against minimum standard</h2>
-                    <ThresholdChart inspections={inspections} schoolId={schoolId}/>
+                    <ThresholdChart inspection={inspection}/>
                 </div>
             </Card>
         </div>
