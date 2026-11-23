@@ -163,6 +163,16 @@ function InspectionFormContent({
         setValues((prev) => ({ ...prev, [dataElementId]: value }))
     }
 
+    // Copying is only offered when the school has a completed inspection to copy from
+    const hasPreviousInspection = Object.keys(previousValues).length > 0
+
+    // Fills in the answers from the school's last completed inspection. Comments aren't copied,
+    // since they describe what the inspector saw that day.
+    function copyPreviousAnswers() {
+        setHasUnsavedChanges(true)
+        setValues((prev) => ({ ...prev, ...previousValues }))
+    }
+
     function updateComment(areaId, text) {
         setHasUnsavedChanges(true)
         setComments((prev) => ({ ...prev, [areaId]: text }))
@@ -235,6 +245,7 @@ function InspectionFormContent({
                     saving={saving}
                     onValueChange={updateValue}
                     onCommentChange={updateComment}
+                    onCopyPrevious={hasPreviousInspection ? copyPreviousAnswers : null}
                     onCancel={handleCancel}
                     onSave={handleSave}
                     onReview={() => openTab('review')}

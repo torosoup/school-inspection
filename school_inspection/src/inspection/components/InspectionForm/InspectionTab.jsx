@@ -18,6 +18,7 @@ export function InspectionTab({
     saving,
     onValueChange,
     onCommentChange,
+    onCopyPrevious,
     onCancel,
     onSave,
     onReview,
@@ -73,6 +74,11 @@ export function InspectionTab({
                             setRequestedPage(1)
                         }}
                     />
+                    {onCopyPrevious && (
+                        <Button small onClick={onCopyPrevious}>
+                            Copy answers from last inspection
+                        </Button>
+                    )}
                 </Toolbar>
                 <Table
                     columns={columns}
