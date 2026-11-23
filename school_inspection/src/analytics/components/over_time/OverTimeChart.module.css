@@ -19,3 +19,28 @@
     margin: 4px 0 0;
     padding-left: 18px;
 }
+
+/* Used instead of the DHIS2 Card when printing. The Card is an inline-block, and when it's taller
+   than a page, Firefox cuts it at the page edge and ignores the page breaks inside it. */
+.printCard {
+    border: 1px solid #e8edf2;
+    border-radius: 3px;
+}
+
+/* One chart per item in the printed report. A chart is never split across two pages. */
+.printChart {
+    break-inside: avoid;
+    margin-top: 12px;
+}
+
+.printNote {
+    margin: 0;
+    font-size: 13px;
+    color: #4a5768;
+}
+
+.chartTitle {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+}

@@ -43,52 +43,82 @@ function LegendWithMinimum(props) {
     return <DefaultLegendContent {...props} payload={[...props.payload, minimumItem]} />
 }
 
-function Chart({ data, items, minimum = 3 }) {
+// width is only given for print. The printed copy is hidden on screen, so it can't measure its own width.
+function Chart({ data, items, minimum = 3, width }) {
+    const chart = (
+        <LineChart data={data} width={width} height={width ? 220 : undefined} margin={{ top: 20, right: 15 }}>
+            <CartesianGrid stroke="#e8edf2" />
+            <XAxis dataKey="date" tickMargin={10} />
+            <YAxis domain={[1, 4]} ticks={[1, 2, 3, 4]} tickFormatter={(v) => CONDITION_LABELS[v]} width={130} />
+            <ReferenceArea y1={1} y2={minimum} fill="#d32f2f" fillOpacity={0.07} />
+            <ReferenceLine y={minimum} stroke="#212934" strokeDasharray="6 4" />
+            <Tooltip formatter={(v) => CONDITION_LABELS[v]} />
+            {/* On paper each chart has the item as its heading, so the legend isn't needed there */}
+            {!width && <Legend content={LegendWithMinimum} />}
+            {items.map((id, index) => (
+                <Line
+                    key={id}
+                    type="linear"
+                    dataKey={id}
+                    name={ITEMS.find((i) => i.id === id).label}
+                    stroke={COLORS[index % COLORS.length]}
+                    strokeWidth={3}
+                    dot={{ r: 5 }}
+                    connectNulls
+                    isAnimationActive={!width}
+                />
+            ))}
+        </LineChart>
+    )
+
+    if (width) {
+        return chart
+    }
     return (
         <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={data} margin={{ top: 20, right: 15 }}>
-                <CartesianGrid stroke="#e8edf2" />
-                <XAxis dataKey="date" tickMargin={10} />
-                <YAxis domain={[1, 4]} ticks={[1, 2, 3, 4]} tickFormatter={(v) => CONDITION_LABELS[v]} width={130} />
-                <ReferenceArea y1={1} y2={minimum} fill="#d32f2f" fillOpacity={0.07} />
-                <ReferenceLine y={minimum} stroke="#212934" strokeDasharray="6 4" />
-                <Tooltip formatter={(v) => CONDITION_LABELS[v]} />
-                <Legend content={LegendWithMinimum} />
-                {items.map((id, index) => (
-                    <Line
-                        key={id}
-                        type="linear"
-                        dataKey={id}
-                        name={ITEMS.find((i) => i.id === id).label}
-                        stroke={COLORS[index % COLORS.length]}
-                        strokeWidth={3}
-                        dot={{ r: 5 }}
-                        connectNulls
-                    />
-                ))}
-            </LineChart>
+            {chart}
         </ResponsiveContainer>
     )
 }
 
 // inspection is the completed inspection to show. The chart stops at its date,
 // so an older inspection shows the history as it was then.
-export function OverTimeCard({ inspections, inspection }) {
+// printAll is for the printed report: nobody can pick items on paper, so it draws one chart per item instead.
+export function OverTimeCard({ inspections, inspection, printAll = false }) {
     const [items, setItems] = useState([ITEMS[0].id])
+    const shownItems = printAll ? ITEMS.map((i) => i.id) : items
 
     const untilThisInspection = inspections.filter((i) => i.date <= inspection.date)
 
     // Recalculated whenever the inspection or the picked item changes
     // Each element will have this structure: {date:"", conditionIDs:""++}
-    const data = conditionsHistory(untilThisInspection, inspection.schoolId, items)
-    const invalid = invalidConditions(untilThisInspection, inspection.schoolId, items)
+    const data = conditionsHistory(untilThisInspection, inspection.schoolId, shownItems)
+    const invalid = invalidConditions(untilThisInspection, inspection.schoolId, shownItems)
 
-    return (
-        <div className={classes.container}>
-            <Card>
-                <div className={classes.content}>
-                    <h2 className={classes.title}>Condition over time</h2>
+    function renderPrintCharts() {
+        const itemsWithData = shownItems.filter((id) => data.some((row) => row[id] !== undefined))
+        if (itemsWithData.length === 0) {
+            return <p>No data yet.</p>
+        }
+        return (
+            <>
+                <p className={classes.printNote}>The dashed line is the minimum standard (Good).</p>
+                {itemsWithData.map((id) => (
+                    <div key={id} className={classes.printChart}>
+                        <h3 className={classes.chartTitle}>{ITEMS.find((i) => i.id === id).label}</h3>
+                        <Chart data={data} items={[id]} width={600} />
+                    </div>
+                ))}
+            </>
+        )
+    }
 
+    const content = (
+        <div className={classes.content}>
+            <h2 className={classes.title}>Condition over time</h2>
+
+            {printAll ? renderPrintCharts() : (
+                <>
                     <MultiSelectField
                         label="Item"
                         selected={items}
@@ -102,24 +132,30 @@ export function OverTimeCard({ inspections, inspection }) {
                     {items.length > 0 && data.length > 0
                         ? <Chart data={data} items={items} />
                         : <p>No data for the selected items yet.</p>}
+                </>
+            )}
 
-                    {invalid.length > 0 && (
-                        <div className={classes.notice}>
-                            <NoticeBox error title="Some values are not shown">
-                                These conditions are outside 1–4, so they are left out of the chart:
-                                <ul className={classes.list}>
-                                    {invalid.map((v) => (
-                                        <li key={`${v.id}-${v.date}`}>
-                                            {ITEMS.find((i) => i.id === v.id).label} on {v.date} ({v.value})
-                                        </li>
-                                    ))}
-                                </ul>
-                            </NoticeBox>
-                        </div>
-                    )}
-
+            {invalid.length > 0 && (
+                <div className={classes.notice}>
+                    <NoticeBox error title="Some values are not shown">
+                        These conditions are outside 1–4, so they are left out of the chart:
+                        <ul className={classes.list}>
+                            {invalid.map((v) => (
+                                <li key={`${v.id}-${v.date}`}>
+                                    {ITEMS.find((i) => i.id === v.id).label} on {v.date} ({v.value})
+                                </li>
+                            ))}
+                        </ul>
+                    </NoticeBox>
                 </div>
-            </Card>
+            )}
+        </div>
+    )
+
+    // On paper a plain box instead of the Card, so the charts can move whole to the next page
+    return (
+        <div className={classes.container}>
+            {printAll ? <div className={classes.printCard}>{content}</div> : <Card>{content}</Card>}
         </div>
     )
 }

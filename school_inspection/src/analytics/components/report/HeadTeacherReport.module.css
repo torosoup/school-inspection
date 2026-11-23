@@ -3,6 +3,13 @@
   line-height: 1.6;
 }
 
+/* "Inspection and goals" and "Results" */
+.sectionTitle {
+  margin: 24px 0 8px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
 /* The line between the results and the goals, like in the inspection form */
 .separator {
   border-left: 2px solid #a0adba;
@@ -29,36 +36,24 @@
   max-width: 340px;
 }
 
-/* The modal already has a title, so this one is only shown on paper */
-.printTitle {
+/* The copy of the report for paper. It's a direct child of body, outside the app. */
+.printCopy {
   display: none;
 }
 
-/* Prints only the report, not the app and the modal around it */
+.printTitle {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+/* When printing, hide the app and the popup, and show only the copy */
 @media print {
-  :global(body *) {
-    visibility: hidden;
+  :global(body > *) {
+    display: none !important;
   }
 
-  .printArea,
-  .printArea * {
-    visibility: visible;
-  }
-
-  .printArea {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-  }
-
-  .printTitle {
-    display: block;
-    margin: 0 0 8px;
-    font-weight: 500;
-  }
-
-  .noPrint {
-    display: none;
+  :global(body) > .printCopy {
+    display: block !important;
   }
 }

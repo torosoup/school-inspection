@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
     Button,
     ButtonStrip,
@@ -15,15 +16,18 @@ import { useComments } from '../../../api/dataStore/comments'
 import { useGoals } from '../../../api/dataStore/goals'
 import { INSPECTION_TYPE_LABELS } from '../../../api/dataStore/inspectionTypes'
 import { useReportReceipts } from '../../../api/dataStore/reportReceipts'
+import { useInspections } from '../../../api/inspections'
 import { Table } from '../../../inspection/components/shared/Table'
 import { AREAS } from '../../../inspection/components/InspectionForm/areas'
 import { conditionText, presenceText } from '../../../inspection/components/InspectionForm/conditionText'
 import { longDate, today } from '../../../inspection/dates'
+import { ResultCards } from '../ResultCards'
 import classes from './HeadTeacherReport.module.css'
 
-// The report the inspector goes through with the head teacher: the results, comments and goals of one inspection.
-// Head teachers don't use the app, so the inspector records here that the head teacher received it.
+// The report the inspector goes through with the head teacher: the answers, comments and goals of one inspection,
+// then its analytics. Head teachers don't use the app, so the inspector records here that the head teacher received it.
 export function HeadTeacherReport({ inspection, schoolName, onClose }) {
+    const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections()
     const { getComments, loading: commentsLoading, error: commentsError } = useComments()
     const { getGoals, loading: goalsLoading, error: goalsError } = useGoals()
     const {
@@ -37,14 +41,15 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
     const [name, setName] = useState('')
     const [received, setReceived] = useState(false)
 
-    const error = commentsError || goalsError || receiptsError
-    const loading = commentsLoading || goalsLoading || receiptsLoading
+    const error = inspectionsError || commentsError || goalsError || receiptsError
+    const loading = inspectionsLoading || commentsLoading || goalsLoading || receiptsLoading
 
     async function handleConfirm() {
         await saveReceipt(inspection.id, { name: name.trim(), date: today() })
     }
 
-    function renderReceipt() {
+    // forPrint leaves out the form, since on paper the head teacher hasn't confirmed anything yet
+    function renderReceipt(forPrint) {
         const receipt = getReceipt(inspection.id)
         if (receipt) {
             return (
@@ -53,9 +58,11 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
                 </NoticeBox>
             )
         }
+        if (forPrint) {
+            return null
+        }
         return (
-            // Not printed: on paper the head teacher hasn't confirmed anything yet
-            <div className={`${classes.confirm} ${classes.noPrint}`}>
+            <div className={classes.confirm}>
                 <h3 className={classes.confirmTitle}>Head teacher's confirmation</h3>
                 {saveError && (
                     <NoticeBox error title="Could not save the confirmation">
@@ -83,7 +90,8 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
         )
     }
 
-    function renderContent() {
+    // forPrint is the copy for paper: every over-time chart, and no confirmation form
+    function renderContent(forPrint) {
         if (error) {
             return <p>Could not load the report: {error.message}</p>
         }
@@ -122,6 +130,7 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
                     <strong>Inspection:</strong> {INSPECTION_TYPE_LABELS[inspection.type]},{' '}
                     {longDate(inspection.date)} {inspection.time}
                 </p>
+                <h3 className={classes.sectionTitle}>Inspection and goals</h3>
                 <Table
                     columns={columns}
                     rows={AREAS}
@@ -141,7 +150,14 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
                     }
                 />
                 {!goals && <p>No goals were set for this inspection.</p>}
-                {renderReceipt()}
+                <h3 className={classes.sectionTitle}>Results</h3>
+                <ResultCards
+                    inspections={inspections}
+                    inspection={inspection}
+                    getGoals={getGoals}
+                    forPrint={forPrint}
+                />
+                {renderReceipt(forPrint)}
             </>
         )
     }
@@ -149,27 +165,33 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
     const canPrint = !loading && !error
 
     return (
-        <Modal large position="middle" onClose={onClose}>
-            <ModalTitle>Inspection report for the head teacher</ModalTitle>
-            <ModalContent>
-                {/* Only this part is printed */}
-                <div className={classes.printArea}>
+        <>
+            <Modal large position="middle" onClose={onClose}>
+                <ModalTitle>Inspection report for the head teacher</ModalTitle>
+                <ModalContent>{renderContent(false)}</ModalContent>
+                <ModalActions>
+                    <ButtonStrip end>
+                        <Button secondary onClick={onClose}>Close</Button>
+                        <Button secondary disabled={!canPrint} onClick={() => window.print()}>
+                            Print
+                        </Button>
+                        {/* The print dialog can save the report as a PDF, so no extra library is needed */}
+                        <Button secondary disabled={!canPrint} onClick={() => window.print()}>
+                            Download PDF
+                        </Button>
+                    </ButtonStrip>
+                </ModalActions>
+            </Modal>
+
+            {/* A copy of the report for paper, placed outside the app. It's hidden on screen and is the only
+                thing printed, so it can run over several pages (the popup would only print one). */}
+            {createPortal(
+                <div className={classes.printCopy}>
                     <h2 className={classes.printTitle}>Inspection report</h2>
-                    {renderContent()}
-                </div>
-            </ModalContent>
-            <ModalActions>
-                <ButtonStrip end>
-                    <Button secondary onClick={onClose}>Close</Button>
-                    <Button secondary disabled={!canPrint} onClick={() => window.print()}>
-                        Print
-                    </Button>
-                    {/* The print dialog can save the report as a PDF, so no extra library is needed */}
-                    <Button secondary disabled={!canPrint} onClick={() => window.print()}>
-                        Download PDF
-                    </Button>
-                </ButtonStrip>
-            </ModalActions>
-        </Modal>
+                    {renderContent(true)}
+                </div>,
+                document.body
+            )}
+        </>
     )
 }
