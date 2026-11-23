@@ -172,9 +172,6 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
                 <ModalActions>
                     <ButtonStrip end>
                         <Button secondary onClick={onClose}>Close</Button>
-                        <Button secondary disabled={!canPrint} onClick={() => window.print()}>
-                            Print
-                        </Button>
                         {/* The print dialog can save the report as a PDF, so no extra library is needed */}
                         <Button secondary disabled={!canPrint} onClick={() => window.print()}>
                             Download PDF
