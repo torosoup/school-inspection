@@ -32,17 +32,26 @@ export function meetsStandard(area, values) {
     return condition >= MINIMUM_CONDITION
 }
 
-// The area in a few words: "Not present", "Good", "16 clean and secure",
-// or "Yes"/"No" for an area without a condition, like the anti-bullying policy
+// The area in a few words:
+// - counted areas: "none", "16 clean and secure" (classrooms) or "4, Good" (toilets)
+// - Yes/No areas: "Not present" or "Good", or "Yes"/"No" for the anti-bullying policy, which has no condition
 export function areaText(area, values) {
     if (!hasData(area, values)) {
         return '—'
     }
-    const hasCondition = area.condition || area.cleanCount
     if (!isPresent(area, values)) {
-        return hasCondition ? 'Not present' : 'No'
+        if (area.count) {
+            return 'none'
+        }
+        return area.condition ? 'Not present' : 'No'
     }
-    return hasCondition ? conditionText(area, values) : 'Yes'
+    if (area.cleanCount) {
+        return conditionText(area, values)
+    }
+    if (area.count) {
+        return `${values[area.count]}, ${conditionText(area, values)}`
+    }
+    return area.condition ? conditionText(area, values) : 'Yes'
 }
 
 // The data elements that matter for a goal. When the goal says the area isn't there (no library,
