@@ -120,9 +120,13 @@
   font-weight: 600;
 }
 
-.improved,
-.unchanged {
+.improved {
   color: #536f78;
+}
+
+/* The dash for no change, in grey */
+.unchanged {
+  color: #4a5768;
 }
 
 .attention {
