@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Menu, MenuItem, Button } from "@dhis2/ui";
 import { ScheduleInspectionModal } from "./scheduleInspection/ScheduleInspectionModal";
 import classes from "./App.module.css";
-import "./christmas.css";
 
 export function Navigation(props) {
   const [showModal, setShowModal] = useState(false);
