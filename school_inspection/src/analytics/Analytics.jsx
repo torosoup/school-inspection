@@ -15,6 +15,7 @@ import { HeadTeacherReport } from './components/report/HeadTeacherReport';
 import { DISTRICT } from '../api/constants'
 import { useSchools } from '../api/schools'
 import { useInspections, latestCompleted, inspectionsForSchool } from '../api/inspections'
+import { REPORT_STATUS, useReports } from '../api/dataStore/reports'
 
 
 // inspection is set when the inspector reviews a completed inspection with the head teacher.
@@ -22,16 +23,17 @@ import { useInspections, latestCompleted, inspectionsForSchool } from '../api/in
 export function Analytics({ inspection, onBack }) {
 	const { schools, loading: schoolsLoading, error: schoolsError } = useSchools()
 	const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections()
+	const { getReport, loading: reportsLoading, error: reportsError } = useReports()
 	const [schoolId, setSchoolId] = useState(null)
 	const [menuOpen, setMenuOpen] = useState(false)
 	const [onlyInspected, setOnlyInspected] = useState(true)
 	const [showReport, setShowReport] = useState(false)
 
-	const error = schoolsError || inspectionsError
+	const error = schoolsError || inspectionsError || reportsError
 	if (error) {
 		return <p>Could not load data: {error.message}</p>
 	}
-	if (schoolsLoading || inspectionsLoading) {
+	if (schoolsLoading || inspectionsLoading || reportsLoading) {
 		return <p>Loading...</p>
 	}
 
@@ -55,6 +57,8 @@ export function Analytics({ inspection, onBack }) {
 
 	// The inspection prop was passed before the inspection was saved, so get the saved one
 	const reportInspection = inspection && inspections.find((i) => i.id === inspection.id)
+	// Once the report is sent it can't change, so it can only be viewed
+	const isReportSent = reportInspection && getReport(reportInspection.id).status !== REPORT_STATUS.NOT_SENT
 
 	return (
 		<>
@@ -65,7 +69,7 @@ export function Analytics({ inspection, onBack }) {
 					<Button onClick={onBack}>Back to inspection overview</Button>
 					{reportInspection && (
 						<Button primary onClick={() => setShowReport(true)}>
-							Create report for head teacher
+							{isReportSent ? 'View report' : 'Create report for head teacher'}
 						</Button>
 					)}
 				</div>

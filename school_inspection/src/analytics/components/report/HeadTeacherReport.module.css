@@ -3,6 +3,13 @@
   line-height: 1.6;
 }
 
+/* Marks made-up data, as the assignment asks */
+.example {
+  color: #6c7787;
+  font-size: 13px;
+  font-style: italic;
+}
+
 /* The line between the results and the goals, like in the inspection form */
 .separator {
   border-left: 2px solid #a0adba;

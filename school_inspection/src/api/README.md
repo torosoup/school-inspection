@@ -83,6 +83,7 @@ const query = {
 | [planInspection.js](planInspection.js) | `usePlanInspection()`: plans an inspection and saves its type in one go |
 | [dataStore/goals.js](dataStore/goals.js) | Goals agreed with the head teacher after an inspection |
 | [dataStore/comments.js](dataStore/comments.js) | The inspector's comments on each area of an inspection |
+| [dataStore/reports.js](dataStore/reports.js) | Whether an inspection's report is sent to the head teacher and approved |
 | [dummyData.js](dummyData.js) | Made-up data from before the API was ready. Its shapes are a bit different from the real hooks. |
 | [test_api.jsx](test_api.jsx) | A page for trying out queries |
 
@@ -167,15 +168,16 @@ The event is sent with the planned date as both `scheduledAt` and `occurredAt` (
 
 ## dataStore
 
-DHIS2 events have no "type" field and no place for goals or comments, so we save these in the dataStore under the namespace `school-inspection`:
+DHIS2 events have no "type" field and no place for goals, comments or report status, so we save these in the dataStore under the namespace `school-inspection`:
 
 | Key | Contents |
 | --- | --- |
 | `inspection-types` | Which inspection IDs are follow-ups. See [dataStore/inspectionTypes.md](dataStore/inspectionTypes.md). |
 | `goals` | Goals for each inspection, in the same shape as `values`: `{ "<inspection id>": { "<data element id>": value } }` |
 | `comments` | Comments for each inspection: `{ "<inspection id>": { "<area id>": "text" } }`. The area IDs are in `inspection/components/InspectionForm/areas.js`. |
+| `reports` | Report status for each inspection: `{ "<inspection id>": { status: "WAITING", sentAt: "2026-11-23", approvedAt: "2026-11-24" } }`. No entry means not sent. The head teacher can't approve in the app yet, so `APPROVED` is only set with a developer button in the report. |
 
-All three hooks work the same way:
+All four hooks work the same way:
 
 1. Read the key.
 2. If DHIS2 answers 404 (the key doesn't exist yet), create it once with a default value.
@@ -194,6 +196,10 @@ await saveGoals(inspection.id, { [DE.labCondition]: 4 });
 const { getComments, saveComments } = useComments();
 getComments(inspection.id); // {} if none are saved
 await saveComments(inspection.id, { toilets: "Two are broken" });
+
+const { getReport, saveReport } = useReports();
+getReport(inspection.id); // { status: "NOT_SENT" } if none is saved
+await saveReport(inspection.id, { status: REPORT_STATUS.WAITING, sentAt: "2026-11-23" });
 
 // Removes several inspections' comments or goals in one save
 await removeComments([id1, id2]);

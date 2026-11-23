@@ -1,23 +1,48 @@
 import React, { useState } from 'react'
-import { Button, ButtonStrip, Modal, ModalActions, ModalContent, ModalTitle } from '@dhis2/ui'
+import { Button, ButtonStrip, Modal, ModalActions, ModalContent, ModalTitle, NoticeBox } from '@dhis2/ui'
 import { DISTRICT } from '../../../api/constants'
 import { useComments } from '../../../api/dataStore/comments'
 import { useGoals } from '../../../api/dataStore/goals'
 import { INSPECTION_TYPE_LABELS } from '../../../api/dataStore/inspectionTypes'
+import { REPORT_STATUS, useReports } from '../../../api/dataStore/reports'
 import { Table } from '../../../inspection/components/shared/Table'
 import { AREAS } from '../../../inspection/components/InspectionForm/areas'
 import { conditionText, presenceText } from '../../../inspection/components/InspectionForm/conditionText'
-import { longDate } from '../../../inspection/dates'
+import { longDate, today } from '../../../inspection/dates'
 import classes from './HeadTeacherReport.module.css'
+
+// What the report's status means, in words
+function statusText(report) {
+    if (report.status === REPORT_STATUS.APPROVED) {
+        return `Approved by the head teacher on ${longDate(report.approvedAt)}`
+    }
+    if (report.status === REPORT_STATUS.WAITING) {
+        return `Sent to the head teacher on ${longDate(report.sentAt)}, waiting for approval`
+    }
+    return 'Not sent to the head teacher yet'
+}
 
 // The report the inspector goes through with the head teacher: the results, comments and goals of one inspection.
 export function HeadTeacherReport({ inspection, schoolName, onClose }) {
     const { getComments, loading: commentsLoading, error: commentsError } = useComments()
     const { getGoals, loading: goalsLoading, error: goalsError } = useGoals()
-    const [isSendModalOpen, setIsSendModalOpen] = useState(false)
+    const { getReport, saveReport, loading: reportsLoading, error: reportsError, saving, saveError } = useReports()
+    const [isSentModalOpen, setIsSentModalOpen] = useState(false)
 
-    const error = commentsError || goalsError
-    const loading = commentsLoading || goalsLoading
+    const error = commentsError || goalsError || reportsError
+    const loading = commentsLoading || goalsLoading || reportsLoading
+    const report = getReport(inspection.id)
+
+    // The head teacher can't receive the report in the app yet, so it's only marked as sent
+    async function handleSend() {
+        await saveReport(inspection.id, { status: REPORT_STATUS.WAITING, sentAt: today() })
+        setIsSentModalOpen(true)
+    }
+
+    // Only for showing the approved state, since the head teacher can't approve in the app yet
+    async function handleDeveloperApprove() {
+        await saveReport(inspection.id, { ...report, status: REPORT_STATUS.APPROVED, approvedAt: today() })
+    }
 
     function renderContent() {
         if (error) {
@@ -52,11 +77,22 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
 
         return (
             <>
+                {saveError && (
+                    <NoticeBox error title="Could not save the report status">
+                        {saveError.message}
+                    </NoticeBox>
+                )}
                 <p className={classes.details}>
                     <strong>School:</strong> {schoolName} | <strong>District:</strong> {DISTRICT.name}
                     <br />
                     <strong>Inspection:</strong> {INSPECTION_TYPE_LABELS[inspection.type]},{' '}
                     {longDate(inspection.date)} {inspection.time}
+                    <br />
+                    <strong>Approval:</strong> {statusText(report)}
+                    {/* Approval is only set with the developer button, so it's example data */}
+                    {report.status === REPORT_STATUS.APPROVED && (
+                        <span className={classes.example}> (example data)</span>
+                    )}
                 </p>
                 <Table
                     columns={columns}
@@ -81,6 +117,8 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
         )
     }
 
+    const canAct = !loading && !error && !saving
+
     return (
         <Modal large position="middle" onClose={onClose}>
             <ModalTitle>Inspection report for the head teacher</ModalTitle>
@@ -93,25 +131,32 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
             </ModalContent>
             <ModalActions>
                 <ButtonStrip end>
+                    {report.status === REPORT_STATUS.WAITING && (
+                        <Button small disabled={!canAct} onClick={handleDeveloperApprove}>
+                            Developer: mark as approved
+                        </Button>
+                    )}
                     <Button secondary onClick={onClose}>Close</Button>
                     <Button secondary disabled={loading || Boolean(error)} onClick={() => window.print()}>
                         Print
                     </Button>
-                    <Button primary disabled={loading || Boolean(error)} onClick={() => setIsSendModalOpen(true)}>
-                        Send report
-                    </Button>
+                    {/* A report that is already sent can't be sent again */}
+                    {report.status === REPORT_STATUS.NOT_SENT && (
+                        <Button primary disabled={!canAct} onClick={handleSend}>
+                            Send to head teacher for approval
+                        </Button>
+                    )}
                 </ButtonStrip>
             </ModalActions>
 
-            {/* Sending isn't built yet, so the button only says so */}
-            {isSendModalOpen && (
-                <Modal small position="middle" onClose={() => setIsSendModalOpen(false)}>
-                    <ModalTitle>Not available yet</ModalTitle>
+            {isSentModalOpen && (
+                <Modal small position="middle" onClose={() => setIsSentModalOpen(false)}>
+                    <ModalTitle>Report sent</ModalTitle>
                     <ModalContent>
-                        Sending the report isn't available yet. Use Print to give the head teacher a copy.
+                        The report is now waiting for the head teacher's approval.
                     </ModalContent>
                     <ModalActions>
-                        <Button primary onClick={() => setIsSendModalOpen(false)}>OK</Button>
+                        <Button primary onClick={() => setIsSentModalOpen(false)}>OK</Button>
                     </ModalActions>
                 </Modal>
             )}
