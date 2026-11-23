@@ -176,26 +176,52 @@ function InspectionFormContent({
     const [isResetGoalsOpen, setIsResetGoalsOpen] = useState(false)
     const [isFinishedModalOpen, setIsFinishedModalOpen] = useState(false)
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+    // How many times Review (or Finish, for the goals) was clicked while something was missing.
+    // Each new click scrolls up to the warning again.
+    const [missingClicks, setMissingClicks] = useState(0)
+    const [missingGoalClicks, setMissingGoalClicks] = useState(0)
+    // The areas that were empty at that click. Only these are marked red, so an area
+    // that becomes empty later (like a newly ticked one) isn't red until the next click.
+    const [missingAreaIds, setMissingAreaIds] = useState([])
+    const [missingGoalAreaIds, setMissingGoalAreaIds] = useState([])
 
     // Reset is only offered when it would change something
     const canResetInspection = !sameValues(values, startValues())
         || Object.values(comments).some((text) => text !== '')
     const canResetGoals = goals !== null && !sameValues(goals, values)
 
-    // Invalid (empty or wrong) blocks Review and Finish. Only wrong values block Save.
+    // Invalid (empty or wrong) stops Review and Finish. Only wrong values block Save.
     const hasInvalidAreas = AREAS.some((area) => isInvalid(area, values))
     const hasInvalidGoals = goals !== null && AREAS.some((area) => isInvalid(area, goals))
 
-    // Review and Goals are locked while a count is invalid
+    // The ids of the areas that are empty now
+    function emptyAreaIds(answers) {
+        return AREAS.filter((area) => hasEmptyField(area, answers)).map((area) => area.id)
+    }
+
+    // How many of the areas remembered at the click are still empty
+    function stillMissing(ids, answers) {
+        return AREAS.filter((area) => ids.includes(area.id) && hasEmptyField(area, answers)).length
+    }
+
+    // The tabs are never greyed out. openTab shows what's missing instead.
     const tabs = [
         { label: 'Inspection', value: 'inspection' },
-        { label: 'Review', value: 'review', disabled: hasInvalidAreas },
-        { label: 'Goals', value: 'goals', disabled: hasInvalidAreas },
+        { label: 'Review', value: 'review' },
+        { label: 'Goals', value: 'goals' },
     ]
 
+    // Review and Goals need every field filled in. Otherwise the form stays on the Inspection tab
+    // and shows what's missing.
     // The first time the Goals tab opens, the goals start as a copy of this inspection's values.
     // After that they are the inspector's own, so later changes to the inspection don't overwrite them.
     function openTab(tab) {
+        if (tab !== 'inspection' && hasInvalidAreas) {
+            setMissingClicks((count) => count + 1)
+            setMissingAreaIds(emptyAreaIds(values))
+            setActiveTab('inspection')
+            return
+        }
         if (tab === 'goals' && goals === null) {
             setGoals({ ...values })
         }
@@ -222,6 +248,8 @@ function InspectionFormContent({
         setHasUnsavedChanges(true)
         setValues(startValues())
         setComments({})
+        setMissingClicks(0)
+        setMissingAreaIds([])
         setIsResetInspectionOpen(false)
     }
 
@@ -229,6 +257,8 @@ function InspectionFormContent({
     function resetGoals() {
         setHasUnsavedChanges(true)
         setGoals({ ...values })
+        setMissingGoalClicks(0)
+        setMissingGoalAreaIds([])
         setIsResetGoalsOpen(false)
     }
 
@@ -247,8 +277,14 @@ function InspectionFormContent({
         }
     }
 
-    // Saves the inspection as completed, then shows the "Inspection completed!" popup
+    // Saves the inspection as completed, then shows the "Inspection completed!" popup.
+    // With empty or wrong goals, nothing is saved and the Goals tab shows what's missing.
     async function handleFinish() {
+        if (hasInvalidGoals) {
+            setMissingGoalClicks((count) => count + 1)
+            setMissingGoalAreaIds(emptyAreaIds(goals))
+            return
+        }
         await onSave('COMPLETED', values, comments, goals)
         setHasUnsavedChanges(false)
         setIsFinishedModalOpen(true)
@@ -292,9 +328,11 @@ function InspectionFormContent({
                     previousValues={previousValues}
                     previousDate={previousDate}
                     comments={comments}
-                    hasInvalidAreas={hasInvalidAreas}
                     hasWrongValues={hasWrongValues(values)}
                     emptyFields={countEmptyFields(values)}
+                    missingClicks={missingClicks}
+                    missingAreaIds={missingAreaIds}
+                    missingCount={stillMissing(missingAreaIds, values)}
                     saving={saving}
                     onValueChange={updateValue}
                     onCommentChange={updateComment}
@@ -321,9 +359,11 @@ function InspectionFormContent({
                     values={values}
                     comments={comments}
                     goals={goals}
-                    hasInvalidGoals={hasInvalidGoals}
                     hasWrongGoals={goals !== null && hasWrongValues(goals)}
                     emptyGoalFields={goals === null ? 0 : countEmptyFields(goals)}
+                    missingClicks={missingGoalClicks}
+                    missingAreaIds={missingGoalAreaIds}
+                    missingCount={goals === null ? 0 : stillMissing(missingGoalAreaIds, goals)}
                     saving={saving}
                     onGoalChange={updateGoal}
                     onReset={canResetGoals ? () => setIsResetGoalsOpen(true) : null}

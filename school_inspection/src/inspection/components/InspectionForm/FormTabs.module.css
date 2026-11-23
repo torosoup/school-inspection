@@ -24,6 +24,13 @@
   font-size: 28px;
 }
 
+/* The warning above the table when Review or Finish was clicked too early.
+   scroll-margin keeps a little space above it when the page scrolls up to it. */
+.missingNotice {
+  margin-bottom: 16px;
+  scroll-margin-top: 16px;
+}
+
 .footer {
   display: flex;
   justify-content: center;

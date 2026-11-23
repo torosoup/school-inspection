@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { Button, ButtonStrip, Input } from '@dhis2/ui'
+import React, { useEffect, useRef, useState } from 'react'
+import { Button, ButtonStrip, Input, NoticeBox } from '@dhis2/ui'
 import { Filter } from '../shared/Filter'
 import { Table } from '../shared/Table'
 import { Toolbar } from '../shared/Toolbar'
@@ -12,15 +12,19 @@ import classes from './FormTabs.module.css'
 const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
 
 // previousValues and previousDate are from the school's last completed inspection, or {} and undefined.
-// hasInvalidAreas locks Review. hasWrongValues (red fields) also locks Save. emptyFields is how many are left.
+// hasWrongValues (red fields) locks Save. emptyFields is how many are left.
+// missingClicks counts the clicks on Review while something was missing. missingAreaIds are the areas
+// that were empty at that click, and missingCount is how many of them are still empty (see InspectionForm).
 export function InspectionTab({
     values,
     previousValues,
     previousDate,
     comments,
-    hasInvalidAreas,
     hasWrongValues,
     emptyFields,
+    missingClicks,
+    missingAreaIds,
+    missingCount,
     saving,
     onValueChange,
     onCommentChange,
@@ -30,6 +34,18 @@ export function InspectionTab({
     onReview,
 }) {
     const [typeFilter, setTypeFilter] = useState('All')
+    const noticeRef = useRef(null)
+
+    // After Review was clicked too early, the fields empty at that click are red,
+    // and a warning shows until they are filled in
+    const showWarning = missingClicks > 0 && (hasWrongValues || missingCount > 0)
+
+    // Each click on Review scrolls up to the warning, so the inspector sees it
+    useEffect(() => {
+        if (missingClicks > 0) {
+            noticeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
+    }, [missingClicks])
 
     // All areas of the chosen type are shown on one page, so the inspector scrolls instead of paging
     const visibleAreas = AREAS.filter((area) => typeFilter === 'All' || area.type === typeFilter)
@@ -63,7 +79,14 @@ export function InspectionTab({
             label: 'Condition',
             // Wide enough for the dropdown, its error icon and "Needs improvement"
             width: '210px',
-            render: (area) => <ConditionInput area={area} values={values} onChange={onValueChange} />,
+            render: (area) => (
+                <ConditionInput
+                    area={area}
+                    values={values}
+                    onChange={onValueChange}
+                    showMissing={missingAreaIds.includes(area.id)}
+                />
+            ),
         },
         {
             key: 'comment',
@@ -81,6 +104,18 @@ export function InspectionTab({
 
     return (
         <>
+            {showWarning && (
+                <div ref={noticeRef} className={classes.missingNotice}>
+                    <NoticeBox
+                        warning
+                        title={
+                            hasWrongValues
+                                ? 'Fix the fields marked in red before Review'
+                                : `Fill in ${missingCount === 1 ? '1 field' : `${missingCount} fields`} before Review`
+                        }
+                    />
+                </div>
+            )}
             <div className={classes.list}>
                 <Toolbar>
                     <Filter
@@ -115,7 +150,7 @@ export function InspectionTab({
                 <ButtonStrip>
                     <Button destructive secondary onClick={onCancel}>Cancel</Button>
                     <Button disabled={hasWrongValues || saving} onClick={onSave}>{saving ? 'Saving...' : 'Save'}</Button>
-                    <Button primary disabled={hasInvalidAreas} onClick={onReview}>Review</Button>
+                    <Button primary onClick={onReview}>Review</Button>
                 </ButtonStrip>
             </div>
             {hasWrongValues && (

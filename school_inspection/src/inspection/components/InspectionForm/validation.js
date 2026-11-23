@@ -2,6 +2,7 @@ export const MAX_COUNT = 999
 export const COUNT_ERROR = `Whole number from 0 to ${MAX_COUNT}`
 export const CONDITION_COUNT_ERROR = "Can't be more than the total"
 export const CONDITION_ERROR = 'Choose a condition'
+export const MISSING_CLEAN_ERROR = 'Fill in how many are clean and secure'
 
 // Counts must be whole numbers from 0 to MAX_COUNT
 export function isValidCount(count) {

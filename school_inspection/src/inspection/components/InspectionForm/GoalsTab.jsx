@@ -1,5 +1,5 @@
-import React from 'react'
-import { Button } from '@dhis2/ui'
+import React, { useEffect, useRef } from 'react'
+import { Button, NoticeBox } from '@dhis2/ui'
 import { Table } from '../shared/Table'
 import { AREAS } from './areas'
 import { ConditionInput, PresenceInput } from './AreaInputs'
@@ -9,14 +9,18 @@ import classes from './FormTabs.module.css'
 
 // Goals have the same shape as values: { [data element id]: value }
 // All areas are shown on one page, so the inspector scrolls instead of paging.
-// hasInvalidGoals locks Finish. hasWrongGoals (red fields) also locks Save. emptyGoalFields is how many are left.
+// hasWrongGoals (red fields) locks Save. emptyGoalFields is how many are left.
+// missingClicks counts the clicks on Finish while something was missing. missingAreaIds are the areas
+// that were empty at that click, and missingCount is how many of them are still empty (see InspectionForm).
 export function GoalsTab({
     values,
     comments,
     goals,
-    hasInvalidGoals,
     hasWrongGoals,
     emptyGoalFields,
+    missingClicks,
+    missingAreaIds,
+    missingCount,
     saving,
     onGoalChange,
     onReset,
@@ -24,6 +28,19 @@ export function GoalsTab({
     onSave,
     onFinish,
 }) {
+    const noticeRef = useRef(null)
+
+    // After Finish was clicked too early, the goals empty at that click are red,
+    // and a warning shows until they are filled in
+    const showWarning = missingClicks > 0 && (hasWrongGoals || missingCount > 0)
+
+    // Each click on Finish scrolls up to the warning, so the inspector sees it
+    useEffect(() => {
+        if (missingClicks > 0) {
+            noticeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
+    }, [missingClicks])
+
     const goalColumns = [
         {
             key: 'name',
@@ -68,12 +85,31 @@ export function GoalsTab({
             label: 'Condition',
             // Wide enough for the dropdown, its error icon and "Needs improvement"
             width: '180px',
-            render: (area) => <ConditionInput area={area} values={goals} onChange={onGoalChange} />,
+            render: (area) => (
+                <ConditionInput
+                    area={area}
+                    values={goals}
+                    onChange={onGoalChange}
+                    showMissing={missingAreaIds.includes(area.id)}
+                />
+            ),
         },
     ]
 
     return (
         <>
+            {showWarning && (
+                <div ref={noticeRef} className={classes.missingNotice}>
+                    <NoticeBox
+                        warning
+                        title={
+                            hasWrongGoals
+                                ? 'Fix the goals marked in red before finishing'
+                                : `Fill in ${missingCount === 1 ? '1 field' : `${missingCount} fields`} before finishing`
+                        }
+                    />
+                </div>
+            )}
             <div className={`${classes.list} ${classes.comparison}`}>
                 <Table
                     columns={goalColumns}
@@ -101,7 +137,7 @@ export function GoalsTab({
                 <div className={classes.goalsActions}>
                     <Button secondary onClick={onBack}>Back to Review</Button>
                     <Button disabled={hasWrongGoals || saving} onClick={onSave}>{saving ? 'Saving...' : 'Save'}</Button>
-                    <Button primary disabled={hasInvalidGoals || saving} onClick={onFinish}>Finish inspection</Button>
+                    <Button primary disabled={saving} onClick={onFinish}>Finish inspection</Button>
                 </div>
             </div>
             {hasWrongGoals && (
