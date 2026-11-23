@@ -1,9 +1,7 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Button, ButtonStrip } from '@dhis2/ui'
 import { Table } from '../shared/Table'
-import { TablePagination } from '../shared/TablePagination'
 import { AREAS } from './areas'
-import { PAGE_SIZE } from './constants'
 import { conditionText, presenceText } from './conditionText'
 import { getDifference } from './getDifference'
 import classes from './FormTabs.module.css'
@@ -15,13 +13,8 @@ const DIFFERENCE_COLORS = {
     improved: '#e0f2ef',
 }
 
+// All areas are shown on one page, so the inspector scrolls instead of paging
 export function ReviewTab({ values, previousValues, comments, previousComments, saving, onBack, onSave, onSetGoals }) {
-    const [requestedPage, setRequestedPage] = useState(1)
-
-    const pageCount = Math.max(1, Math.ceil(AREAS.length / PAGE_SIZE))
-    const page = Math.min(requestedPage, pageCount)
-    const pageAreas = AREAS.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-
     // The previous inspection's cells are light grey (DHIS2's grey200), to set the older data apart
     function previousColor() {
         return { backgroundColor: '#f3f5f7' }
@@ -109,7 +102,7 @@ export function ReviewTab({ values, previousValues, comments, previousComments, 
             <div className={`${classes.list} ${classes.comparison}`}>
                 <Table
                     columns={reviewColumns}
-                    rows={pageAreas}
+                    rows={AREAS}
                     rowKey={(area) => area.id}
                     emptyMessage="No inspection areas to compare."
                     columnGroups={[
@@ -117,13 +110,6 @@ export function ReviewTab({ values, previousValues, comments, previousComments, 
                         { label: 'This Inspection', colSpan: 3, className: classes.separator },
                         { label: 'Improved?', colSpan: 1, className: classes.separator },
                     ]}
-                />
-                <TablePagination
-                    page={page}
-                    pageCount={pageCount}
-                    pageSize={PAGE_SIZE}
-                    total={AREAS.length}
-                    onPageChange={setRequestedPage}
                 />
             </div>
 

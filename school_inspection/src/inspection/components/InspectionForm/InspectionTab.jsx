@@ -2,12 +2,10 @@ import React, { useState } from 'react'
 import { Button, ButtonStrip, Input } from '@dhis2/ui'
 import { Filter } from '../shared/Filter'
 import { Table } from '../shared/Table'
-import { TablePagination } from '../shared/TablePagination'
 import { Toolbar } from '../shared/Toolbar'
 import { niceDate } from '../../dates'
 import { AREAS, hasData } from './areas'
 import { ConditionInput, PresenceInput } from './AreaInputs'
-import { PAGE_SIZE } from './constants'
 import { fieldsLeftText } from './validation'
 import classes from './FormTabs.module.css'
 
@@ -32,12 +30,9 @@ export function InspectionTab({
     onReview,
 }) {
     const [typeFilter, setTypeFilter] = useState('All')
-    const [requestedPage, setRequestedPage] = useState(1)
 
+    // All areas of the chosen type are shown on one page, so the inspector scrolls instead of paging
     const visibleAreas = AREAS.filter((area) => typeFilter === 'All' || area.type === typeFilter)
-    const pageCount = Math.max(1, Math.ceil(visibleAreas.length / PAGE_SIZE))
-    const page = Math.min(requestedPage, pageCount)
-    const pageAreas = visibleAreas.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
     const sameText = previousDate ? `Same as ${niceDate(previousDate)}` : ''
 
@@ -93,15 +88,12 @@ export function InspectionTab({
                         inputWidth="160px"
                         options={AREA_TYPES.map((type) => ({ value: type, label: type }))}
                         selected={typeFilter}
-                        onChange={(value) => {
-                            setTypeFilter(value)
-                            setRequestedPage(1)
-                        }}
+                        onChange={setTypeFilter}
                     />
                 </Toolbar>
                 <Table
                     columns={columns}
-                    rows={pageAreas}
+                    rows={visibleAreas}
                     rowKey={(area) => area.id}
                     emptyMessage="No inspection areas to show."
                 />
@@ -117,13 +109,6 @@ export function InspectionTab({
                         )}
                     </div>
                 )}
-                <TablePagination
-                    page={page}
-                    pageCount={pageCount}
-                    pageSize={PAGE_SIZE}
-                    total={visibleAreas.length}
-                    onPageChange={setRequestedPage}
-                />
             </div>
 
             <div className={classes.footer}>

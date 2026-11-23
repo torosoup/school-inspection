@@ -1,15 +1,14 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Button } from '@dhis2/ui'
 import { Table } from '../shared/Table'
-import { TablePagination } from '../shared/TablePagination'
 import { AREAS } from './areas'
 import { ConditionInput, PresenceInput } from './AreaInputs'
-import { PAGE_SIZE } from './constants'
 import { conditionText, presenceText } from './conditionText'
 import { fieldsLeftText } from './validation'
 import classes from './FormTabs.module.css'
 
 // Goals have the same shape as values: { [data element id]: value }
+// All areas are shown on one page, so the inspector scrolls instead of paging.
 // hasInvalidGoals locks Finish. hasWrongGoals (red fields) also locks Save. emptyGoalFields is how many are left.
 export function GoalsTab({
     values,
@@ -25,12 +24,6 @@ export function GoalsTab({
     onSave,
     onFinish,
 }) {
-    const [requestedPage, setRequestedPage] = useState(1)
-
-    const pageCount = Math.max(1, Math.ceil(AREAS.length / PAGE_SIZE))
-    const page = Math.min(requestedPage, pageCount)
-    const pageAreas = AREAS.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-
     const goalColumns = [
         {
             key: 'name',
@@ -84,7 +77,7 @@ export function GoalsTab({
             <div className={`${classes.list} ${classes.comparison}`}>
                 <Table
                     columns={goalColumns}
-                    rows={pageAreas}
+                    rows={AREAS}
                     rowKey={(area) => area.id}
                     emptyMessage="No inspection areas to set goals for."
                     columnGroups={[
@@ -102,13 +95,6 @@ export function GoalsTab({
                         </button>
                     </div>
                 )}
-                <TablePagination
-                    page={page}
-                    pageCount={pageCount}
-                    pageSize={PAGE_SIZE}
-                    total={AREAS.length}
-                    onPageChange={setRequestedPage}
-                />
             </div>
 
             <div className={`${classes.footer} ${classes.goalsFooter}`}>
