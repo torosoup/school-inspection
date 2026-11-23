@@ -137,6 +137,14 @@
   background-color: #D8CCB5 !important;
 }
 
+.christmas .navigation [data-test="dhis2-uicore-menuitem"]:hover {
+  background-color: #c8bda7 !important;
+}
+
+.christmas .navigation [data-test="dhis2-uicore-menuitem"]:global(.active) {
+  background-color: #C9B99C !important;
+}
+
 .christmas .content {
   position: relative;
   isolation: isolate;
