@@ -10,6 +10,30 @@
   font-weight: 500;
 }
 
+/* A follow-up's result in one line: "1 of 4 goals reached" */
+.summary {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #d5dde5;
+  border-radius: 4px;
+  background: #f8f9fa;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+/* A goal in a follow-up's report */
+.goal {
+  font-weight: 500;
+}
+
+/* Reached or Not reached: an icon and its text */
+.result {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
 /* The line between the results and the goals, like in the inspection form */
 .separator {
   border-left: 2px solid #a0adba;
