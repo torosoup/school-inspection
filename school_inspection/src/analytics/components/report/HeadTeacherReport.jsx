@@ -90,7 +90,7 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
         )
     }
 
-    // forPrint is the copy for paper: every over-time chart, and no confirmation form
+    // forPrint is the copy for paper: fixed-width charts, and no confirmation form
     function renderContent(forPrint) {
         if (error) {
             return <p>Could not load the report: {error.message}</p>
@@ -151,10 +151,12 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
                 />
                 {!goals && <p>No goals were set for this inspection.</p>}
                 <h3 className={classes.sectionTitle}>Results</h3>
+                {/* One chart per item, on screen and on paper, the same as the PDF */}
                 <ResultCards
                     inspections={inspections}
                     inspection={inspection}
                     getGoals={getGoals}
+                    allCharts
                     forPrint={forPrint}
                 />
                 {renderReceipt(forPrint)}

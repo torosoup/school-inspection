@@ -44,17 +44,17 @@ function LegendWithMinimum(props) {
 }
 
 // width is only given for print. The printed copy is hidden on screen, so it can't measure its own width.
-function Chart({ data, items, minimum = 3, width }) {
+// showLegend is false when the chart has the item as its heading, so the legend would only repeat it.
+function Chart({ data, items, minimum = 3, width, height = 300, showLegend = true }) {
     const chart = (
-        <LineChart data={data} width={width} height={width ? 220 : undefined} margin={{ top: 20, right: 15 }}>
+        <LineChart data={data} width={width} height={width ? height : undefined} margin={{ top: 20, right: 15 }}>
             <CartesianGrid stroke="#e8edf2" />
             <XAxis dataKey="date" tickMargin={10} />
             <YAxis domain={[1, 4]} ticks={[1, 2, 3, 4]} tickFormatter={(v) => CONDITION_LABELS[v]} width={130} />
             <ReferenceArea y1={1} y2={minimum} fill="#d32f2f" fillOpacity={0.07} />
             <ReferenceLine y={minimum} stroke="#212934" strokeDasharray="6 4" />
             <Tooltip formatter={(v) => CONDITION_LABELS[v]} />
-            {/* On paper each chart has the item as its heading, so the legend isn't needed there */}
-            {!width && <Legend content={LegendWithMinimum} />}
+            {showLegend && <Legend content={LegendWithMinimum} />}
             {items.map((id, index) => (
                 <Line
                     key={id}
@@ -75,7 +75,7 @@ function Chart({ data, items, minimum = 3, width }) {
         return chart
     }
     return (
-        <ResponsiveContainer width="100%" height={300}>
+        <ResponsiveContainer width="100%" height={height}>
             {chart}
         </ResponsiveContainer>
     )
@@ -83,10 +83,11 @@ function Chart({ data, items, minimum = 3, width }) {
 
 // inspection is the completed inspection to show. The chart stops at its date,
 // so an older inspection shows the history as it was then.
-// printAll is for the printed report: nobody can pick items on paper, so it draws one chart per item instead.
-export function OverTimeCard({ inspections, inspection, printAll = false }) {
+// showAll draws one chart per item instead of letting the user pick items. The report uses it.
+// forPrint is for the report's paper copy: fixed-width charts, in a plain box instead of the Card.
+export function OverTimeCard({ inspections, inspection, showAll = false, forPrint = false }) {
     const [items, setItems] = useState([ITEMS[0].id])
-    const shownItems = printAll ? ITEMS.map((i) => i.id) : items
+    const shownItems = showAll ? ITEMS.map((i) => i.id) : items
 
     const untilThisInspection = inspections.filter((i) => i.date <= inspection.date)
 
@@ -95,18 +96,25 @@ export function OverTimeCard({ inspections, inspection, printAll = false }) {
     const data = conditionsHistory(untilThisInspection, inspection.schoolId, shownItems)
     const invalid = invalidConditions(untilThisInspection, inspection.schoolId, shownItems)
 
-    function renderPrintCharts() {
+    // One small chart per item that has data, with the item as its heading
+    function renderAllCharts() {
         const itemsWithData = shownItems.filter((id) => data.some((row) => row[id] !== undefined))
         if (itemsWithData.length === 0) {
             return <p>No data yet.</p>
         }
         return (
             <>
-                <p className={classes.printNote}>The dashed line is the minimum standard (Good).</p>
+                <p className={classes.allNote}>The dashed line is the minimum standard (Good).</p>
                 {itemsWithData.map((id) => (
-                    <div key={id} className={classes.printChart}>
+                    <div key={id} className={classes.itemChart}>
                         <h3 className={classes.chartTitle}>{ITEMS.find((i) => i.id === id).label}</h3>
-                        <Chart data={data} items={[id]} width={600} />
+                        <Chart
+                            data={data}
+                            items={[id]}
+                            height={220}
+                            showLegend={false}
+                            width={forPrint ? 600 : undefined}
+                        />
                     </div>
                 ))}
             </>
@@ -117,7 +125,7 @@ export function OverTimeCard({ inspections, inspection, printAll = false }) {
         <div className={classes.content}>
             <h2 className={classes.title}>Condition over time</h2>
 
-            {printAll ? renderPrintCharts() : (
+            {showAll ? renderAllCharts() : (
                 <>
                     <MultiSelectField
                         label="Item"
@@ -155,7 +163,7 @@ export function OverTimeCard({ inspections, inspection, printAll = false }) {
     // On paper a plain box instead of the Card, so the charts can move whole to the next page
     return (
         <div className={classes.container}>
-            {printAll ? <div className={classes.printCard}>{content}</div> : <Card>{content}</Card>}
+            {forPrint ? <div className={classes.printCard}>{content}</div> : <Card>{content}</Card>}
         </div>
     )
 }

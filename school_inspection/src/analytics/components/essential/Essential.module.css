@@ -11,8 +11,10 @@
     padding: 1rem;
 }
 
+/* The tags wrap onto the next line when there's no room, like in the narrower report popup */
 .tags {
     display: flex;
+    flex-wrap: wrap;
     width: 100%;
     gap: 1rem;
 }

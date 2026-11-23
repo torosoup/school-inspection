@@ -9,8 +9,9 @@ import classes from './ResultCards.module.css'
 
 // All the analytics for one completed inspection. Used on the Analytics page and in the head teacher report.
 // inspections are all inspections, for the history. getGoals is from useGoals.
-// forPrint shows every item of the over-time chart, since nobody can pick items on paper.
-export function ResultCards({ inspections, inspection, getGoals, forPrint = false }) {
+// allCharts shows one over-time chart per item instead of the item picker. The report uses it.
+// forPrint is for the report's paper copy.
+export function ResultCards({ inspections, inspection, getGoals, allCharts = false, forPrint = false }) {
     const previous = previousCompleted(inspections, inspection)
 
     return (
@@ -24,7 +25,12 @@ export function ResultCards({ inspections, inspection, getGoals, forPrint = fals
                 />
             </div>
             <Essential inspection={inspection} />
-            <OverTimeCard inspections={inspections} inspection={inspection} printAll={forPrint} />
+            <OverTimeCard
+                inspections={inspections}
+                inspection={inspection}
+                showAll={allCharts}
+                forPrint={forPrint}
+            />
             <ThresholdCard inspection={inspection} />
         </>
     )
