@@ -1,15 +1,13 @@
 import React from 'react'
 import classes from "./ThresholdChart.module.css";
 import { CONDITION_LABELS, DE, isValidCondition } from '../../../api/constants'
+import { MINIMUM_CLEAN_SHARE, MINIMUM_CONDITION } from '../../standards'
 import {
   Card,
 colors,
   IconCheckmark16,
   IconCross16,
 } from "@dhis2/ui";
-
-const MINIMUM_CONDITION = 3   // Good
-const MINIMUM_CLEAN_SHARE = 80 // % of classrooms clean and secure
 
 // Condition items: the Yes/No field and the 1–4 field
 const ITEMS = [

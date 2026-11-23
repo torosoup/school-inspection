@@ -12,10 +12,13 @@ import { Essential } from './components/essential/Essential';
 import { OverTimeCard } from './components/over_time/OverTimeChart';
 import { ThresholdCard } from './components/threshold/ThresholdChart';
 import { HeadTeacherReport } from './components/report/HeadTeacherReport';
+import { SummaryCard } from './components/summary/SummaryCard';
+import { GoalProgressCard } from './components/summary/GoalProgressCard';
 import { DISTRICT } from '../api/constants'
 import { useSchools } from '../api/schools'
-import { useInspections, latestCompleted, inspectionsForSchool } from '../api/inspections'
+import { useInspections, latestCompleted, inspectionsForSchool, previousCompleted } from '../api/inspections'
 import { useReportReceipts } from '../api/dataStore/reportReceipts'
+import { useGoals } from '../api/dataStore/goals'
 
 
 // inspection is set when the inspector reviews a completed inspection with the head teacher.
@@ -24,16 +27,17 @@ export function Analytics({ inspection, onBack }) {
 	const { schools, loading: schoolsLoading, error: schoolsError } = useSchools()
 	const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections()
 	const { getReceipt, loading: receiptsLoading, error: receiptsError } = useReportReceipts()
+	const { getGoals, loading: goalsLoading, error: goalsError } = useGoals()
 	const [schoolId, setSchoolId] = useState(null)
 	const [menuOpen, setMenuOpen] = useState(false)
 	const [onlyInspected, setOnlyInspected] = useState(true)
 	const [showReport, setShowReport] = useState(false)
 
-	const error = schoolsError || inspectionsError || receiptsError
+	const error = schoolsError || inspectionsError || receiptsError || goalsError
 	if (error) {
 		return <p>Could not load data: {error.message}</p>
 	}
-	if (schoolsLoading || inspectionsLoading || receiptsLoading) {
+	if (schoolsLoading || inspectionsLoading || receiptsLoading || goalsLoading) {
 		return <p>Loading...</p>
 	}
 
@@ -51,6 +55,7 @@ export function Analytics({ inspection, onBack }) {
 	}
 
 	const lastInspection = latestCompleted(inspections, school.id)
+	const previousInspection = lastInspection && previousCompleted(inspections, lastInspection)
 	const completedCount = inspectionsForSchool(inspections, school.id)
 		.filter((i) => i.status === 'COMPLETED')
 		.length
@@ -113,6 +118,14 @@ export function Analytics({ inspection, onBack }) {
 		{/* The cards show the school's latest completed inspection */}
 		{lastInspection ? (
 			<>
+				<div className={classes.summaryRow}>
+					<SummaryCard inspection={lastInspection} goals={getGoals(lastInspection.id)}/>
+					<GoalProgressCard
+						inspection={lastInspection}
+						previous={previousInspection}
+						previousGoals={previousInspection ? getGoals(previousInspection.id) : null}
+					/>
+				</div>
 				<Essential inspection={lastInspection}/>
 				<OverTimeCard inspections={inspections} inspection={lastInspection}/>
 				<ThresholdCard inspection={lastInspection}/>

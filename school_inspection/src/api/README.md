@@ -139,6 +139,7 @@ The hook gives you every inspection in the district. These helpers narrow it dow
 ```js
 inspectionsForSchool(inspections, schoolId)  // all of one school's inspections
 latestCompleted(inspections, schoolId)       // the newest completed one, or undefined
+previousCompleted(inspections, inspection)   // the school's completed one before this one, or undefined
 conditionsHistory(inspections, schoolId, [DE.labCondition, DE.waterCondition])
 // for charts: [{ date: "2026-01-20", gzhjCMe7OyS: 2, SGbTS4E9ou3: 3 }, ...], oldest first
 // values outside 1–4 are left out

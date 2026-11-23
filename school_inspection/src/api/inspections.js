@@ -102,6 +102,13 @@ export function latestCompleted(inspections, schoolId) {
     .sort((a, b) => b.date.localeCompare(a.date))[0];
 }
 
+// The school's completed inspection before this one, or undefined
+export function previousCompleted(inspections, inspection) {
+  return inspectionsForSchool(inspections, inspection.schoolId)
+    .filter((i) => i.status === "COMPLETED" && i.id !== inspection.id && i.date <= inspection.date)
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+}
+
 // For charts: one row per completed inspection, oldest first.
 // Each row looks like { date, [data element id]: value, ... }
 // Values outside 1–4 are left out (see invalidConditions)
