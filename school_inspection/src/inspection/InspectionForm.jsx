@@ -93,6 +93,13 @@ export function InspectionForm({ inspection, onCancel, onFinish, onOpenReport })
     )
 }
 
+// Counts start at 0 when the inspection has no answer yet. Real answers replace the 0s.
+const STARTING_COUNTS = {
+    [DE.classroomsTotal]: 0,
+    [DE.classroomsClean]: 0,
+    [DE.toilets]: 0,
+}
+
 // values is the inspection's values or the goals, since both have the shape { [data element id]: value }
 function isInvalid(area, values) {
     if (area.count && !isValidCount(values[area.count])) {
@@ -124,18 +131,13 @@ function InspectionFormContent({
     onOpenReport,
 }) {
     const [activeTab, setActiveTab] = useState('inspection')
-    // Counts start at 0 when the inspection has no answer yet. Real answers replace the 0s.
-    const [values, setValues] = useState({
-        [DE.classroomsTotal]: 0,
-        [DE.classroomsClean]: 0,
-        [DE.toilets]: 0,
-        ...inspection.values,
-    })
+    const [values, setValues] = useState({ ...STARTING_COUNTS, ...inspection.values })
     // { [area id]: text }
     const [comments, setComments] = useState(initialComments)
     // null until goals are saved or the Goals tab is first opened, see openTab
     const [goals, setGoals] = useState(initialGoals)
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false)
+    const [isCopyModalOpen, setIsCopyModalOpen] = useState(false)
     const [isFinishedModalOpen, setIsFinishedModalOpen] = useState(false)
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
 
@@ -171,6 +173,31 @@ function InspectionFormContent({
     function copyPreviousAnswers() {
         setHasUnsavedChanges(true)
         setValues((prev) => ({ ...prev, ...previousValues }))
+    }
+
+    // True if copying would replace an answer the inspector has given.
+    // Empty fields and the starting 0s of the counts aren't answers.
+    function wouldOverwrite() {
+        return Object.keys(previousValues).some((id) => {
+            const current = values[id]
+            if (current === undefined || current === '') {
+                return false
+            }
+            if (id in STARTING_COUNTS && Number(current) === 0) {
+                return false
+            }
+            // As text, since a count typed in the form can be "4" while DHIS2 gives 4
+            return String(current) !== String(previousValues[id])
+        })
+    }
+
+    // Asks first if answers would be replaced
+    function handleCopyPrevious() {
+        if (wouldOverwrite()) {
+            setIsCopyModalOpen(true)
+        } else {
+            copyPreviousAnswers()
+        }
     }
 
     function updateComment(areaId, text) {
@@ -245,7 +272,7 @@ function InspectionFormContent({
                     saving={saving}
                     onValueChange={updateValue}
                     onCommentChange={updateComment}
-                    onCopyPrevious={hasPreviousInspection ? copyPreviousAnswers : null}
+                    onCopyPrevious={hasPreviousInspection ? handleCopyPrevious : null}
                     onCancel={handleCancel}
                     onSave={handleSave}
                     onReview={() => openTab('review')}
@@ -284,6 +311,20 @@ function InspectionFormContent({
                     confirmLabel="Discard"
                     onConfirm={onCancel}
                     onCancel={() => setIsCancelModalOpen(false)}
+                />
+            )}
+
+            {isCopyModalOpen && (
+                <ConfirmationModal
+                    title="Replace your answers?"
+                    message="Some of your answers are different from the last inspection. Copying replaces them with the answers from the last inspection."
+                    confirmLabel="Replace answers"
+                    cancelLabel="Keep my answers"
+                    onConfirm={() => {
+                        copyPreviousAnswers()
+                        setIsCopyModalOpen(false)
+                    }}
+                    onCancel={() => setIsCopyModalOpen(false)}
                 />
             )}
 
