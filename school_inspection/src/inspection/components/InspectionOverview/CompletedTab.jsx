@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { Button, colors, IconCheckmark24, IconCross24, IconWarningFilled16, NoticeBox } from "@dhis2/ui";
+import { Button, colors, IconCheckmark24, IconCross24, IconWarningFilled16, NoticeBox, Tag } from "@dhis2/ui";
 import { INSPECTION_STATUS } from "../../../api/constants";
+import { REPORT_STATUS, REPORT_STATUS_LABELS } from "../../../api/dataStore/reports";
 import { InspectionList } from "./InspectionList";
 import { ReportModal } from "./ReportModal";
 import { ScheduleInspectionModal } from "../../../scheduleInspection/ScheduleInspectionModal";
@@ -18,7 +19,15 @@ const WARN_DAYS = 30;
 // inspections in a timeline on the left. Review results opens the analytics, where the report for the
 // head teacher is made.
 // rows are all completed inspections, sorted newest first.
-export function CompletedTab({ rows, inspections, getGoals, getComments, onFollowUpPlanned, onReviewResults }) {
+export function CompletedTab({
+  rows,
+  inspections,
+  getGoals,
+  getComments,
+  getReport,
+  onFollowUpPlanned,
+  onReviewResults,
+}) {
   // The row whose report is open, or null
   const [viewingRow, setViewingRow] = useState(null);
   // The row a follow-up is being planned for, or null
@@ -141,6 +150,19 @@ export function CompletedTab({ rows, inspections, getGoals, getComments, onFollo
           <span className={listClasses.followUpIcon} role="img" aria-label="Not needed">
             –
           </span>
+        );
+      },
+    },
+    {
+      key: "report",
+      label: "Report",
+      // Grey until sent, blue while waiting, green when approved
+      render: (row) => {
+        const status = getReport(row.id).status;
+        return (
+          <Tag neutral={status === REPORT_STATUS.WAITING} positive={status === REPORT_STATUS.APPROVED}>
+            {REPORT_STATUS_LABELS[status]}
+          </Tag>
         );
       },
     },

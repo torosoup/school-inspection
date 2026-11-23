@@ -21,6 +21,12 @@ export const REPORT_STATUS = {
   APPROVED: "APPROVED",
 };
 
+export const REPORT_STATUS_LABELS = {
+  NOT_SENT: "Not sent",
+  WAITING: "Waiting for approval",
+  APPROVED: "Approved",
+};
+
 const RESOURCE = "dataStore/school-inspection/reports";
 const EMPTY_LIST = { version: 1, reports: {} };
 
