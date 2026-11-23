@@ -1,7 +1,6 @@
 import React from 'react'
 import { Button, ButtonStrip } from '@dhis2/ui'
 import { Table } from '../shared/Table'
-import { AREAS } from './areas'
 import { conditionText, presenceText } from './conditionText'
 import { getDifference } from './getDifference'
 import classes from './FormTabs.module.css'
@@ -13,8 +12,9 @@ const DIFFERENCE_COLORS = {
     improved: '#e0f2ef',
 }
 
-// All areas are shown on one page, so the inspector scrolls instead of paging
-export function ReviewTab({ values, previousValues, comments, previousComments, saving, onBack, onSave, onSetGoals }) {
+// All areas are shown on one page, so the inspector scrolls instead of paging.
+// areas are the inspected areas: all of them, or only the goal areas in a follow-up.
+export function ReviewTab({ areas, values, previousValues, comments, previousComments, saving, onBack, onSave, onSetGoals }) {
     // The previous inspection's cells are light grey (DHIS2's grey200), to set the older data apart
     function previousColor() {
         return { backgroundColor: '#f3f5f7' }
@@ -102,7 +102,7 @@ export function ReviewTab({ values, previousValues, comments, previousComments, 
             <div className={`${classes.list} ${classes.comparison}`}>
                 <Table
                     columns={reviewColumns}
-                    rows={AREAS}
+                    rows={areas}
                     rowKey={(area) => area.id}
                     emptyMessage="No inspection areas to compare."
                     columnGroups={[

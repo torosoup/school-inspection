@@ -1,21 +1,33 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Button, ButtonStrip, Input, NoticeBox } from '@dhis2/ui'
+import { Button, ButtonStrip, colors, IconCheckmark16, IconCross16, Input, NoticeBox } from '@dhis2/ui'
 import { Filter } from '../shared/Filter'
 import { Table } from '../shared/Table'
 import { Toolbar } from '../shared/Toolbar'
-import { niceDate } from '../../dates'
-import { AREAS, hasData } from './areas'
+import { longDate, niceDate } from '../../dates'
+import { hasData } from './areas'
 import { ConditionInput, PresenceInput } from './AreaInputs'
 import { fieldsLeftText } from './validation'
 import classes from './FormTabs.module.css'
 
 const AREA_TYPES = ['All', 'Facilities', 'Safety', 'Learning']
 
+// The goal status in a follow-up, see goalStatus in InspectionForm
+const STATUS_LABELS = {
+    notChecked: 'Not checked',
+    reached: 'Reached',
+    notReached: 'Not reached',
+}
+
+// areas are the areas to inspect: all of them, or only the goal areas in a follow-up.
+// followUp is null for a full inspection. In a follow-up it's { date, goalText(area), goalStatus(area) }:
+// the date of the inspection that set the goals, and each area's goal and whether it's reached.
 // previousValues and previousDate are from the school's last completed inspection, or {} and undefined.
 // hasWrongValues (red fields) locks Save. emptyFields is how many are left.
 // missingClicks counts the clicks on Review while something was missing. missingAreaIds are the areas
 // that were empty at that click, and missingCount is how many of them are still empty (see InspectionForm).
 export function InspectionTab({
+    areas,
+    followUp,
     values,
     previousValues,
     previousDate,
@@ -47,8 +59,16 @@ export function InspectionTab({
         }
     }, [missingClicks])
 
-    // All areas of the chosen type are shown on one page, so the inspector scrolls instead of paging
-    const visibleAreas = AREAS.filter((area) => typeFilter === 'All' || area.type === typeFilter)
+    // All areas of the chosen type are shown on one page, so the inspector scrolls instead of paging.
+    // A follow-up has only a few areas, so it has no Type filter.
+    const visibleAreas = followUp
+        ? areas
+        : areas.filter((area) => typeFilter === 'All' || area.type === typeFilter)
+
+    // In a follow-up: how many goals are filled in, so their status is known
+    const checkedCount = followUp
+        ? areas.filter((area) => followUp.goalStatus(area) !== 'notChecked').length
+        : 0
 
     const sameText = previousDate ? `Same as ${niceDate(previousDate)}` : ''
 
@@ -59,8 +79,34 @@ export function InspectionTab({
         return hasData(area, previousValues) && String(values[id]) === String(previousValues[id])
     }
 
+    // Only in a follow-up: the goal set last time, and whether it's reached now
+    const goalColumn = {
+        key: 'goal',
+        label: 'Goal',
+        render: (area) => <strong className={classes.goalText}>{followUp.goalText(area)}</strong>,
+    }
+    const statusColumn = {
+        key: 'goalStatus',
+        label: 'Goal status',
+        width: '120px',
+        // The same icons as the Summary and Threshold cards. Not checked is grey text only.
+        render: (area) => {
+            const status = followUp.goalStatus(area)
+            return (
+                <span className={classes.status}>
+                    {status === 'reached' && <IconCheckmark16 color={colors.green600} />}
+                    {status === 'notReached' && <IconCross16 color={colors.red600} />}
+                    <span className={status === 'notChecked' ? classes.muted : undefined}>
+                        {STATUS_LABELS[status]}
+                    </span>
+                </span>
+            )
+        },
+    }
+
     const columns = [
         { key: 'name', label: 'Area' },
+        ...(followUp ? [goalColumn] : []),
         {
             key: 'presence',
             label: 'Present/ Count',
@@ -88,6 +134,7 @@ export function InspectionTab({
                 />
             ),
         },
+        ...(followUp ? [statusColumn] : []),
         {
             key: 'comment',
             label: 'Comments',
@@ -104,6 +151,15 @@ export function InspectionTab({
 
     return (
         <>
+            {followUp && (
+                <div className={classes.missingNotice}>
+                    <NoticeBox
+                        title={`This follow-up checks the ${areas.length === 1 ? 'goal' : `${areas.length} goals`} set at the inspection on ${longDate(followUp.date)}`}
+                    >
+                        {checkedCount} of {areas.length} checked
+                    </NoticeBox>
+                </div>
+            )}
             {showWarning && (
                 <div ref={noticeRef} className={classes.missingNotice}>
                     <NoticeBox
@@ -117,15 +173,17 @@ export function InspectionTab({
                 </div>
             )}
             <div className={classes.list}>
-                <Toolbar>
-                    <Filter
-                        label="Type"
-                        inputWidth="160px"
-                        options={AREA_TYPES.map((type) => ({ value: type, label: type }))}
-                        selected={typeFilter}
-                        onChange={setTypeFilter}
-                    />
-                </Toolbar>
+                {!followUp && (
+                    <Toolbar>
+                        <Filter
+                            label="Type"
+                            inputWidth="160px"
+                            options={AREA_TYPES.map((type) => ({ value: type, label: type }))}
+                            selected={typeFilter}
+                            onChange={setTypeFilter}
+                        />
+                    </Toolbar>
+                )}
                 <Table
                     columns={columns}
                     rows={visibleAreas}

@@ -46,6 +46,19 @@ export function areaFields(area) {
     return [area.available, area.count, area.condition, area.cleanCount].filter(Boolean)
 }
 
+// Only the answers for these areas. A follow-up saves only the areas it checked.
+export function valuesForAreas(values, areas) {
+    const result = {}
+    areas.forEach((area) => {
+        areaFields(area).forEach((field) => {
+            if (values[field] !== undefined) {
+                result[field] = values[field]
+            }
+        })
+    })
+    return result
+}
+
 // False if the inspection has no answer for the area at all
 export function hasData(area, values) {
     return values[area.available ?? area.count] !== undefined

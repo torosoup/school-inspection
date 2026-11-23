@@ -19,6 +19,19 @@
   border-left: 2px solid #a0adba;
 }
 
+/* A follow-up's goal for the area */
+.goalText {
+  font-weight: 500;
+}
+
+/* A follow-up's goal status: an icon and its text */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
 /* Text in the grey cells of the Goals tab, which can't be changed there */
 .muted {
   color: #4a5768;
