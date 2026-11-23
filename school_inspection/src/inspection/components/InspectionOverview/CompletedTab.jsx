@@ -4,7 +4,7 @@ import { INSPECTION_STATUS } from "../../../api/constants";
 import { goalAsksForChange } from "../../../analytics/standards";
 import { AREAS } from "../InspectionForm/areas";
 import { InspectionList } from "./InspectionList";
-import { ReportModal } from "./ReportModal";
+import { HistoryModal } from "./HistoryModal";
 import { ScheduleInspectionModal } from "../../../scheduleInspection/ScheduleInspectionModal";
 import { addMonths, daysFromToday, longDate, niceDate, timeAgo } from "../../dates";
 import listClasses from "./InspectionList.module.css";
@@ -201,7 +201,7 @@ export function CompletedTab({
       <InspectionList rows={schoolRows} dataColumns={columns} renderActions={renderActions} />
 
       {viewingRow && (
-        <ReportModal
+        <HistoryModal
           schoolName={viewingRow.school}
           rows={schoolHistory(viewingRow.inspection.schoolId)}
           startRow={viewingRow}

@@ -4,11 +4,11 @@ import { Table } from "../shared/Table";
 import { AREAS } from "../InspectionForm/areas";
 import { conditionText, presenceText } from "../InspectionForm/conditionText";
 import { longDate } from "../../dates";
-import classes from "./ReportModal.module.css";
+import classes from "./HistoryModal.module.css";
 
 // One school's completed inspections: the dates on the left, newest first, and the chosen report on the right.
 // rows are the school's completed inspections, newest first. startRow is the one shown first.
-export function ReportModal({ schoolName, rows, startRow, getComments, onClose }) {
+export function HistoryModal({ schoolName, rows, startRow, getComments, onClose }) {
   const [selectedId, setSelectedId] = useState(startRow.id);
   const selected = rows.find((row) => row.id === selectedId) ?? startRow;
   const values = selected.inspection.values;
