@@ -4,12 +4,11 @@ Deadline: 25 November 23:59. No git changes after that.
 
 ## To decide (recommendation in brackets)
 
-- Collapsible side menu (test at tablet width 768–1024 px first, only build it if the menu takes too much space)
 - Accessibility (skip; not in the requirements)
 
 ## App
 
-- Check the design on tablet and desktop
+- Teammate: check the design on tablet and desktop, and a collapsible side menu
 - Essential card: DHIS2 icon + text instead of pills
 - Fix the boxes on the PDF
 - Clean dev data in the database and make a JSON file to import, in the repo
@@ -24,6 +23,7 @@ Keep it short: answer the hand-in questions, and link to the folder READMEs for 
 - Analytics: say where we use dummy data (the map coordinates, anything else?)
 - Christmas mode: why it fits the school inspection context, and how it uses DHIS2 resources (the case asks for both)
 - How it is implemented: a sentence or two on the main design choices (optional)
+- Functionality: completed inspections can now be deleted (View → Delete inspection)
 - Missing functionality and known issues: compare with the checklists (src/plans/checklist.md). Required by the hand-in
 - Running the app: instance URL only, no username or password (the technical guide says not to put credentials in docs)
 - How to import the demo data from the JSON file
