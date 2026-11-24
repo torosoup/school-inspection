@@ -17,6 +17,7 @@ import {
 } from "@dhis2/ui";
 import classes from "./VisitPlanner.module.css";
 import { paginate } from "./utils";
+import { SchoolMap } from "./SchoolMap";
 
 // Venstre kolonne: liste/kart over skoler med Select/Deselect
 export function SchoolsPanel({
@@ -56,7 +57,7 @@ export function SchoolsPanel({
         <div className={classes.select}>
           <SingleSelect
             dense
-            prefix={activeTab === "list" ? "Reason" : "Type"}
+            prefix="Reason"
             selected={reason}
             onChange={({ selected }) => {
               setReason(selected);
@@ -137,8 +138,11 @@ export function SchoolsPanel({
       ) : (
         <div className={classes.mapWrapper}>
           <h3 className={classes.mapTitle}>Map</h3>
-          {/* TODO: bytt ut med react-leaflet + skolenes koordinater fra API */}
-          <div className={classes.mapPlaceholder}>Map coming soon</div>
+          <SchoolMap
+            schools={filtered}
+            selectedSchool={selectedSchool}
+            onToggleSchool={onToggleSchool}
+          />
         </div>
       )}
     </section>

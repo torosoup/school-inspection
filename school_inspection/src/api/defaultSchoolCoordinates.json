@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "schools": {
+    "JZie9Qnug02": { "name": "A Better Chance Learning Center UBS (Bakoteh)", "coordinates": [-16.585, 13.449] },
+    "Shc3qNhrPAz": { "name": "Albion LBS", "coordinates": [-16.5815, 13.4495] },
+    "RVonF1pqAyH": { "name": "Atta Awun Islamic LBS", "coordinates": [-16.579, 13.4505] },
+    "flPJKKJWmUP": { "name": "Atta Awun Islamic School LBS", "coordinates": [-16.5862, 13.452] },
+    "u4CJZUEjcMI": { "name": "Bethel BCS", "coordinates": [-16.583, 13.4525] },
+    "UHeYtNeR3CM": { "name": "Bethel LBS", "coordinates": [-16.58, 13.4535] },
+    "shxMtZbCING": { "name": "Clunny Nursery School BCS", "coordinates": [-16.5775, 13.452] },
+    "RBWQb7pJa0V": { "name": "Garba Jahumpa SSS (Banjul)", "coordinates": [-16.5868, 13.455] },
+    "zPOgzBdC5YE": { "name": "Methodist Kindergarten BCS", "coordinates": [-16.5815, 13.4555] },
+    "Jbd1uRbMgPZ": { "name": "Muhammedan BCS", "coordinates": [-16.579, 13.4565] },
+    "dqlBQIOqmez": { "name": "Muslim High Banjul SSS", "coordinates": [-16.576, 13.457] },
+    "RuR7cqDMZLU": { "name": "Muslim High Banjul UBS", "coordinates": [-16.5855, 13.459] },
+    "O3IKxnFnDXc": { "name": "Pentecost Banjul DCC", "coordinates": [-16.5825, 13.4585] },
+    "lT2vCC98kMK": { "name": "Pentecost PreSchool BCS", "coordinates": [-16.5795, 13.4595] },
+    "Oxv7VSMGLd7": { "name": "Royal Banjul DCC", "coordinates": [-16.577, 13.459] },
+    "MW4xDzv6g9q": { "name": "Royal Pre-School Banjul BCS", "coordinates": [-16.581, 13.4615] },
+    "liRdB3e6bpK": { "name": "Unity Day Care DCC", "coordinates": [-16.5805, 13.4515] },
+    "ApHJmg8vgAj": { "name": "Unity Kindergarden BCS", "coordinates": [-16.5745, 13.4565] }
+  }
+}

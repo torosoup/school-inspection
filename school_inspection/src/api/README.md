@@ -98,6 +98,7 @@ api/
   DataProvider.jsx
   constants.js
   schools.js
+  defaultSchoolCoordinates.json
   inspections/
     inspections.js
     helpers.js
@@ -118,6 +119,7 @@ api/
 | [DataProvider.jsx](DataProvider.jsx) | Loads all data once and shares it with every page |
 | [constants.js](constants.js) | IDs from our instance: program, district, data elements, the 1–4 condition labels, the inspection type labels, and `isValidCondition` to catch values outside 1–4 |
 | [schools.js](schools.js) | `useSchools()`: the schools in the district |
+| [defaultSchoolCoordinates.json](defaultSchoolCoordinates.json) | Made-up map points in Banjul for the schools that have no coordinates in DHIS2 |
 | [inspections/inspections.js](inspections/inspections.js) | `useInspections()`: every inspection in the district |
 | [inspections/helpers.js](inspections/helpers.js) | Helpers for a list of inspections, like one school's latest completed inspection. They don't call DHIS2. |
 | [inspections/changeInspections.js](inspections/changeInspections.js) | Creating, saving, clearing and deleting inspections (events) through the `tracker` endpoint |
@@ -133,10 +135,12 @@ api/
 
 ```js
 schools = [
-  { id: "Shc3qNhrPAz", name: "Albion LBS", location: "Banjul", inProgram: true },
+  { id: "Shc3qNhrPAz", name: "Albion LBS", location: "Banjul", inProgram: true, coordinates: [-16.5815, 13.4495] },
   ...
 ]
 ```
+
+`coordinates` is `[longitude, latitude]` for the map. About half the schools have a real point in DHIS2 (`geometry`). The rest, including our three program schools, get a made-up point from [defaultSchoolCoordinates.json](defaultSchoolCoordinates.json). A school that is in neither gets a point in a small grid on Banjul, so pins never land on the same spot.
 
 `location` is the name of the school's parent org unit. Since we only ask for schools in our district, it's always the district name.
 

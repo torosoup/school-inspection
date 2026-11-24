@@ -114,15 +114,29 @@
     font-weight: 700;
 }
 
-.mapPlaceholder {
+.mapContainer {
+    position: relative;
     height: 340px;
+    overflow: hidden;
+    border: 1px solid #d5dce2;
+    background: #dcecf0;
+}
+
+.mapCanvas {
+    width: 100%;
+    height: 100%;
+}
+
+.mapNotice {
+    position: absolute;
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px dashed #d5dce2;
-    background: #f7f9fa;
+    padding: 16px;
     color: #4b5966;
     font-size: 14px;
+    pointer-events: none;
 }
 
 /* Plan inspection */
