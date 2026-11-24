@@ -2,7 +2,7 @@ import React from "react";
 import { InspectionList } from "./InspectionList";
 import { OverdueNotice } from "./OverdueNotice";
 import { TodayVisits } from "./TodayVisits";
-import { daysFromToday } from "../../dates";
+import { daysFromToday } from "../../../utils/dates";
 import listClasses from "./InspectionList.module.css";
 import classes from "./UpcomingTab.module.css";
 

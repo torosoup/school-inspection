@@ -11,7 +11,7 @@ import {
 import { Filter } from "../shared/Filter";
 import { Table } from "../shared/Table";
 import { Toolbar } from "../shared/Toolbar";
-import { longDate, niceDate } from "../../dates";
+import { longDate, niceDate } from "../../../utils/dates";
 import { hasData } from "../../../inspectionRules/areas";
 import { ConditionInput, PresenceInput } from "./AreaInputs";
 import { fieldsLeftText } from "./validation";

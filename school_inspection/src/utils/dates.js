@@ -1,8 +1,7 @@
-// Date helpers for the inspection pages. DHIS2 dates are text like "2026-09-15",
-// and text in that order sorts and compares (<, >) the same way as the dates do.
+import { useEffect, useState } from "react";
 
-// Set to a date like "2026-11-24" to test the date rules. Must be null in commits.
-const TEST_TODAY = null;
+// Date helpers. DHIS2 dates are text like "2026-09-15",
+// and text in that order sorts and compares (<, >) the same way as the dates do.
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -17,9 +16,6 @@ function toTime(date) {
 // Today as "2026-11-17". Uses the local date: toISOString() gives the UTC date,
 // which can still be yesterday late in the evening.
 export function today() {
-  if (TEST_TODAY) {
-    return TEST_TODAY;
-  }
   const now = new Date();
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");
@@ -86,4 +82,22 @@ export function addMonths(date, n) {
     result.setUTCDate(0);
   }
   return result.toISOString().slice(0, 10);
+}
+
+// time (uses hooks), updates every 30s
+export function useNow() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30 * 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
+}
+
+export function formatDate(d) {
+  return d.toLocaleDateString("sv-SE");
+}
+
+export function formatTime(d) {
+  return d.toTimeString().slice(0, 5);
 }

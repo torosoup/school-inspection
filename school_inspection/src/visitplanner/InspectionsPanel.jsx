@@ -14,7 +14,7 @@ import {
 } from "@dhis2/ui";
 import classes from "./VisitPlanner.module.css";
 import { InspectionReportModal } from "./InspectionReportModal";
-import { paginate } from "./utils";
+import { paginate } from "../utils/paginate";
 import { inspectionsForSchool } from "../api/inspections/helpers";
 import { INSPECTION_TYPE_LABELS } from "../api/constants";
 

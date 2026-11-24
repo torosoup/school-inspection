@@ -1,7 +1,7 @@
 import React from "react";
 import { NoticeBox } from "@dhis2/ui";
 import { ConfirmationModal } from "../shared/ConfirmationModal";
-import { daysFromToday, niceDate } from "../../dates";
+import { daysFromToday, niceDate } from "../../../utils/dates";
 
 // Asks before starting an inspection, in case Start was a misclick.
 // A visit that is overdue or planned for another day also gets a note about its date.

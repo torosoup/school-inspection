@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Button, NoticeBox } from "@dhis2/ui";
 import { InspectionList } from "./InspectionList";
-import { niceDate } from "../../dates";
+import { niceDate } from "../../../utils/dates";
 import classes from "./UpcomingTab.module.css";
 
 // The red header for the overdue list, the same colour as in the Review tab

@@ -3,7 +3,7 @@ import { Button, Card } from "@dhis2/ui";
 import { DISTRICT } from "../../../api/constants";
 import { latestCompleted } from "../../../api/inspections/helpers";
 import { Table } from "../shared/Table";
-import { niceDate, today } from "../../dates";
+import { niceDate, today } from "../../../utils/dates";
 import classes from "./UpcomingTab.module.css";
 
 // Up to this many visits show as cards. More than this show as a table.

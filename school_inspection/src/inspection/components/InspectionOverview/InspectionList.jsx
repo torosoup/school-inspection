@@ -3,7 +3,7 @@ import { Button, Checkbox, NoticeBox, Pagination } from "@dhis2/ui";
 import { ConfirmationModal } from "../shared/ConfirmationModal";
 import { Table } from "../shared/Table";
 import { InspectionListToolbar } from "./InspectionListToolbar";
-import { whenText } from "../../dates";
+import { whenText } from "../../../utils/dates";
 import sharedClasses from "../shared/Shared.module.css";
 import classes from "./InspectionList.module.css";
 

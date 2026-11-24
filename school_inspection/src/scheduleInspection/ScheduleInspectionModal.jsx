@@ -8,7 +8,7 @@ import { latestCompleted } from "../api/inspections/helpers";
 import { useSchools } from "../api/schools";
 import { usePlanInspection } from "../api/inspections/planInspection";
 import { AREAS } from "../inspectionRules/areas";
-import { addMonths, longDate, today } from "../inspection/dates";
+import { addMonths, longDate, today } from "../utils/dates";
 import { PlannedModal } from "./components/PlannedModal";
 import { FailedModal } from "./components/FailedModal";
 import { FollowUpSummary } from "./components/FollowUpSummary";

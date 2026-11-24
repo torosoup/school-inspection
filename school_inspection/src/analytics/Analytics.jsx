@@ -16,7 +16,7 @@ import {
 } from "../api/inspections/helpers";
 import { useReportReceipts } from "../api/inspections/reportReceipts";
 import { useGoals } from "../api/inspections/goals";
-import { longDate } from "../inspection/dates";
+import { longDate } from "../utils/dates";
 
 // The analytics for one school's latest completed inspection, with a banner that says
 // whether the head teacher has received its report.

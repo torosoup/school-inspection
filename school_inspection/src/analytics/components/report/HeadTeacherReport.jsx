@@ -25,11 +25,8 @@ import { GoalsReachedCard } from "../summary/GoalsReachedCard";
 import { NewGoalsCard } from "../summary/NewGoalsCard";
 import { Table } from "../../../inspection/components/shared/Table";
 import { AREAS } from "../../../inspectionRules/areas";
-import {
-  conditionText,
-  presenceText,
-} from "../../../inspectionRules/conditionText";
-import { longDate, today } from "../../../inspection/dates";
+import { conditionText, presenceText } from "../../../inspectionRules/conditionText";
+import { longDate, today } from "../../../utils/dates";
 import { ResultCards } from "../ResultCards";
 import classes from "./HeadTeacherReport.module.css";
 

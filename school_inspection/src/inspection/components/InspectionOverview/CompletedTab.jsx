@@ -14,7 +14,7 @@ import { AREAS } from "../../../inspectionRules/areas";
 import { InspectionList } from "./InspectionList";
 import { HistoryModal } from "./HistoryModal";
 import { ScheduleInspectionModal } from "../../../scheduleInspection/ScheduleInspectionModal";
-import { addMonths, daysFromToday, longDate, niceDate, timeAgo } from "../../dates";
+import { addMonths, daysFromToday, longDate, niceDate, timeAgo } from "../../../utils/dates";
 import listClasses from "./InspectionList.module.css";
 import classes from "./UpcomingTab.module.css";
 

@@ -3,7 +3,7 @@ import { Modal } from "@dhis2/ui";
 import { Table } from "../shared/Table";
 import { AREAS } from "../../../inspectionRules/areas";
 import { conditionText, presenceText } from "../../../inspectionRules/conditionText";
-import { longDate } from "../../dates";
+import { longDate } from "../../../utils/dates";
 import classes from "./HistoryModal.module.css";
 
 // One school's completed inspections: the dates on the left, newest first, and the chosen report on the right.

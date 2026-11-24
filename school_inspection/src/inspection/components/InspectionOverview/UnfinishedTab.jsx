@@ -2,7 +2,7 @@ import React from "react";
 import { colors, IconWarningFilled16, NoticeBox } from "@dhis2/ui";
 import { InspectionList } from "./InspectionList";
 import { AREAS, hasData } from "../../../inspectionRules/areas";
-import { daysFromToday, niceDate, timeAgo } from "../../dates";
+import { daysFromToday, niceDate, timeAgo } from "../../../utils/dates";
 import listClasses from "./InspectionList.module.css";
 import classes from "./UpcomingTab.module.css";
 

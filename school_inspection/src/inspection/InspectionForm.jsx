@@ -22,7 +22,7 @@ import { ReviewTab } from "./components/InspectionForm/ReviewTab";
 import { FinishedModal } from "./components/InspectionForm/FinishedModal";
 import { ConfirmationModal } from "./components/shared/ConfirmationModal";
 import { conditionCountError, isValidCount } from "./components/InspectionForm/validation";
-import { niceDate } from "./dates";
+import { niceDate } from "../utils/dates";
 import classes from "./InspectionForm.module.css";
 
 // Loads the data the form needs, then shows the form.

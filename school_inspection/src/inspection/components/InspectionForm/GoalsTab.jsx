@@ -5,7 +5,7 @@ import { AREAS } from "../../../inspectionRules/areas";
 import { ConditionInput, PresenceInput } from "./AreaInputs";
 import { conditionText, presenceText } from "../../../inspectionRules/conditionText";
 import { fieldsLeftText } from "./validation";
-import { longDate } from "../../dates";
+import { longDate } from "../../../utils/dates";
 import classes from "./FormTabs.module.css";
 
 // The light grey for cells that can't be changed here (DHIS2's grey200, as on the Review tab)

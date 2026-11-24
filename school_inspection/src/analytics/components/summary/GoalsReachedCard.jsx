@@ -1,6 +1,6 @@
 import React from "react";
 import { Card, colors, IconCheckmark16, IconCross16 } from "@dhis2/ui";
-import { longDate } from "../../../inspection/dates";
+import { longDate } from "../../../utils/dates";
 import { areasWithGoals, goalReached } from "../../../inspectionRules/standards";
 import classes from "./Summary.module.css";
 
