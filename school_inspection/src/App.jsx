@@ -10,10 +10,14 @@ import { InspectionForm } from "./pages/inspectionForm/InspectionForm";
 
 import { Navigation } from "./Navigation";
 import { DataProvider } from "./api/DataProvider";
+import { ConfirmationModal } from "./components/ConfirmationModal";
 
 function MyApp() {
   const [activePage, setActivePage] = useState("InspectionOverview");
   const [selectedInspection, setSelectedInspection] = useState(null);
+  const [formHasUnsavedChanges, setFormHasUnsavedChanges] = useState(false);
+  // The page the menu wants to open while the form has unsaved changes
+  const [pendingPage, setPendingPage] = useState(null);
   const [christmasMode, setChristmasMode] = useState(() => {
     try {
       return window.localStorage.getItem("christmas-mode") === "true";
@@ -35,6 +39,19 @@ function MyApp() {
     setSelectedInspection(inspection);
   }
 
+  function navigate(page) {
+    if (activePage === "InspectionForm" && formHasUnsavedChanges) {
+      setPendingPage(page);
+    } else {
+      activePageHandler(page);
+    }
+  }
+
+  function leaveForm() {
+    activePageHandler(pendingPage);
+    setPendingPage(null);
+  }
+
   return (
     <div
       className={christmasMode ? `${classes.container} ${classes.christmas}` : classes.container}
@@ -49,7 +66,7 @@ function MyApp() {
       <div className={classes.sidebar}>
         <Navigation
           activePage={activePage}
-          activePageHandler={activePageHandler}
+          activePageHandler={navigate}
           christmasMode={christmasMode}
           onChristmasModeChange={setChristmasMode}
         />
@@ -70,9 +87,21 @@ function MyApp() {
             onCancel={() => activePageHandler("InspectionOverview")}
             onFinish={() => activePageHandler("InspectionOverview")}
             onOpenReport={() => activePageHandler("InspectionOverview", selectedInspection)}
+            onUnsavedChange={setFormHasUnsavedChanges}
           />
         )}
       </div>
+
+      {pendingPage && (
+        <ConfirmationModal
+          title="Discard changes?"
+          message="Your changes to this inspection will be lost."
+          confirmLabel="Discard"
+          cancelLabel="Keep editing"
+          onConfirm={leaveForm}
+          onCancel={() => setPendingPage(null)}
+        />
+      )}
     </div>
   );
 }
