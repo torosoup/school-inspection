@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { Modal } from "@dhis2/ui";
-import { Table } from "../../../components/Table";
-import { AREAS } from "../../../inspectionRules/areas";
-import { conditionText, presenceText } from "../../../inspectionRules/conditionText";
+import { InspectionResults } from "../../../components/InspectionResults";
 import { longDate } from "../../../utils/dates";
 import classes from "./HistoryModal.module.css";
 
@@ -11,17 +9,7 @@ import classes from "./HistoryModal.module.css";
 export function HistoryModal({ schoolName, rows, startRow, getComments, onClose }) {
   const [selectedId, setSelectedId] = useState(startRow.id);
   const selected = rows.find((row) => row.id === selectedId) ?? startRow;
-  const values = selected.inspection.values;
-  const comments = getComments(selected.id);
   const hasTimeline = rows.length > 1;
-
-  // The same helpers as the Review tab, so the report reads the same way
-  const columns = [
-    { key: "name", label: "Area" },
-    { key: "presence", label: "Present/Count", render: (area) => presenceText(area, values) },
-    { key: "condition", label: "Condition", render: (area) => conditionText(area, values) },
-    { key: "comment", label: "Comments", render: (area) => comments[area.id] || "—" },
-  ];
 
   return (
     // fluid: as wide as the content, so the report isn't squeezed. Modal adds its own padding and close button.
@@ -56,7 +44,10 @@ export function HistoryModal({ schoolName, rows, startRow, getComments, onClose 
           )}
           {/* key makes the report fade in again when another date is chosen */}
           <div key={selected.id} className={classes.report}>
-            <Table columns={columns} rows={AREAS} rowKey={(area) => area.id} />
+            <InspectionResults
+              values={selected.inspection.values}
+              comments={getComments(selected.id)}
+            />
           </div>
         </div>
       </div>

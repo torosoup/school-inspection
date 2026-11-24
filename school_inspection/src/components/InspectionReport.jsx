@@ -24,8 +24,7 @@ import { areasWithGoals, areaText, goalReached } from "../inspectionRules/standa
 import { GoalsReachedCard } from "../pages/analytics/components/summary/GoalsReachedCard";
 import { NewGoalsCard } from "../pages/analytics/components/summary/NewGoalsCard";
 import { Table } from "./Table";
-import { AREAS } from "../inspectionRules/areas";
-import { conditionText, presenceText } from "../inspectionRules/conditionText";
+import { InspectionResults } from "./InspectionResults";
 import { longDate, today } from "../utils/dates";
 import { RoutineAnalytics } from "../pages/analytics/components/RoutineAnalytics";
 import classes from "./InspectionReport.module.css";
@@ -179,18 +178,7 @@ export function InspectionReport({ inspection, schoolName, onClose }) {
       return renderFollowUpContent(forPrint);
     }
 
-    const values = inspection.values;
-    const comments = getComments(inspection.id);
-
-    // The same helpers as the Review tab, so the report reads the same way.
-    // The goals for next time are in the New goals card under Results.
-    const columns = [
-      { key: "name", label: "Area" },
-      { key: "presence", label: "Present/Count", render: (area) => presenceText(area, values) },
-      { key: "condition", label: "Condition", render: (area) => conditionText(area, values) },
-      { key: "comment", label: "Comments", render: (area) => comments[area.id] || "—" },
-    ];
-
+    // The goals for next time are in the New goals card under Results
     return (
       <>
         <p className={classes.details}>
@@ -200,7 +188,7 @@ export function InspectionReport({ inspection, schoolName, onClose }) {
           {longDate(inspection.date)} {inspection.time}
         </p>
         <h3 className={classes.sectionTitle}>Inspection</h3>
-        <Table columns={columns} rows={AREAS} rowKey={(area) => area.id} />
+        <InspectionResults values={inspection.values} comments={getComments(inspection.id)} />
         <h3 className={classes.sectionTitle}>Results</h3>
         {/* One chart per item, on screen and on paper, the same as the PDF */}
         <RoutineAnalytics
