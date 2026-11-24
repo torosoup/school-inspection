@@ -1,6 +1,6 @@
 import { isValidCondition } from "../api/constants";
-import { AREAS, hasData, isPresent } from "../inspection/components/InspectionForm/areas";
-import { conditionText } from "../inspection/components/InspectionForm/conditionText";
+import { AREAS, hasData, isPresent } from "./areas";
+import { conditionText } from "./conditionText";
 
 export const MINIMUM_CONDITION = 3; // Good
 export const MINIMUM_CLEAN_SHARE = 80; // % of classrooms clean and secure

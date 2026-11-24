@@ -5,7 +5,7 @@ import { DropdownButton, Button, FlyoutMenu, MenuItem, Checkbox, NoticeBox } fro
 import { ResultCards } from "./components/ResultCards";
 import { FollowUpResults } from "./components/FollowUpResults";
 import { HeadTeacherReport } from "./components/report/HeadTeacherReport";
-import { areasWithGoals } from "./standards";
+import { areasWithGoals } from "../inspectionRules/standards";
 import { DISTRICT } from "../api/constants";
 import { useSchools } from "../api/schools";
 import { useInspections } from "../api/inspections/inspections";

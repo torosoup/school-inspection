@@ -1,7 +1,7 @@
 import React from "react";
 import classes from "./ThresholdChart.module.css";
 import { CONDITION_LABELS, DE, isValidCondition } from "../../../api/constants";
-import { MINIMUM_CLEAN_SHARE, MINIMUM_CONDITION } from "../../standards";
+import { MINIMUM_CLEAN_SHARE, MINIMUM_CONDITION } from "../../../inspectionRules/standards";
 import { Card, colors, IconCheckmark16, IconCross16 } from "@dhis2/ui";
 
 // Condition items: the Yes/No field and the 1–4 field

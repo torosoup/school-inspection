@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { Modal } from "@dhis2/ui";
 import { Table } from "../shared/Table";
-import { AREAS } from "../InspectionForm/areas";
-import { conditionText, presenceText } from "../InspectionForm/conditionText";
+import { AREAS } from "../../../inspectionRules/areas";
+import { conditionText, presenceText } from "../../../inspectionRules/conditionText";
 import { longDate } from "../../dates";
 import classes from "./HistoryModal.module.css";
 

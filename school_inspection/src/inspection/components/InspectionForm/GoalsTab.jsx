@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from "react";
 import { Button, NoticeBox, Switch } from "@dhis2/ui";
 import { Table } from "../shared/Table";
-import { AREAS } from "./areas";
+import { AREAS } from "../../../inspectionRules/areas";
 import { ConditionInput, PresenceInput } from "./AreaInputs";
-import { conditionText, presenceText } from "./conditionText";
+import { conditionText, presenceText } from "../../../inspectionRules/conditionText";
 import { fieldsLeftText } from "./validation";
 import { longDate } from "../../dates";
 import classes from "./FormTabs.module.css";

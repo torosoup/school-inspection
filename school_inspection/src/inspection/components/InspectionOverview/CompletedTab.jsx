@@ -9,8 +9,8 @@ import {
   Tag,
 } from "@dhis2/ui";
 import { FOLLOW_UP_MONTHS, INSPECTION_STATUS } from "../../../api/constants";
-import { goalAsksForChange } from "../../../analytics/standards";
-import { AREAS } from "../InspectionForm/areas";
+import { goalAsksForChange } from "../../../inspectionRules/standards";
+import { AREAS } from "../../../inspectionRules/areas";
 import { InspectionList } from "./InspectionList";
 import { HistoryModal } from "./HistoryModal";
 import { ScheduleInspectionModal } from "../../../scheduleInspection/ScheduleInspectionModal";

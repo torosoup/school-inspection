@@ -1,6 +1,6 @@
 import React from "react";
 import { Card } from "@dhis2/ui";
-import { areasWithGoals, areaText } from "../../standards";
+import { areasWithGoals, areaText } from "../../../inspectionRules/standards";
 import classes from "./Summary.module.css";
 
 // The goals set at this inspection, kept short: how many, and each area with its goal (prototype Q2).

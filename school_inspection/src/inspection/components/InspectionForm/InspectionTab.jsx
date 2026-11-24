@@ -12,7 +12,7 @@ import { Filter } from "../shared/Filter";
 import { Table } from "../shared/Table";
 import { Toolbar } from "../shared/Toolbar";
 import { longDate, niceDate } from "../../dates";
-import { hasData } from "./areas";
+import { hasData } from "../../../inspectionRules/areas";
 import { ConditionInput, PresenceInput } from "./AreaInputs";
 import { fieldsLeftText } from "./validation";
 import classes from "./FormTabs.module.css";

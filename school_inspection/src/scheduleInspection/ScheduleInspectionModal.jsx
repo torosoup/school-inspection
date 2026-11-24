@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Modal, ModalTitle, ModalContent, ModalActions, Button } from "@dhis2/ui";
-import { goalAsksForChange } from "../analytics/standards";
+import { goalAsksForChange } from "../inspectionRules/standards";
 import { FOLLOW_UP_MONTHS, INSPECTION_STATUS } from "../api/constants";
 import { useGoals } from "../api/inspections/goals";
 import { useInspections } from "../api/inspections/inspections";
 import { latestCompleted } from "../api/inspections/helpers";
 import { useSchools } from "../api/schools";
 import { usePlanInspection } from "../api/inspections/planInspection";
-import { AREAS } from "../inspection/components/InspectionForm/areas";
+import { AREAS } from "../inspectionRules/areas";
 import { addMonths, longDate, today } from "../inspection/dates";
 import { PlannedModal } from "./components/PlannedModal";
 import { FailedModal } from "./components/FailedModal";

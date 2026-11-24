@@ -20,15 +20,15 @@ import { useGoals } from "../../../api/inspections/goals";
 import { useReportReceipts } from "../../../api/inspections/reportReceipts";
 import { useInspections } from "../../../api/inspections/inspections";
 import { knownValues, previousCompleted } from "../../../api/inspections/helpers";
-import { areasWithGoals, areaText, goalReached } from "../../standards";
+import { areasWithGoals, areaText, goalReached } from "../../../inspectionRules/standards";
 import { GoalsReachedCard } from "../summary/GoalsReachedCard";
 import { NewGoalsCard } from "../summary/NewGoalsCard";
 import { Table } from "../../../inspection/components/shared/Table";
-import { AREAS } from "../../../inspection/components/InspectionForm/areas";
+import { AREAS } from "../../../inspectionRules/areas";
 import {
   conditionText,
   presenceText,
-} from "../../../inspection/components/InspectionForm/conditionText";
+} from "../../../inspectionRules/conditionText";
 import { longDate, today } from "../../../inspection/dates";
 import { ResultCards } from "../ResultCards";
 import classes from "./HeadTeacherReport.module.css";
