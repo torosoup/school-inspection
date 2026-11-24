@@ -1,20 +1,13 @@
 import React, { useState } from "react";
-import {
-  Button,
-  colors,
-  IconCheckmark24,
-  IconCross24,
-  IconWarningFilled16,
-  NoticeBox,
-  Tag,
-} from "@dhis2/ui";
+import { Button, colors, IconCheckmark24, IconCross24, NoticeBox, Tag } from "@dhis2/ui";
 import { FOLLOW_UP_MONTHS, INSPECTION_STATUS } from "../../../api/constants";
 import { goalAsksForChange } from "../../../inspectionRules/standards";
 import { AREAS } from "../../../inspectionRules/areas";
 import { InspectionList } from "./InspectionList";
 import { HistoryModal } from "./HistoryModal";
+import { DateAgo } from "./DateAgo";
 import { ScheduleInspectionModal } from "../../../components/scheduleInspection/ScheduleInspectionModal";
-import { addMonths, daysFromToday, longDate, niceDate, timeAgo } from "../../../utils/dates";
+import { addMonths, daysFromToday, longDate, niceDate } from "../../../utils/dates";
 import listClasses from "./InspectionList.module.css";
 import classes from "./UpcomingTab.module.css";
 
@@ -119,22 +112,13 @@ export function CompletedTab({
     {
       key: "date",
       label: "Last inspection",
-      render: (row) =>
-        needsFollowUpSoon(row) ? (
-          <span className={listClasses.needsAction}>
-            <IconWarningFilled16 color={colors.red700} />
-            {row.date} ({timeAgo(row.date)})
-          </span>
-        ) : (
-          <>
-            {row.date}{" "}
-            {timeAgo(row.date) && (
-              <span className={listClasses.when}>
-                ({timeAgo(row.date)}){missedFollowUp(row) && " · No follow-up"}
-              </span>
-            )}
-          </>
-        ),
+      render: (row) => (
+        <DateAgo
+          date={row.date}
+          warn={needsFollowUpSoon(row)}
+          note={missedFollowUp(row) && " · No follow-up"}
+        />
+      ),
     },
     {
       key: "followUp",

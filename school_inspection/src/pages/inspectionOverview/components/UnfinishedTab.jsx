@@ -1,9 +1,9 @@
 import React from "react";
-import { colors, IconWarningFilled16, NoticeBox } from "@dhis2/ui";
+import { NoticeBox } from "@dhis2/ui";
 import { InspectionList } from "./InspectionList";
+import { DateAgo } from "./DateAgo";
 import { AREAS, hasData } from "../../../inspectionRules/areas";
 import { daysFromToday, niceDate, timeAgo } from "../../../utils/dates";
-import listClasses from "./InspectionList.module.css";
 import classes from "./UpcomingTab.module.css";
 
 // A draft is old when it was started more than this many days ago
@@ -31,18 +31,7 @@ const COLUMNS = [
   {
     key: "date",
     label: "Started",
-    render: (row) =>
-      isOld(row) ? (
-        <span className={listClasses.needsAction}>
-          <IconWarningFilled16 color={colors.red700} />
-          {row.date} ({timeAgo(row.date)})
-        </span>
-      ) : (
-        <>
-          {row.date}{" "}
-          {timeAgo(row.date) && <span className={listClasses.when}>({timeAgo(row.date)})</span>}
-        </>
-      ),
+    render: (row) => <DateAgo date={row.date} warn={isOld(row)} />,
   },
   { key: "progress", label: "Progress", render: progressText },
 ];
