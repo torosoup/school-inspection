@@ -15,7 +15,7 @@ The app has four pages in the menu, and a button to plan an inspection.
   - *Goals*: goals for the next inspection, set together with the head teacher.
 
   A follow-up only checks the areas that had a goal.
-- **Visit Planner**: the schools in the district, as a list or on a map, with why each one should be inspected (follow-up due, routine due, unfinished, never inspected). Selecting a school shows its inspections and their reports.
+- **Visit Planner**: the schools in the district, as a list or on a map. The schools that need a visit most come first: overdue visits, never inspected, unfinished and follow-up due. Schools with a visit already planned come last. Selecting a school shows its inspections and their reports.
 - **Analytics**: one school's results. For a routine inspection: essentials, condition over time, standards met, and the new goals. For a follow-up: which goals were reached.
 - **Schedule Inspection**: plans a routine inspection or a follow-up for a school, with a date and time.
 - **Inspection report**: the report the inspector goes through with the head teacher, before leaving the school. It has the answers, comments, goals and analytics, and the inspector records who received it. It can be printed.
@@ -71,7 +71,7 @@ From the [project case](https://www.uio.no/studier/emner/matnat/ifi/IN5320/h26/p
 
 | Minimum requirement | How the app does it |
 | --- | --- |
-| Show the schools in the inspector's cluster, based on parameters we can justify | The district (Banjul) is the cluster, see [The inspector's cluster](#the-inspectors-cluster). Each school shows why it needs a visit: an unfinished inspection, a follow-up due, never inspected, or time since the last inspection. A filter shows only the schools with the inspection program. |
+| Show the schools in the inspector's cluster, based on parameters we can justify | The district (Banjul) is the cluster, see [The inspector's cluster](#the-inspectors-cluster). The list is sorted by need: overdue visits, never inspected, unfinished, follow-up due, then the longest since the last inspection. Schools with a visit already planned come last, since they don't need planning. Each school shows its reason, and the list can be filtered by reason and to the schools with the inspection program. See the [Visit Planner README](school_inspection/src/pages/visitPlanner/README.md). |
 | An inspection plan with the school's location, date/time and type | The Schedule Inspection window: school, its location, date, time, and Routine or Follow-up. Follow-up is only offered when there are goals to check, and has a six-month deadline. |
 | Schools on a map or a landing page | The Visit Planner has a List and a Map tab. The map uses `@dhis2/maps-gl`. |
 | Selecting a school shows data from its previous inspection | Selecting a school, in the list or by clicking its pin, shows its inspections. View opens the full report of an inspection. The schedule window also shows the school's last inspection and its goals. |
@@ -107,7 +107,7 @@ A React app built on the DHIS2 app platform (`@dhis2/cli-app-scripts`).
   - `recharts` draws the charts.
 - **Map**: schools without coordinates in DHIS2 get a made-up point in Banjul from `src/api/defaultSchoolCoordinates.json`.
 
-More detail about the data and the DHIS2 API is in [school_inspection/src/api/README.md](school_inspection/src/api/README.md).
+More detail about the data and the DHIS2 API is in [school_inspection/src/api/README.md](school_inspection/src/api/README.md). How the Visit Planner sorts the schools is in [school_inspection/src/pages/visitPlanner/README.md](school_inspection/src/pages/visitPlanner/README.md).
 
 > TODO: add a sentence or two on the main design choices, if wanted.
 

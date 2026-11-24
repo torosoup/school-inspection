@@ -73,6 +73,10 @@
   white-space: nowrap;
 }
 
+.note {
+  color: #4b5966;
+}
+
 .empty {
   margin: 0;
   padding: 24px;

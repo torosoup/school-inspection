@@ -110,6 +110,7 @@ export function SchoolMap({ schools = [], selectedSchool, onToggleSchool }) {
 
     let map;
     let onClick;
+    let onMouseMove;
     let cancelled = false;
     import("@dhis2/maps-gl")
       .then(({ default: DHISMap }) => {
@@ -148,9 +149,18 @@ export function SchoolMap({ schools = [], selectedSchool, onToggleSchool }) {
           })[0];
           selectSchool(feature);
         };
+        // Pointer over the pins that can be clicked. The selected pin does nothing on click.
+        onMouseMove = ({ point }) => {
+          const mapgl = map.getMapGL();
+          const overPin =
+            mapgl.getLayer(MAP_LAYER_ID) &&
+            mapgl.queryRenderedFeatures(point, { layers: [MAP_LAYER_ID] }).length > 0;
+          mapgl.getCanvas().style.cursor = overPin ? "pointer" : "";
+        };
 
         map.on("ready", onReady);
         map.getMapGL().on("click", onClick);
+        map.getMapGL().on("mousemove", onMouseMove);
       })
       .catch((error) => {
         if (!cancelled) {
@@ -162,6 +172,7 @@ export function SchoolMap({ schools = [], selectedSchool, onToggleSchool }) {
       cancelled = true;
       if (map) {
         map.getMapGL().off("click", onClick);
+        map.getMapGL().off("mousemove", onMouseMove);
         map.remove();
       }
       mapRef.current = null;
