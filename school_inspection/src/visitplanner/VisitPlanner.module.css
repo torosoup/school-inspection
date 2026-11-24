@@ -139,49 +139,6 @@
     pointer-events: none;
 }
 
-/* Plan inspection */
-.planSection {
-    margin-top: 16px;
-}
-
-.planTitle {
-    margin: 0 0 6px;
-    text-align: center;
-    font-size: 15px;
-    font-weight: 700;
-}
-
-.planBar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    padding: 8px;
-    border: 1px solid #d5dce2;
-    border-top: 3px solid #1d5e8a;
-    border-radius: 4px;
-    background: #f7f9fa;
-}
-
-.planField {
-    flex: 1 1 160px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-}
-
-.planLabel {
-    font-size: 13px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.planControl {
-    flex: 1;
-    min-width: 0;
-}
-
 .areaCell {
   font-weight: 500;
 }
