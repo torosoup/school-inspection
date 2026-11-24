@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Button, Pagination } from "@dhis2/ui";
+import { Button, colors, IconCalendar16, IconCheckmark16, IconEdit16, Pagination } from "@dhis2/ui";
 import classes from "../VisitPlanner.module.css";
 import sharedClasses from "../../../components/Shared.module.css";
 import { Filter } from "../../../components/Filter";
@@ -10,12 +10,12 @@ import { paginate } from "../../../utils/paginate";
 import { inspectionsForSchool } from "../../../api/inspections/helpers";
 import { INSPECTION_TYPE_LABELS } from "../../../api/constants";
 
-// DHIS2 event status -> text and colour shown in the table
+// DHIS2 event status -> the icon and text shown in the table
 const STATUS = {
-  SCHEDULE: { label: "Planned", className: "statusPlanned" },
-  OVERDUE: { label: "Planned", className: "statusPlanned" },
-  ACTIVE: { label: "Unfinished", className: "statusUnfinished" },
-  COMPLETED: { label: "Complete", className: "statusComplete" },
+  SCHEDULE: { label: "Planned", icon: <IconCalendar16 color={colors.blue600} /> },
+  OVERDUE: { label: "Planned", icon: <IconCalendar16 color={colors.blue600} /> },
+  ACTIVE: { label: "Unfinished", icon: <IconEdit16 color={colors.yellow700} /> },
+  COMPLETED: { label: "Complete", icon: <IconCheckmark16 color={colors.green600} /> },
 };
 
 const TYPE_OPTIONS = [
@@ -44,7 +44,8 @@ export function InspectionsPanel({ inspections = [], loading, error, selectedSch
       key: "status",
       label: "Status",
       render: (insp) => (
-        <span className={classes[STATUS[insp.status]?.className]}>
+        <span className={classes.status}>
+          {STATUS[insp.status]?.icon}
           {STATUS[insp.status]?.label ?? insp.status}
         </span>
       ),

@@ -65,18 +65,12 @@
   background: #dfeeed;
 }
 
-.statusPlanned {
-  color: #1b7a3a;
-  font-weight: 500;
-}
-
-.statusUnfinished {
-  color: #e56a00;
-  font-weight: 500;
-}
-
-.statusComplete {
-  color: #212934;
+/* An inspection's status: an icon and its text */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 .empty {
