@@ -1,5 +1,5 @@
 import React from "react";
-import { longDate } from "../../inspection/dates";
+import { longDate } from "../../utils/dates";
 import classes from "./FollowUpSummary.module.css";
 
 // The fixed part of a follow-up: which school, and the deadline for the visit

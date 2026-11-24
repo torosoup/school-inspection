@@ -1,7 +1,7 @@
 import React from "react";
 import { Card, colors, IconCross16 } from "@dhis2/ui";
-import { AREAS } from "../../../inspection/components/InspectionForm/areas";
-import { meetsStandard } from "../../standards";
+import { AREAS } from "../../../inspectionRules/areas";
+import { meetsStandard } from "../../../inspectionRules/standards";
 import classes from "./Summary.module.css";
 
 // Which areas are below the minimum standard, kept short like the other goal cards (prototype Q2):

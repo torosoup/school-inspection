@@ -1,7 +1,7 @@
 import React from "react";
 import { Checkbox, InputField, SingleSelectField, SingleSelectOption } from "@dhis2/ui";
 import { CONDITION_LABELS, isValidCondition } from "../../../api/constants";
-import { CLEAN_TEXT, isPresent } from "./areas";
+import { CLEAN_TEXT, isPresent } from "../../../inspectionRules/areas";
 import {
   CONDITION_ERROR,
   conditionCountError,

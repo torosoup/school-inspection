@@ -6,7 +6,7 @@ import { DISTRICT } from "../api/constants";
 import { useSchools } from "../api/schools";
 import { useInspections } from "../api/inspections/inspections";
 import { inspectionsForSchool, latestCompleted } from "../api/inspections/helpers";
-import { formatDate, formatTime, useNow } from "./utils";
+import { formatDate, formatTime, useNow } from "../utils/dates";
 
 // Why the school should be inspected.
 // latest = newest completed inspection, hasUnfinished = one was started but not completed

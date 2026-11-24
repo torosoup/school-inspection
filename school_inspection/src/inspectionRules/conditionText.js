@@ -1,4 +1,4 @@
-import { CONDITION_LABELS } from "../../../api/constants";
+import { CONDITION_LABELS } from "../api/constants";
 import { CLEAN_TEXT, isPresent } from "./areas";
 
 // Shows the count, or "Yes" or "No" for a Yes/No area, or '—' when there is no answer

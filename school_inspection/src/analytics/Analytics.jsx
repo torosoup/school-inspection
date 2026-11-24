@@ -4,8 +4,8 @@ import classes from "./Analytics.module.css";
 import { DropdownButton, Button, FlyoutMenu, MenuItem, Checkbox, NoticeBox } from "@dhis2/ui";
 import { ResultCards } from "./components/ResultCards";
 import { FollowUpResults } from "./components/FollowUpResults";
-import { HeadTeacherReport } from "./components/report/HeadTeacherReport";
-import { areasWithGoals } from "./standards";
+import { HeadTeacherReport } from "../components/HeadTeacherReport";
+import { areasWithGoals } from "../inspectionRules/standards";
 import { DISTRICT } from "../api/constants";
 import { useSchools } from "../api/schools";
 import { useInspections } from "../api/inspections/inspections";
@@ -16,7 +16,7 @@ import {
 } from "../api/inspections/helpers";
 import { useReportReceipts } from "../api/inspections/reportReceipts";
 import { useGoals } from "../api/inspections/goals";
-import { longDate } from "../inspection/dates";
+import { longDate } from "../utils/dates";
 
 // The analytics for one school's latest completed inspection, with a banner that says
 // whether the head teacher has received its report.

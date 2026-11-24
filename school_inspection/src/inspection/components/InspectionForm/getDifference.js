@@ -1,5 +1,5 @@
 import { isValidCondition } from "../../../api/constants";
-import { CLEAN_TEXT, hasData, isPresent } from "./areas";
+import { CLEAN_TEXT, hasData, isPresent } from "../../../inspectionRules/areas";
 
 // A dash and not "✓", so a ✓ in the Improved? column only means improved
 const NO_CHANGE = { label: "No change", symbol: "—", status: "unchanged" };

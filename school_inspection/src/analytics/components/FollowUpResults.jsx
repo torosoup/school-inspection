@@ -1,6 +1,6 @@
 import React from "react";
 import { knownValues, latestRoutine } from "../../api/inspections/helpers";
-import { longDate } from "../../inspection/dates";
+import { longDate } from "../../utils/dates";
 import { Essential } from "./essential/Essential";
 import { OverTimeCard } from "./over_time/OverTimeChart";
 import { ThresholdCard } from "./threshold/ThresholdChart";

@@ -1,5 +1,5 @@
 import React from "react";
-import { longDate } from "../../inspection/dates";
+import { longDate } from "../../utils/dates";
 import classes from "./LastInspection.module.css";
 
 // The chosen school's last completed inspection: when it was, how many goals it set to check,

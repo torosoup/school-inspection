@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { NoticeBox, SegmentedControl } from "@dhis2/ui";
-import { areaText, goalAsksForChange, goalReached } from "../analytics/standards";
+import { areaText, goalAsksForChange, goalReached } from "../inspectionRules/standards";
 import { DE, DISTRICT, INSPECTION_TYPE_LABELS, isValidCondition } from "../api/constants";
 import { useComments } from "../api/inspections/comments";
 import { useGoals } from "../api/inspections/goals";
@@ -15,14 +15,14 @@ import {
   presenceValues,
   valuesForAreas,
   valuesToSave,
-} from "./components/InspectionForm/areas";
+} from "../inspectionRules/areas";
 import { GoalsTab } from "./components/InspectionForm/GoalsTab";
 import { InspectionTab } from "./components/InspectionForm/InspectionTab";
 import { ReviewTab } from "./components/InspectionForm/ReviewTab";
 import { FinishedModal } from "./components/InspectionForm/FinishedModal";
-import { ConfirmationModal } from "./components/shared/ConfirmationModal";
+import { ConfirmationModal } from "../components/ConfirmationModal";
 import { conditionCountError, isValidCount } from "./components/InspectionForm/validation";
-import { niceDate } from "./dates";
+import { niceDate } from "../utils/dates";
 import classes from "./InspectionForm.module.css";
 
 // Loads the data the form needs, then shows the form.

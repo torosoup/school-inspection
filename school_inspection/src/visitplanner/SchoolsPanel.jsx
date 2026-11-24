@@ -16,7 +16,7 @@ import {
   DataTableToolbar,
 } from "@dhis2/ui";
 import classes from "./VisitPlanner.module.css";
-import { paginate } from "./utils";
+import { paginate } from "../utils/paginate";
 import { SchoolMap } from "./SchoolMap";
 
 // Venstre kolonne: liste/kart over skoler med Select/Deselect

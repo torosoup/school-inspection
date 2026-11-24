@@ -8,7 +8,7 @@ import {
   SingleSelect,
   SingleSelectOption,
 } from "@dhis2/ui";
-import { today } from "../../inspection/dates";
+import { today } from "../../utils/dates";
 import fieldClasses from "./Field.module.css";
 import classes from "./DateTimeFields.module.css";
 

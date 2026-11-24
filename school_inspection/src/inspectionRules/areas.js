@@ -1,4 +1,4 @@
-import { DE } from "../../../api/constants";
+import { DE } from "../api/constants";
 
 export const CLEAN_TEXT = "clean and secure";
 

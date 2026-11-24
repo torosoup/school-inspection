@@ -14,23 +14,20 @@ import {
   ModalTitle,
   NoticeBox,
 } from "@dhis2/ui";
-import { DISTRICT, INSPECTION_TYPE_LABELS } from "../../../api/constants";
-import { useComments } from "../../../api/inspections/comments";
-import { useGoals } from "../../../api/inspections/goals";
-import { useReportReceipts } from "../../../api/inspections/reportReceipts";
-import { useInspections } from "../../../api/inspections/inspections";
-import { knownValues, previousCompleted } from "../../../api/inspections/helpers";
-import { areasWithGoals, areaText, goalReached } from "../../standards";
-import { GoalsReachedCard } from "../summary/GoalsReachedCard";
-import { NewGoalsCard } from "../summary/NewGoalsCard";
-import { Table } from "../../../inspection/components/shared/Table";
-import { AREAS } from "../../../inspection/components/InspectionForm/areas";
-import {
-  conditionText,
-  presenceText,
-} from "../../../inspection/components/InspectionForm/conditionText";
-import { longDate, today } from "../../../inspection/dates";
-import { ResultCards } from "../ResultCards";
+import { DISTRICT, INSPECTION_TYPE_LABELS } from "../api/constants";
+import { useComments } from "../api/inspections/comments";
+import { useGoals } from "../api/inspections/goals";
+import { useReportReceipts } from "../api/inspections/reportReceipts";
+import { useInspections } from "../api/inspections/inspections";
+import { knownValues, previousCompleted } from "../api/inspections/helpers";
+import { areasWithGoals, areaText, goalReached } from "../inspectionRules/standards";
+import { GoalsReachedCard } from "../analytics/components/summary/GoalsReachedCard";
+import { NewGoalsCard } from "../analytics/components/summary/NewGoalsCard";
+import { Table } from "./Table";
+import { AREAS } from "../inspectionRules/areas";
+import { conditionText, presenceText } from "../inspectionRules/conditionText";
+import { longDate, today } from "../utils/dates";
+import { ResultCards } from "../analytics/components/ResultCards";
 import classes from "./HeadTeacherReport.module.css";
 
 // The report the inspector goes through with the head teacher: the answers, comments and goals of one inspection,

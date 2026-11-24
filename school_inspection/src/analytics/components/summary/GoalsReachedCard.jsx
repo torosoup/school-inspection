@@ -1,7 +1,7 @@
 import React from "react";
 import { Card, colors, IconCheckmark16, IconCross16 } from "@dhis2/ui";
-import { longDate } from "../../../inspection/dates";
-import { areasWithGoals, goalReached } from "../../standards";
+import { longDate } from "../../../utils/dates";
+import { areasWithGoals, goalReached } from "../../../inspectionRules/standards";
 import classes from "./Summary.module.css";
 
 // How many of the goals from the inspection before this one were reached, and which, kept short (prototype Q2).

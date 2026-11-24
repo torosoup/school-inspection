@@ -85,10 +85,10 @@ pages/visitPlanner/
 
 Each step is its own PR. Steps 2–4 touch almost every file and will conflict with any open branch, so we pick a time when everyone has merged and do them quickly, one after the other.
 
-- [ ] **1. Remove unused files.** Nothing imports these, so they don't need to be formatted or moved:
+- [x] **1. Remove unused files.** Nothing imports these, so they don't need to be formatted or moved:
   - `visitplanner/PlanInspection.jsx` (125 lines): the old plan form, replaced by the Schedule Inspection window. Also remove its commented-out import and use in `VisitPlanner.jsx`.
   - (`api/dummyData.js` and `api/test_api.jsx` were already removed in PR #16.)
-- [ ] **2. Code style.** Add Prettier with one config and format every file. No other changes in this PR.
+- [x] **2. Code style.** Add Prettier with one config and format every file. No other changes in this PR. Chosen: 2 spaces, 100-character lines, `"` and semicolons. Run `yarn format` before committing.
 - [ ] **3. Shared folders.** Move the files in "Shared folders" above and fix the imports. Only moves, no code changes.
 - [ ] **4. Pages.** Move the pages into `pages/` with the new names. Only moves and imports.
 - [ ] **5. Merge duplicates,** one PR each, tested in the browser. Only changes that make the code shorter or simpler:
@@ -98,11 +98,14 @@ Each step is its own PR. Steps 2–4 touch almost every file and will conflict w
   - [ ] Visit Planner shows statuses as a DHIS2 icon + text, like the rest of the app, instead of coloured text.
   - [ ] Inside `pages/inspectionOverview/`: one small component for the red warning icon + "date (time ago)", which `CompletedTab` and `UnfinishedTab` both build today.
   - [ ] One window for an inspection's answers, if the team agrees (see below).
-- [ ] **6. `src/README.md`.** A short description of the structure and the import rules, like `api/README.md`.
+- [ ] **6. Split `InspectionForm.jsx`** (570 lines, to about 330), one PR each, tested in the browser. The form works the same afterwards:
+  - [ ] Move the plain helper functions out of the file. The checks (`hasEmptyField`, `isInvalid`, `countEmptyFields`, `hasWrongValues`) go to `validation.js`, next to `isValidCount`. `combineGoals` and `followUpGoalBase` go to a new `goals.js` in the same folder. About −75 lines.
+  - [ ] Move the Goals tab's state (`goals`, `goalAreaIds`, `missingGoalClicks`, `missingGoalAreaIds`) and its functions (`updateGoal`, `toggleGoal`, `resetGoals`, `shownGoals`, `goalsToSave`) into a custom hook, `useGoalsForm`, in its own file. About −100 lines.
+  - [ ] Move the lines that find the previous inspection, the start values and the last known answers into one function in `api/inspections/helpers.js`, next to `latestCompleted` and `latestRoutine`. About −15 lines.
+- [ ] **7. `src/README.md`.** A short description of the structure and the import rules, like `api/README.md`.
 
 After each step: `yarn build` passes, and every page opens and works as before.
 
 ## To decide with the team
-- **Code style.** Recommended: `"` with semicolons, since most files already use it.
 - **One report window.** Should `InspectionReportModal`, `HistoryModal` and `HeadTeacherReport` become one shared component, or are they different enough to keep? They are written by different people, so we decide together.
 - **When to do steps 2–4.** We need a time with no open branches.
