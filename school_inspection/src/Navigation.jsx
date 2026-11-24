@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Menu, MenuItem, Button } from "@dhis2/ui";
-import { ScheduleInspectionModal } from "./scheduleInspection/ScheduleInspectionModal";
+import { ScheduleInspectionModal } from "./components/scheduleInspection/ScheduleInspectionModal";
 import classes from "./App.module.css";
 
 export function Navigation(props) {

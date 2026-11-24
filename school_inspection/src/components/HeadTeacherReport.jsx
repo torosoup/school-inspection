@@ -21,13 +21,13 @@ import { useReportReceipts } from "../api/inspections/reportReceipts";
 import { useInspections } from "../api/inspections/inspections";
 import { knownValues, previousCompleted } from "../api/inspections/helpers";
 import { areasWithGoals, areaText, goalReached } from "../inspectionRules/standards";
-import { GoalsReachedCard } from "../analytics/components/summary/GoalsReachedCard";
-import { NewGoalsCard } from "../analytics/components/summary/NewGoalsCard";
+import { GoalsReachedCard } from "../pages/analytics/components/summary/GoalsReachedCard";
+import { NewGoalsCard } from "../pages/analytics/components/summary/NewGoalsCard";
 import { Table } from "./Table";
 import { AREAS } from "../inspectionRules/areas";
 import { conditionText, presenceText } from "../inspectionRules/conditionText";
 import { longDate, today } from "../utils/dates";
-import { ResultCards } from "../analytics/components/ResultCards";
+import { ResultCards } from "../pages/analytics/components/ResultCards";
 import classes from "./HeadTeacherReport.module.css";
 
 // The report the inspector goes through with the head teacher: the answers, comments and goals of one inspection,

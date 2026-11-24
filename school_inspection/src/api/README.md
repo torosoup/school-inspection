@@ -220,7 +220,7 @@ DHIS2 events have no "type" field and no place for goals, comments or report rec
 | --- | --- |
 | `inspection-types` | Which inspection IDs are follow-ups. See [inspections/types/inspectionTypes.md](inspections/types/inspectionTypes.md). |
 | `goals` | Goals for each inspection, in the same shape as `values`: `{ "<inspection id>": { "<data element id>": value } }` |
-| `comments` | Comments for each inspection: `{ "<inspection id>": { "<area id>": "text" } }`. The area IDs are in `inspection/components/InspectionForm/areas.js`. |
+| `comments` | Comments for each inspection: `{ "<inspection id>": { "<area id>": "text" } }`. The area IDs are in `inspectionRules/areas.js`. |
 | `report-receipts` | Who received each inspection's report, and when: `{ "<inspection id>": { name: "Fatou Jallow", date: "2026-11-23" } }`. Head teachers don't use the app, so the inspector records it in the report. No entry means not received yet. |
 
 All four hooks work the same way:
