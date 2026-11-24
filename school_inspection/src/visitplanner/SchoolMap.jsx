@@ -262,7 +262,7 @@ export function SchoolMap({ schools = [], selectedSchool, onToggleSchool }) {
       <div ref={containerRef} className={classes.mapCanvas} />
       {!mappedSchools.length && (
         <div className={classes.mapNotice}>
-          No school coordinates are available for this district.
+          No schools match the filters.
         </div>
       )}
     </div>

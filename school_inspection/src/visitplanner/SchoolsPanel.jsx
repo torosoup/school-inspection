@@ -57,7 +57,7 @@ export function SchoolsPanel({
         <div className={classes.select}>
           <SingleSelect
             dense
-            prefix={activeTab === "list" ? "Reason" : "Type"}
+            prefix="Reason"
             selected={reason}
             onChange={({ selected }) => {
               setReason(selected);
