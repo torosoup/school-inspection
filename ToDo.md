@@ -4,7 +4,6 @@ Deadline: 25 November 23:59. No git changes after that.
 
 ## To decide (recommendation in brackets)
 
-- Sort the Visit Planner by need, replaces "routine due" (school_inspection/src/plans/visit_planner_sorting/plan.md): do it, or list it under known issues? (do a simple version with defaults: follow-up before never inspected, planned visits keep their place, keep the Reason column and filter)
 - Autosave on tab change + remove Save on Review (do both: with autosave, Review never has unsaved changes)
 - Warning modal when leaving the form with unsaved changes, from the menu or closing the browser (only if small; today only Cancel warns)
 - Collapsible side menu (test at tablet width 768–1024 px first, only build it if the menu takes too much space)
