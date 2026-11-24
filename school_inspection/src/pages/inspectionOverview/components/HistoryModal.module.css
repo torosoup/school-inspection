@@ -94,6 +94,17 @@
   overflow-y: auto;
 }
 
+.notice {
+  margin-bottom: 12px;
+}
+
+/* Under the report, on the right */
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 12px;
+}
+
 /* A newly chosen report fades in */
 @media (prefers-reduced-motion: no-preference) {
   .report {

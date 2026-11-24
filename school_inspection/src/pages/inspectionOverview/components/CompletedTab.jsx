@@ -26,7 +26,9 @@ export function CompletedTab({
   getGoals,
   getComments,
   getReceipt,
+  deleteError,
   onOpenReport,
+  onDelete,
 }) {
   // The row opened with View, or null
   const [viewingRow, setViewingRow] = useState(null);
@@ -189,6 +191,8 @@ export function CompletedTab({
           rows={schoolHistory(viewingRow.inspection.schoolId)}
           startRow={viewingRow}
           getComments={getComments}
+          deleteError={deleteError}
+          onDelete={onDelete}
           onClose={() => setViewingRow(null)}
         />
       )}

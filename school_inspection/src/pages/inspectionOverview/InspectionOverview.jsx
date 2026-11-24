@@ -47,11 +47,13 @@ export function InspectionOverview({ activePageHandler, openReportFor }) {
   // The id of the inspection whose head teacher report is open, or null
   const [reportId, setReportId] = useState(openReportFor ?? null);
 
-  // Deletes on DHIS2, then loads the list again so the deleted rows disappear.
-  // If the delete fails, the promise never finishes and deleteError is shown instead.
+  // Deletes on DHIS2, removes the comments and goals, then loads the list again.
+  // If a step fails, the promise never finishes and its error is shown instead.
   async function handleDelete(ids) {
     await deleteInspections(ids);
-    refetchInspections();
+    await removeComments(ids);
+    await removeGoals(ids);
+    await refetchInspections();
   }
 
   // Removes the inspections' answers, comments and goals, then loads the list again.
@@ -163,7 +165,9 @@ export function InspectionOverview({ activePageHandler, openReportFor }) {
           getGoals={getGoals}
           getComments={getComments}
           getReceipt={getReceipt}
+          deleteError={deleteError}
           onOpenReport={(row) => setReportId(row.id)}
+          onDelete={handleDelete}
         />
       )}
 

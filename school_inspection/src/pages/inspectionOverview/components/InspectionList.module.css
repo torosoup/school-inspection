@@ -45,3 +45,8 @@
 .list .startButton:hover {
   background-color: #c6e2de;
 }
+
+.deleteDetail {
+  margin: 0 0 12px;
+  color: #4a5768;
+}
