@@ -1,28 +1,28 @@
 .container {
-    height: auto;
-    margin: 1rem 0;
+  height: auto;
+  margin: 1rem 0;
 }
 
 .title {
-    font-weight: 400;
+  font-weight: 400;
 }
 
 .content {
-    padding: 1rem;
+  padding: 1rem;
 }
 
 /* The facilities wrap onto the next line when there's no room, like in the narrower report popup */
 .tags {
-    display: flex;
-    flex-wrap: wrap;
-    width: 100%;
-    gap: 8px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 8px 24px;
 }
 
 /* One facility: an icon and its name */
 .item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
 }

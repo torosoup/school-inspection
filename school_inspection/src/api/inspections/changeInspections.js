@@ -78,8 +78,9 @@ export function useGenerateEventId() {
 // Creates a planned inspection with the given ID.
 // If the create fails, onError is called, the promise never finishes and createError is set instead.
 export function useCreateInspection({ onError } = {}) {
-  const [mutate, { loading: creating, error: createError }] =
-    useDataMutation(createEventMutation, { onError });
+  const [mutate, { loading: creating, error: createError }] = useDataMutation(createEventMutation, {
+    onError,
+  });
 
   function createInspection({ id, schoolId, date, time }) {
     const plannedAt = `${date}T${time}:00.000`;
@@ -103,8 +104,7 @@ export function useCreateInspection({ onError } = {}) {
 // Saves an inspection's values and status on its DHIS2 event.
 // If the save fails, the promise never finishes and saveError is set instead.
 export function useSaveInspection() {
-  const [mutate, { loading: saving, error: saveError }] =
-    useDataMutation(saveEventMutation);
+  const [mutate, { loading: saving, error: saveError }] = useDataMutation(saveEventMutation);
 
   // status is "ACTIVE" (a draft) or "COMPLETED"
   function saveInspection(inspection, values, status) {
@@ -136,8 +136,7 @@ export function useSaveInspection() {
 // DHIS2 never lets a started event become a planned visit again (error E1316).
 // If it fails, the promise never finishes and clearError is set instead.
 export function useClearAnswers() {
-  const [mutate, { loading: clearing, error: clearError }] =
-    useDataMutation(updateEventsMutation);
+  const [mutate, { loading: clearing, error: clearError }] = useDataMutation(updateEventsMutation);
 
   function clearAnswers(inspections) {
     const events = inspections.map((inspection) => ({
@@ -160,8 +159,7 @@ export function useClearAnswers() {
 // Deletes the events with the given ids.
 // If the delete fails, the promise never finishes and deleteError is set instead.
 export function useDeleteInspections() {
-  const [mutate, { loading: deleting, error: deleteError }] =
-    useDataMutation(deleteEventsMutation);
+  const [mutate, { loading: deleting, error: deleteError }] = useDataMutation(deleteEventsMutation);
 
   function deleteInspections(ids) {
     return mutate({ ids });

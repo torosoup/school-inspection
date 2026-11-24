@@ -11,8 +11,7 @@ const inspectionsQuery = {
       program: PROGRAM_ID,
       orgUnit: DISTRICT.id,
       orgUnitMode: "DESCENDANTS",
-      fields:
-        "event,orgUnit,status,occurredAt,scheduledAt,dataValues[dataElement,value]",
+      fields: "event,orgUnit,status,occurredAt,scheduledAt,dataValues[dataElement,value]",
       paging: false,
     },
   },

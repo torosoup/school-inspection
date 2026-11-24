@@ -1,9 +1,9 @@
 /* Our own labels, styled like DHIS2's Label, with room for an icon */
 .label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    line-height: 19px;
-    color: #212934;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 19px;
+  color: #212934;
 }

@@ -1,7 +1,10 @@
 {
   "version": 1,
   "schools": {
-    "JZie9Qnug02": { "name": "A Better Chance Learning Center UBS (Bakoteh)", "coordinates": [-16.585, 13.449] },
+    "JZie9Qnug02": {
+      "name": "A Better Chance Learning Center UBS (Bakoteh)",
+      "coordinates": [-16.585, 13.449]
+    },
     "Shc3qNhrPAz": { "name": "Albion LBS", "coordinates": [-16.5815, 13.4495] },
     "RVonF1pqAyH": { "name": "Atta Awun Islamic LBS", "coordinates": [-16.579, 13.4505] },
     "flPJKKJWmUP": { "name": "Atta Awun Islamic School LBS", "coordinates": [-16.5862, 13.452] },

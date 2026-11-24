@@ -24,12 +24,33 @@ import { CONDITION_LABELS, DE, isValidCondition } from "../api/constants";
 // The rows in the report: what is present (or how many), and its condition
 const INSPECTION_AREAS = [
   { label: "Computer lab for learners", present: DE.labAvailable, condition: DE.labCondition },
-  { label: "Electricity supply", present: DE.electricityAvailable, condition: DE.electricityCondition },
-  { label: "Handwashing facilities", present: DE.handwashingAvailable, condition: DE.handwashingCondition },
+  {
+    label: "Electricity supply",
+    present: DE.electricityAvailable,
+    condition: DE.electricityCondition,
+  },
+  {
+    label: "Handwashing facilities",
+    present: DE.handwashingAvailable,
+    condition: DE.handwashingCondition,
+  },
   { label: "School library", present: DE.libraryAvailable, condition: DE.libraryCondition },
-  { label: "Classrooms", present: DE.classroomsTotal, condition: DE.classroomsClean, conditionSuffix: "(clean and secure)" },
-  { label: "Clean water to drink for learners", present: DE.waterAvailable, condition: DE.waterCondition },
-  { label: "Playground or yard", present: DE.playgroundAvailable, condition: DE.playgroundCondition },
+  {
+    label: "Classrooms",
+    present: DE.classroomsTotal,
+    condition: DE.classroomsClean,
+    conditionSuffix: "(clean and secure)",
+  },
+  {
+    label: "Clean water to drink for learners",
+    present: DE.waterAvailable,
+    condition: DE.waterCondition,
+  },
+  {
+    label: "Playground or yard",
+    present: DE.playgroundAvailable,
+    condition: DE.playgroundCondition,
+  },
   { label: "Toilets", present: DE.toilets, condition: DE.toiletsCondition },
   { label: "Anti-bullying policies and intervention for learners", present: DE.antiBullying },
 ];
@@ -70,8 +91,8 @@ export function InspectionReportModal({ inspection, schoolName, onClose }) {
       <ModalContent>
         <DataTableToolbar>
           <span>
-            <strong>School:</strong> {schoolName} | <strong>Date:</strong>{" "}
-            {inspection.date} | <strong>Time:</strong> {inspection.time}
+            <strong>School:</strong> {schoolName} | <strong>Date:</strong> {inspection.date} |{" "}
+            <strong>Time:</strong> {inspection.time}
           </span>
         </DataTableToolbar>
         <DataTable>
@@ -86,9 +107,7 @@ export function InspectionReportModal({ inspection, schoolName, onClose }) {
           <DataTableBody>
             {INSPECTION_AREAS.map((area) => (
               <DataTableRow key={area.label}>
-                <DataTableCell className={classes.areaCell}>
-                  {area.label}
-                </DataTableCell>
+                <DataTableCell className={classes.areaCell}>{area.label}</DataTableCell>
                 <DataTableCell>
                   <PresentCell value={values[area.present]} />
                 </DataTableCell>

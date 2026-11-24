@@ -1,63 +1,63 @@
 .container {
-    height: auto;
-    margin: 1rem 0;
+  height: auto;
+  margin: 1rem 0;
 }
 
 .content {
-    padding: 1rem;
-    display: grid;
-    gap: 8px;
+  padding: 1rem;
+  display: grid;
+  gap: 8px;
 }
 
 .list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 4px;
-    font-size: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
 }
 
 .item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .note {
-    margin: 0;
-    color: #4a5768;
+  margin: 0;
+  color: #4a5768;
 }
 
 /* The calmer cards of a follow-up: a grey title, one big number, and a short list */
 .calmTitle {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 400;
-    color: #4a5768;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  color: #4a5768;
 }
 
 .bigNumber {
-    margin: 4px 0;
-    font-size: 40px;
-    line-height: 1;
+  margin: 4px 0;
+  font-size: 40px;
+  line-height: 1;
 }
 
 .ofTotal {
-    font-size: 22px;
-    color: #4a5768;
+  font-size: 22px;
+  color: #4a5768;
 }
 
 /* An area on the left and its goal on the right */
 .goalRow {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid #f0f3f6;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #f0f3f6;
 }
 
 .goalValue {
-    font-weight: 500;
+  font-weight: 500;
 }

@@ -12,7 +12,9 @@ export function Navigation(props) {
         <Menu>
           <MenuItem
             label="Inspection"
-            active={props.activePage === "InspectionOverview" || props.activePage === "InspectionForm"}
+            active={
+              props.activePage === "InspectionOverview" || props.activePage === "InspectionForm"
+            }
             onClick={() => props.activePageHandler("InspectionOverview")}
           />
 
@@ -50,10 +52,7 @@ export function Navigation(props) {
         <span className={classes.toggleTrack} aria-hidden="true" />
       </label>
 
-      <ScheduleInspectionModal
-        open={showModal}
-        onClose={() => setShowModal(false)}
-      />
+      <ScheduleInspectionModal open={showModal} onClose={() => setShowModal(false)} />
     </>
   );
 }

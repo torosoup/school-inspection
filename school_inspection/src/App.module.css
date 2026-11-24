@@ -19,7 +19,6 @@
   background: #ffffff;
 }
 
-
 .navigation {
   display: flex;
   flex-direction: column;
@@ -130,11 +129,11 @@
 }
 
 .christmas .sidebar {
-  background-color: #D8CCB5;
+  background-color: #d8ccb5;
 }
 
 .christmas .navigation [data-test="dhis2-uicore-menuitem"] {
-  background-color: #D8CCB5 !important;
+  background-color: #d8ccb5 !important;
 }
 
 .christmas .navigation [data-test="dhis2-uicore-menuitem"]:hover {
@@ -142,7 +141,7 @@
 }
 
 .christmas .navigation [data-test="dhis2-uicore-menuitem"]:global(.active) {
-  background-color: #C9B99C !important;
+  background-color: #c9b99c !important;
 }
 
 .christmas .content {

@@ -1,46 +1,46 @@
 .container {
-    height: auto;
-    margin: 1rem 0;
+  height: auto;
+  margin: 1rem 0;
 }
 
 .title {
-    font-weight: 400;
+  font-weight: 400;
 }
 
 .content {
-    padding: 1rem;
+  padding: 1rem;
 }
 
 .notice {
-    margin-top: 12px;
+  margin-top: 12px;
 }
 
 .list {
-    margin: 4px 0 0;
-    padding-left: 18px;
+  margin: 4px 0 0;
+  padding-left: 18px;
 }
 
 /* Used instead of the DHIS2 Card when printing. The Card is an inline-block, and when it's taller
    than a page, Firefox cuts it at the page edge and ignores the page breaks inside it. */
 .printCard {
-    border: 1px solid #e8edf2;
-    border-radius: 3px;
+  border: 1px solid #e8edf2;
+  border-radius: 3px;
 }
 
 /* One chart per item in the report. On paper a chart is never split across two pages. */
 .itemChart {
-    break-inside: avoid;
-    margin-top: 12px;
+  break-inside: avoid;
+  margin-top: 12px;
 }
 
 .allNote {
-    margin: 0;
-    font-size: 13px;
-    color: #4a5768;
+  margin: 0;
+  font-size: 13px;
+  color: #4a5768;
 }
 
 .chartTitle {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 500;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
 }

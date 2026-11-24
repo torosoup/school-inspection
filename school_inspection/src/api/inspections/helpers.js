@@ -25,7 +25,11 @@ export function previousCompleted(inspections, inspection) {
 export function latestRoutine(inspections, inspection) {
   return inspectionsForSchool(inspections, inspection.schoolId)
     .filter(
-      (i) => i.status === "COMPLETED" && i.type === "ROUTINE" && i.id !== inspection.id && i.date <= inspection.date
+      (i) =>
+        i.status === "COMPLETED" &&
+        i.type === "ROUTINE" &&
+        i.id !== inspection.id &&
+        i.date <= inspection.date,
     )
     .sort((a, b) => b.date.localeCompare(a.date))[0];
 }
