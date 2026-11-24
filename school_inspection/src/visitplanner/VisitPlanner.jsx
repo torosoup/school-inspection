@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import classes from "./VisitPlanner.module.css";
 import { SchoolsPanel } from "./SchoolsPanel";
 import { InspectionsPanel } from "./InspectionsPanel";
-//import { PlanInspection } from "./PlanInspection";
 import { DISTRICT } from "../api/constants";
 import { useSchools } from "../api/schools";
 import { useInspections } from "../api/inspections/inspections";
@@ -78,12 +77,6 @@ export function VisitPlanner() {
           selectedSchool={selectedSchool}
         />
       </div>
-
-      {/* <PlanInspection
-        schools={schoolRows}
-        selectedSchool={selectedSchool}
-        onSelectSchool={setSelectedSchool}
-      /> */}
     </div>
   );
 }
