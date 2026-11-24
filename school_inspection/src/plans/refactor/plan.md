@@ -92,13 +92,15 @@ Steps 1–3 were their own PRs. Steps 4–7 go in one PR, with one commit per it
 - [x] **3. Shared folders.** Move the files in "Shared folders" above and fix the imports. Only moves, no code changes.
 - [x] **4. Pages.** Move the pages into `pages/` with the new names. Only moves and imports.
 - [ ] **5. Merge duplicates,** one commit each, tested in the browser. Only changes that make the code shorter or simpler:
-  - [ ] One set of date helpers in `utils/dates.js`. The Visit Planner uses `today()` and `addMonths()` instead of its own `new Date()`.
+  - [x] One set of date helpers in `utils/dates.js`. The Visit Planner uses `today()` and `addMonths()` instead of its own `new Date()`.
   - [x] Visit Planner uses the shared `Table`, `Filter` and `Toolbar` instead of building its own from `DataTable` and `SingleSelect`. The shared toolbar and pager have a white background.
-  - [ ] New `components/InspectionReport.jsx`: one inspection's heading (type, date, time) and its Area / Present/Count / Condition / Comments table, with the real comments. The two windows stay, since they do different jobs, but show the inspection the same way:
-    - Visit Planner's `InspectionReportModal` (one inspection) = a modal with an `InspectionReport` and a Done button. This removes its second copy of the area list.
-    - `HistoryModal` (all of a school's inspections) = a modal with the dates on the left and an `InspectionReport` for the chosen date.
-    - `HeadTeacherReport` uses it for its answers section.
-  - [ ] Visit Planner shows statuses as a DHIS2 icon + text, like the rest of the app, instead of coloured text.
+  - [ ] One report for one inspection, everywhere:
+    - Rename `components/HeadTeacherReport.jsx` (+ css) to `components/InspectionReport.jsx`: the full report with answers, comments, goals, analytics and "Received by".
+    - The Visit Planner's View button opens `InspectionReport`. Delete `pages/visitPlanner/components/InspectionReportModal.jsx` (about 110 lines, with its own copy of the area list).
+    - `HistoryModal` stays: the Completed tab's window for moving between a school's earlier inspections.
+  - [ ] New `components/InspectionResults.jsx`: one inspection's Area / Present/Count / Condition / Comments table. `InspectionReport` and `HistoryModal` both use it, so the answers look the same in both.
+  - [ ] Rename the Analytics page's two card groups, so they don't clash with `InspectionResults`: `ResultCards` → `RoutineAnalytics` (a routine inspection) and `FollowUpResults` → `FollowUpAnalytics` (a follow-up). The CSS file they share, `ResultCards.module.css`, becomes `AnalyticsCards.module.css`. The single cards (`Essential`, `OverTimeChart`, …) keep their names.
+  - [x] Visit Planner shows statuses as a DHIS2 icon + text, like the rest of the app, instead of coloured text.
   - [ ] Inside `pages/inspectionOverview/`: one small component for the red warning icon + "date (time ago)", which `CompletedTab` and `UnfinishedTab` both build today.
 - [ ] **6. Split `InspectionForm.jsx`** (570 lines, to about 330), one commit each, tested in the browser. The form works the same afterwards:
   - [ ] Move the plain helper functions out of the file. The checks (`hasEmptyField`, `isInvalid`, `countEmptyFields`, `hasWrongValues`) go to `validation.js`, next to `isValidCount`. `combineGoals` and `followUpGoalBase` go to a new `goals.js` in the same folder. About −75 lines.
