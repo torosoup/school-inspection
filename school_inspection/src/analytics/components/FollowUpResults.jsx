@@ -1,5 +1,5 @@
 import React from 'react'
-import { knownValues, latestRoutine } from '../../api/inspections'
+import { knownValues, latestRoutine } from '../../api/inspections/helpers'
 import { longDate } from '../../inspection/dates'
 import { Essential } from './essential/Essential'
 import { OverTimeCard } from './over_time/OverTimeChart'

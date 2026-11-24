@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { useDataMutation, useDataQuery } from "@dhis2/app-runtime";
+import { DataContext } from "../DataContext";
 
 // Who received the report for an inspection, and when. The inspector records it on the tablet
 // after going through the report with the head teacher, since head teachers don't use the app.
@@ -35,7 +36,8 @@ const updateReceiptsMutation = {
 };
 
 // Reads all receipts, and creates an empty list if it's missing
-export function useReportReceipts() {
+// Only DataProvider calls this; pages use useReportReceipts().
+export function useLoadReportReceipts() {
   const { data, error, loading, refetch } = useDataQuery(receiptsQuery);
   const [createReceipts] = useDataMutation(createReceiptsMutation);
   const [updateReceipts, { loading: saving, error: saveError }] =
@@ -75,4 +77,9 @@ export function useReportReceipts() {
     error: keyIsMissing ? null : error,
     saveError,
   };
+}
+
+// The report receipts for every inspection, shared by all pages
+export function useReportReceipts() {
+  return useContext(DataContext).reportReceipts;
 }

@@ -27,7 +27,7 @@ In `types`, each key is an inspection ID and each value is the type.
 
 The app saves the list to the dataStore as `school-inspection/inspection-types`:
 
-1. When a page calls `useInspectionTypes()`, the app asks DHIS2 for the list.
+1. When the app starts, `DataProvider` asks DHIS2 for the list.
 2. If the list doesn't exist yet, DHIS2 answers with a 404, and the app creates it from `defaultInspectionTypes.json`.
 3. After that, the app finds the list in DHIS2 and doesn't create it again.
 

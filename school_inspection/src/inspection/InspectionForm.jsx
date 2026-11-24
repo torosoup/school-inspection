@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
 import { NoticeBox, SegmentedControl } from '@dhis2/ui'
 import { areaText, goalAsksForChange, goalReached } from '../analytics/standards'
-import { DE, DISTRICT, isValidCondition } from '../api/constants'
-import { useComments } from '../api/dataStore/comments'
-import { useGoals } from '../api/dataStore/goals'
-import { INSPECTION_TYPE_LABELS } from '../api/dataStore/inspectionTypes'
-import { useSaveInspection } from '../api/events'
-import { latestCompleted, latestRoutine, useInspections } from '../api/inspections'
+import { DE, DISTRICT, INSPECTION_TYPE_LABELS, isValidCondition } from '../api/constants'
+import { useComments } from '../api/inspections/comments'
+import { useGoals } from '../api/inspections/goals'
+import { useSaveInspection } from '../api/inspections/changeInspections'
+import { useInspections } from '../api/inspections/inspections'
+import { latestCompleted, latestRoutine } from '../api/inspections/helpers'
 import { useSchools } from '../api/schools'
 import {
     AREAS,
@@ -92,10 +92,8 @@ export function InspectionForm({ inspection, onCancel, onFinish, onOpenReport })
         if (goals !== null) {
             await saveGoals(inspection.id, goals)
         }
-        // Loads the list again, so the report after finishing shows the saved answers, not the old ones
-        if (status === 'COMPLETED') {
-            await refetchInspections()
-        }
+        // Loads the list again, so every page shows the new status and answers
+        await refetchInspections()
     }
 
     return (

@@ -14,12 +14,12 @@ import {
     ModalTitle,
     NoticeBox,
 } from '@dhis2/ui'
-import { DISTRICT } from '../../../api/constants'
-import { useComments } from '../../../api/dataStore/comments'
-import { useGoals } from '../../../api/dataStore/goals'
-import { INSPECTION_TYPE_LABELS } from '../../../api/dataStore/inspectionTypes'
-import { useReportReceipts } from '../../../api/dataStore/reportReceipts'
-import { knownValues, previousCompleted, useInspections } from '../../../api/inspections'
+import { DISTRICT, INSPECTION_TYPE_LABELS } from '../../../api/constants'
+import { useComments } from '../../../api/inspections/comments'
+import { useGoals } from '../../../api/inspections/goals'
+import { useReportReceipts } from '../../../api/inspections/reportReceipts'
+import { useInspections } from '../../../api/inspections/inspections'
+import { knownValues, previousCompleted } from '../../../api/inspections/helpers'
 import { areasWithGoals, areaText, goalReached } from '../../standards'
 import { GoalsReachedCard } from '../summary/GoalsReachedCard'
 import { NewGoalsCard } from '../summary/NewGoalsCard'

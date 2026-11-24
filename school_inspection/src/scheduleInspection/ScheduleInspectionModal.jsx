@@ -8,10 +8,11 @@ import {
 } from "@dhis2/ui";
 import { goalAsksForChange } from "../analytics/standards";
 import { FOLLOW_UP_MONTHS, INSPECTION_STATUS } from "../api/constants";
-import { useGoals } from "../api/dataStore/goals";
-import { latestCompleted, useInspections } from "../api/inspections";
+import { useGoals } from "../api/inspections/goals";
+import { useInspections } from "../api/inspections/inspections";
+import { latestCompleted } from "../api/inspections/helpers";
 import { useSchools } from "../api/schools";
-import { usePlanInspection } from "../api/planInspection";
+import { usePlanInspection } from "../api/inspections/planInspection";
 import { AREAS } from "../inspection/components/InspectionForm/areas";
 import { addMonths, longDate, today } from "../inspection/dates";
 import { PlannedModal } from "./components/PlannedModal";
@@ -25,7 +26,7 @@ import classes from "./ScheduleInspectionModal.module.css";
 
 // followUp is optional: { schoolId, lastInspected, deadline }.
 // With it, the school and type are fixed and only the date and time can be chosen.
-export function ScheduleInspectionModal({ open, onClose, followUp, onPlanned }) {
+export function ScheduleInspectionModal({ open, onClose, followUp }) {
     const [school, setSchool] = useState("");
     const [inspectionDate, setInspectionDate] = useState(today());
     const [inspectionTime, setInspectionTime] = useState("09:00");
@@ -145,9 +146,6 @@ export function ScheduleInspectionModal({ open, onClose, followUp, onPlanned }) 
 
         setSubmitting(false);
         setView("planned");
-        if (onPlanned) {
-            onPlanned();
-        }
     };
 
     if (!open) return null;

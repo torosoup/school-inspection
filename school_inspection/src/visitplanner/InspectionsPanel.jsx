@@ -15,8 +15,8 @@ import {
 import classes from "./VisitPlanner.module.css";
 import { InspectionReportModal } from "./InspectionReportModal";
 import { paginate } from "./utils";
-import { inspectionsForSchool } from "../api/inspections";
-import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
+import { inspectionsForSchool } from "../api/inspections/helpers";
+import { INSPECTION_TYPE_LABELS } from "../api/constants";
 
 // DHIS2 event status -> text and colour shown in the table
 const STATUS = {

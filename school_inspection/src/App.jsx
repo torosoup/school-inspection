@@ -9,6 +9,7 @@ import { InspectionOverview } from "./inspection/InspectionOverview";
 import { InspectionForm } from "./inspection/InspectionForm";
 
 import { Navigation } from "./Navigation";
+import { DataProvider } from "./api/DataProvider";
 
 function MyApp() {
   const [activePage, setActivePage] = useState("InspectionOverview");
@@ -72,4 +73,13 @@ function MyApp() {
   );
 }
 
-export default MyApp;
+// DataProvider loads the data once, so every page shows the same, newest data
+function App() {
+  return (
+    <DataProvider>
+      <MyApp />
+    </DataProvider>
+  );
+}
+
+export default App;

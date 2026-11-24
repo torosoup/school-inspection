@@ -48,7 +48,7 @@ We found these on our instance (2.42.6) when saves were refused. DHIS2 answers `
 
 ### Everything is text
 
-DHIS2 sends every data value as a string: `"3"`, `"true"`, `"false"`. We convert them to real numbers and booleans in `toValue` in [inspections.js](inspections.js), so pages can write `value >= 3` or `if (value)`.
+DHIS2 sends every data value as a string: `"3"`, `"true"`, `"false"`. We convert them to real numbers and booleans in `toValue` in [inspections/inspections.js](inspections/inspections.js), so pages can write `value >= 3` or `if (value)`.
 
 ### Talking to DHIS2 from React
 
@@ -71,21 +71,61 @@ const query = {
 - `fields` picks which fields to send back. Without it, DHIS2 only sends a few default fields.
 - `paging: false` sends everything at once. Without it, DHIS2 only sends the first 50.
 
+## Shared data
+
+All pages share one copy of the data. [DataProvider.jsx](DataProvider.jsx) loads everything once when the app starts and puts it in a React Context ([DataContext.js](DataContext.js)). `App.jsx` wraps the whole app in it.
+
+Each hook file has two hooks:
+
+- `useLoadGoals()` (and the others like it) loads the data from DHIS2. Only `DataProvider` calls it.
+- `useGoals()` gets the shared data from the context. Pages call this one.
+
+When a page saves something, it calls `refetch` (or uses a save function that does it, like `saveGoals`). The provider then loads the new data, and every page that uses it shows it right away, without a reload.
+
+```jsx
+const { refetch } = useInspections();
+await deleteInspections(ids);
+await refetch(); // the overview, the visit planner and analytics all get the new list
+```
+
 ## Files
+
+The files are sorted by topic, not by where DHIS2 stores the data. Everything about an inspection is in `inspections/`.
+
+```
+api/
+  DataContext.js
+  DataProvider.jsx
+  constants.js
+  schools.js
+  inspections/
+    inspections.js
+    helpers.js
+    changeInspections.js
+    planInspection.js
+    goals.js
+    comments.js
+    reportReceipts.js
+    types/
+      inspectionTypes.js
+      inspectionTypes.md
+      defaultInspectionTypes.json
+```
 
 | File | What it does |
 | --- | --- |
-| [constants.js](constants.js) | IDs from our instance: program, district, data elements, the 1–4 condition labels, and `isValidCondition` to catch values outside 1–4 |
+| [DataContext.js](DataContext.js) | The React Context that holds the shared data |
+| [DataProvider.jsx](DataProvider.jsx) | Loads all data once and shares it with every page |
+| [constants.js](constants.js) | IDs from our instance: program, district, data elements, the 1–4 condition labels, the inspection type labels, and `isValidCondition` to catch values outside 1–4 |
 | [schools.js](schools.js) | `useSchools()`: the schools in the district |
-| [inspections.js](inspections.js) | `useInspections()` and helpers for one school's inspections |
-| [dataStore/inspectionTypes.js](dataStore/inspectionTypes.js) | Whether an inspection is routine or a follow-up |
-| [events.js](events.js) | Creating, saving and deleting inspections (events) through the `tracker` endpoint |
-| [planInspection.js](planInspection.js) | `usePlanInspection()`: plans an inspection and saves its type in one go |
-| [dataStore/goals.js](dataStore/goals.js) | Goals agreed with the head teacher after an inspection |
-| [dataStore/comments.js](dataStore/comments.js) | The inspector's comments on each area of an inspection |
-| [dataStore/reportReceipts.js](dataStore/reportReceipts.js) | Who received an inspection's report, and when |
-| [dummyData.js](dummyData.js) | Made-up data from before the API was ready. Its shapes are a bit different from the real hooks. |
-| [test_api.jsx](test_api.jsx) | A page for trying out queries |
+| [inspections/inspections.js](inspections/inspections.js) | `useInspections()`: every inspection in the district |
+| [inspections/helpers.js](inspections/helpers.js) | Helpers for a list of inspections, like one school's latest completed inspection. They don't call DHIS2. |
+| [inspections/changeInspections.js](inspections/changeInspections.js) | Creating, saving, clearing and deleting inspections (events) through the `tracker` endpoint |
+| [inspections/planInspection.js](inspections/planInspection.js) | `usePlanInspection()`: plans an inspection and saves its type in one go |
+| [inspections/goals.js](inspections/goals.js) | Goals agreed with the head teacher after an inspection |
+| [inspections/comments.js](inspections/comments.js) | The inspector's comments on each area of an inspection |
+| [inspections/reportReceipts.js](inspections/reportReceipts.js) | Who received an inspection's report, and when |
+| [inspections/types/inspectionTypes.js](inspections/types/inspectionTypes.js) | Whether an inspection is routine or a follow-up |
 
 ## Schools
 
@@ -134,7 +174,7 @@ Each event is turned into an inspection like this:
 
 ### Helpers
 
-The hook gives you every inspection in the district. These helpers narrow it down:
+The hook gives you every inspection in the district. The helpers in [inspections/helpers.js](inspections/helpers.js) narrow it down:
 
 ```js
 inspectionsForSchool(inspections, schoolId)  // all of one school's inspections
@@ -157,23 +197,24 @@ const { planInspection, error } = usePlanInspection();
 const id = await planInspection({ schoolId: "Shc3qNhrPAz", date: "2026-09-15", time: "09:00", type: "FOLLOW_UP" });
 ```
 
-It does three things in this order:
+It does four things in this order:
 
 1. Makes a new ID with `useGenerateEventId()`. It asks `tracker/events/<id>` whether an event already has the ID, and a 404 means it's free.
 2. Saves the type with `setType()`. If this fails, nothing has been created yet.
 3. Creates the event with `useCreateInspection()`. If this fails, the type is removed again with `removeType()`.
+4. Loads the inspections again, so every page shows the new one.
 
 So the user only ever sees success or failure, and an inspection never exists without its type.
 
 The event is sent with the planned date as both `scheduledAt` and `occurredAt` (rule `E1031`), and without `dataValues` (rule `E1315`).
 
-## dataStore
+### Types, goals, comments and receipts (dataStore)
 
 DHIS2 events have no "type" field and no place for goals, comments or report receipts, so we save these in the dataStore under the namespace `school-inspection`:
 
 | Key | Contents |
 | --- | --- |
-| `inspection-types` | Which inspection IDs are follow-ups. See [dataStore/inspectionTypes.md](dataStore/inspectionTypes.md). |
+| `inspection-types` | Which inspection IDs are follow-ups. See [inspections/types/inspectionTypes.md](inspections/types/inspectionTypes.md). |
 | `goals` | Goals for each inspection, in the same shape as `values`: `{ "<inspection id>": { "<data element id>": value } }` |
 | `comments` | Comments for each inspection: `{ "<inspection id>": { "<area id>": "text" } }`. The area IDs are in `inspection/components/InspectionForm/areas.js`. |
 | `report-receipts` | Who received each inspection's report, and when: `{ "<inspection id>": { name: "Fatou Jallow", date: "2026-11-23" } }`. Head teachers don't use the app, so the inspector records it in the report. No entry means not received yet. |

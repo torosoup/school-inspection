@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { useDataMutation, useDataQuery } from "@dhis2/app-runtime";
+import { DataContext } from "../DataContext";
 
 // Goals agreed with the head teacher after an inspection.
 // They have the same shape as an inspection's values, so the form can show both the same way.
@@ -35,7 +36,8 @@ const updateGoalsMutation = {
 };
 
 // Reads all goals, and creates an empty list if it's missing
-export function useGoals() {
+// Only DataProvider calls this; pages use useGoals().
+export function useLoadGoals() {
   const { data, error, loading, refetch } = useDataQuery(goalsQuery);
   const [createGoals] = useDataMutation(createGoalsMutation);
   const [updateGoals, { loading: saving, error: saveError }] =
@@ -86,4 +88,9 @@ export function useGoals() {
     error: keyIsMissing ? null : error,
     saveError,
   };
+}
+
+// The goals for every inspection, shared by all pages
+export function useGoals() {
+  return useContext(DataContext).goals;
 }

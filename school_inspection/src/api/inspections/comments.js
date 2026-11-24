@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { useDataMutation, useDataQuery } from "@dhis2/app-runtime";
+import { DataContext } from "../DataContext";
 
 // The inspector's comments on each area of an inspection.
 // DHIS2 has no place for them, so all comments are stored as one value, the same way as the goals:
@@ -35,7 +36,8 @@ const updateCommentsMutation = {
 };
 
 // Reads all comments, and creates an empty list if it's missing
-export function useComments() {
+// Only DataProvider calls this; pages use useComments().
+export function useLoadComments() {
   const { data, error, loading, refetch } = useDataQuery(commentsQuery);
   const [createComments] = useDataMutation(createCommentsMutation);
   const [updateComments, { loading: saving, error: saveError }] =
@@ -89,4 +91,9 @@ export function useComments() {
     error: keyIsMissing ? null : error,
     saveError,
   };
+}
+
+// The comments for every inspection, shared by all pages
+export function useComments() {
+  return useContext(DataContext).comments;
 }

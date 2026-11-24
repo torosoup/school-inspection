@@ -5,11 +5,8 @@ import { InspectionsPanel } from "./InspectionsPanel";
 //import { PlanInspection } from "./PlanInspection";
 import { DISTRICT } from "../api/constants";
 import { useSchools } from "../api/schools";
-import {
-  inspectionsForSchool,
-  latestCompleted,
-  useInspections,
-} from "../api/inspections";
+import { useInspections } from "../api/inspections/inspections";
+import { inspectionsForSchool, latestCompleted } from "../api/inspections/helpers";
 import { formatDate, formatTime, useNow } from "./utils";
 
 // Why the school should be inspected.

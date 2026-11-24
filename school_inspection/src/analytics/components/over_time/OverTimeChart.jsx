@@ -15,7 +15,7 @@ import {
 } from 'recharts'
 import { Card, MultiSelectField, MultiSelectOption, NoticeBox } from '@dhis2/ui'
 import { CONDITION_LABELS, DE } from '../../../api/constants'
-import { conditionsHistory, invalidConditions } from '../../../api/inspections'
+import { conditionsHistory, invalidConditions } from '../../../api/inspections/helpers'
 
 
 // Which items can be picked, and their display names
