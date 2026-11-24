@@ -1,5 +1,5 @@
 import { isValidCondition } from "../../api/constants";
-import { isPresent } from "../../inspectionRules/areas";
+import { AREAS, isPresent } from "../../inspectionRules/areas";
 
 export const MAX_COUNT = 999;
 export const COUNT_ERROR = `Whole number from 0 to ${MAX_COUNT}`;
@@ -63,4 +63,14 @@ export function isInvalid(area, values) {
     isPresent(area, values) &&
     conditionCountError(values[area.cleanCount], values[area.count]),
   );
+}
+
+// The ids of these areas that are empty now
+export function emptyAreaIds(answers, areas) {
+  return areas.filter((area) => hasEmptyField(area, answers)).map((area) => area.id);
+}
+
+// How many of the areas remembered at the click are still empty
+export function stillMissing(ids, answers) {
+  return AREAS.filter((area) => ids.includes(area.id) && hasEmptyField(area, answers)).length;
 }
