@@ -48,6 +48,45 @@ The app has four pages in the menu, and a button to plan an inspection.
 
 > TODO: check this list against the final app, and add anything missing.
 
+## How we meet the requirements
+
+From the [project case](https://www.uio.no/studier/emner/matnat/ifi/IN5320/h26/project/case/index.html). We chose the additional requirements **School visit planner** and **School inspection analytics**. They go well together: the planner decides which school to visit next, and the analytics and report show what the visit found.
+
+### Compulsory requirements
+
+| Requirement | How the app does it |
+| --- | --- |
+| Routine and follow-up inspections | Both are supported. A follow-up checks the goals from the last inspection, see [Routine vs. Follow-up](#routine-vs-follow-up). |
+| Data capture tied to the School Inspection event program | Each inspection is an event in the program. The form saves its answers through the DHIS2 `tracker` API. |
+| Basic validation and feedback | Counts must be whole numbers from 0 to 999. A present area needs a condition. The number of clean classrooms can't be more than the total. Wrong fields turn red with a message, and Review and Finish say which fields are still missing. Condition values from DHIS2 outside 1–4 are shown as "Invalid value". |
+| Review all data before submitting | The Review tab shows this inspection next to the last one and highlights what changed. The inspection is only completed with Finish, on the Goals tab. |
+| Paper workflow, no DHIS2 jargon | > TODO: how the form follows the paper form, and which words we use (for example "inspection" and "school", not "event" and "org unit"). |
+
+### School visit planner
+
+| Minimum requirement | How the app does it |
+| --- | --- |
+| Show the schools in the inspector's cluster, based on parameters we can justify | Our instance has no cluster level, so the district (Banjul) is the cluster. Each school shows why it needs a visit: an unfinished inspection, a follow-up due, never inspected, or time since the last inspection. A filter shows only the schools with the inspection program. |
+| An inspection plan with the school's location, date/time and type | The Schedule Inspection window: school, its location, date, time, and Routine or Follow-up. Follow-up is only offered when there are goals to check, and has a six-month deadline. |
+| Schools on a map or a landing page | The Visit Planner has a List and a Map tab. The map uses `@dhis2/maps-gl`. |
+| Selecting a school shows data from its previous inspection | Selecting a school, in the list or by clicking its pin, shows its inspections. View opens the full report of an inspection. The schedule window also shows the school's last inspection and its goals. |
+
+### School inspection analytics
+
+| Minimum requirement | How the app does it |
+| --- | --- |
+| A dashboard with indicators from the inspection | The Analytics page, per school. For a routine inspection: essentials, condition over time, a comparison with our standards (condition at least Good, at least 80% of classrooms clean and secure), and a summary with the new goals. For a follow-up: which goals were reached. |
+| An inspection report for the head teacher at the end of the inspection | After Finish, the inspector can open the report straight away. It has the answers, comments, goals and analytics, and can be printed. Head teachers don't use the app, so the inspector records who received the report and when. |
+| External libraries for the charts | `recharts` |
+
+> TODO: if we use dummy data anywhere, say where.
+
+### Surprise feature: Christmas mode
+
+A switch in the menu turns on falling snow, a Christmas background and warmer menu colours. It is built with the `react-snowfall` library and our own CSS on top of the DHIS2 UI menu.
+
+> TODO: why it fits the school inspection context, and how it uses DHIS2 resources (the case asks for both).
+
 ## How it is implemented
 
 A React app built on the DHIS2 app platform (`@dhis2/cli-app-scripts`).
