@@ -2,11 +2,11 @@ import React, { useEffect, useState } from "react";
 import classes from "./App.module.css";
 import Snowflake from "react-snowfall";
 
-import { VisitPlanner } from "./visitplanner/VisitPlanner";
-import { Analytics } from "./analytics/Analytics";
-import { InspectionOverview } from "./inspection/InspectionOverview";
+import { VisitPlanner } from "./pages/visitPlanner/VisitPlanner";
+import { Analytics } from "./pages/analytics/Analytics";
+import { InspectionOverview } from "./pages/inspectionOverview/InspectionOverview";
 
-import { InspectionForm } from "./inspection/InspectionForm";
+import { InspectionForm } from "./pages/inspectionForm/InspectionForm";
 
 import { Navigation } from "./Navigation";
 import { DataProvider } from "./api/DataProvider";

@@ -12,7 +12,7 @@ import { DataContext } from "../DataContext";
 //   }
 // }
 //
-// The area ids are the ids in inspection/components/InspectionForm/areas.js, like "toilets".
+// The area ids are the ids in inspectionRules/areas.js, like "toilets".
 // A save replaces the whole value. If two people save at the same time,
 // the last save removes the other person's change.
 
