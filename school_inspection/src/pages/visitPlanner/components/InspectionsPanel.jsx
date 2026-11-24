@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { Button, colors, IconCalendar16, IconCheckmark16, IconEdit16, Pagination } from "@dhis2/ui";
+import {
+  Button,
+  colors,
+  IconCalendar16,
+  IconCheckmark16,
+  IconEdit16,
+  IconWarning16,
+  Pagination,
+} from "@dhis2/ui";
 import classes from "../VisitPlanner.module.css";
 import sharedClasses from "../../../components/Shared.module.css";
 import { Filter } from "../../../components/Filter";
@@ -9,14 +17,22 @@ import { InspectionReport } from "../../../components/InspectionReport";
 import { paginate } from "../../../utils/paginate";
 import { inspectionsForSchool } from "../../../api/inspections/helpers";
 import { INSPECTION_TYPE_LABELS } from "../../../api/constants";
+import { daysFromToday } from "../../../utils/dates";
 
-// DHIS2 event status -> the icon and text shown in the table
 const STATUS = {
-  SCHEDULE: { label: "Planned", icon: <IconCalendar16 color={colors.blue600} /> },
-  OVERDUE: { label: "Planned", icon: <IconCalendar16 color={colors.blue600} /> },
+  PLANNED: { label: "Planned", icon: <IconCalendar16 color={colors.blue600} /> },
+  OVERDUE: { label: "Overdue", icon: <IconWarning16 color={colors.red600} /> },
   ACTIVE: { label: "Unfinished", icon: <IconEdit16 color={colors.yellow700} /> },
   COMPLETED: { label: "Complete", icon: <IconCheckmark16 color={colors.green600} /> },
 };
+
+// Overdue by the date, like the school list, since DHIS2 doesn't always set OVERDUE
+function statusOf(inspection) {
+  if (inspection.status === "SCHEDULE" || inspection.status === "OVERDUE") {
+    return daysFromToday(inspection.date) < 0 ? "OVERDUE" : "PLANNED";
+  }
+  return inspection.status;
+}
 
 const TYPE_OPTIONS = [
   { label: "All", value: "all" },
@@ -33,7 +49,9 @@ export function InspectionsPanel({ inspections = [], loading, error, selectedSch
   // New school selected -> back to page 1
   useEffect(() => setPage(1), [selectedSchool]);
 
-  const forSchool = inspectionsForSchool(inspections, selectedSchool?.id);
+  const forSchool = inspectionsForSchool(inspections, selectedSchool?.id).sort((a, b) =>
+    b.date.localeCompare(a.date),
+  );
   const filtered = type === "all" ? forSchool : forSchool.filter((i) => i.type === type);
   const { rows, currentPage, totalPages } = paginate(filtered, page, pageSize);
 
@@ -43,12 +61,15 @@ export function InspectionsPanel({ inspections = [], loading, error, selectedSch
     {
       key: "status",
       label: "Status",
-      render: (insp) => (
-        <span className={classes.status}>
-          {STATUS[insp.status]?.icon}
-          {STATUS[insp.status]?.label ?? insp.status}
-        </span>
-      ),
+      render: (insp) => {
+        const status = STATUS[statusOf(insp)];
+        return (
+          <span className={classes.status}>
+            {status?.icon}
+            {status?.label ?? insp.status}
+          </span>
+        );
+      },
     },
     {
       key: "report",
