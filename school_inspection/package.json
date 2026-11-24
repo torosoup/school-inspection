@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@dhis2/app-runtime": "^3.17.4",
+    "@dhis2/maps-gl": "^4.4.3",
     "react": "^18",
     "react-dom": "^18",
     "react-snowfall": "^2.4.0",
