@@ -19,9 +19,43 @@
   border-left: 2px solid #a0adba;
 }
 
-.goalArrow {
-  color: #536273;
-  font-size: 28px;
+/* A follow-up's goal for the area */
+.goalText {
+  font-weight: 500;
+}
+
+/* A follow-up's goal status: an icon and its text */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* "Not covered in this follow-up" on a follow-up's Goals tab, with its note under it */
+.groupHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* Text in the grey cells of the Goals tab, which can't be changed there */
+.muted {
+  color: #4a5768;
+}
+
+/* The warning above the table when Review or Finish was clicked too early.
+   scroll-margin keeps a little space above it when the page scrolls up to it. */
+.missingNotice {
+  margin-bottom: 16px;
+  scroll-margin-top: 16px;
 }
 
 .footer {
@@ -35,6 +69,53 @@
   color: #9f3543;
   font-size: 13px;
   text-align: center;
+}
+
+/* The same place as .hint, but grey, since empty fields aren't errors */
+.leftHint {
+  margin: 8px 0 0;
+  color: #4a5768;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* The checkbox or count, with a star after it when it's the same as last time */
+.presence {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.star {
+  color: #4a5768;
+  font-size: 16px;
+}
+
+/* The line under the table: the star's footnote and the Reset button */
+.footnote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-top: 1px solid #e8edf2;
+  color: #4a5768;
+  font-size: 13px;
+}
+
+/* A button that looks like a link, so it doesn't take much attention */
+.textButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1565c0;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.textButton:hover {
+  color: #0d47a1;
 }
 
 .goalsFooter {
@@ -66,9 +147,13 @@
   font-weight: 600;
 }
 
-.improved,
-.unchanged {
+.improved {
   color: #536f78;
+}
+
+/* The dash for no change, in grey */
+.unchanged {
+  color: #4a5768;
 }
 
 .attention {

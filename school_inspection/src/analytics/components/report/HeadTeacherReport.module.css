@@ -10,10 +10,32 @@
   font-weight: 500;
 }
 
-/* The line between the results and the goals, like in the inspection form */
-.separator {
-  border-left: 2px solid #a0adba;
+/* A follow-up's two cards side by side (goals reached and new goals), stacked on narrow screens */
+.cardRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
 }
+
+@media (max-width: 700px) {
+  .cardRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A goal in a follow-up's report */
+.goal {
+  font-weight: 500;
+}
+
+/* Reached or Not reached: an icon and its text */
+.result {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
 
 /* The box where the inspector records that the head teacher received the report */
 .confirm {

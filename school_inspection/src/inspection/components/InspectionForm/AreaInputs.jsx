@@ -2,7 +2,14 @@ import React from 'react'
 import { Checkbox, InputField, SingleSelectField, SingleSelectOption } from '@dhis2/ui'
 import { CONDITION_LABELS, isValidCondition } from '../../../api/constants'
 import { CLEAN_TEXT, isPresent } from './areas'
-import { CONDITION_ERROR, conditionCountError, COUNT_ERROR, isValidCount, MAX_COUNT } from './validation'
+import {
+    CONDITION_ERROR,
+    conditionCountError,
+    COUNT_ERROR,
+    isValidCount,
+    MAX_COUNT,
+    MISSING_CLEAN_ERROR,
+} from './validation'
 
 // The inputs for one area, used by both the Inspection tab and the Goals tab.
 // onChange gets the data element ID and the new value.
@@ -35,12 +42,20 @@ export function PresenceInput({ area, values, onChange }) {
     )
 }
 
-// A number input for a clean count, a dropdown for a 1–4 condition, or '—' if the area has neither
-export function ConditionInput({ area, values, onChange }) {
+// A number input for a clean count, a dropdown for a 1–4 condition, or '—' if the area has neither.
+// An empty field is only marked red when showMissing is true, after Review or Finish was clicked too early.
+export function ConditionInput({ area, values, onChange, showMissing = false }) {
     const present = isPresent(area, values)
 
     if (area.cleanCount) {
-        const error = present ? conditionCountError(values[area.cleanCount], values[area.count]) : undefined
+        const clean = values[area.cleanCount]
+        const isEmpty = clean === undefined || clean === ''
+        let error
+        if (present && isEmpty && showMissing) {
+            error = MISSING_CLEAN_ERROR
+        } else if (present && !isEmpty) {
+            error = conditionCountError(clean, values[area.count])
+        }
         return (
             <InputField
                 dense
@@ -60,16 +75,17 @@ export function ConditionInput({ area, values, onChange }) {
 
     if (area.condition) {
         const value = values[area.condition]
-        // A present area must have a condition
-        const isMissing = present && !isValidCondition(value)
+        // A value DHIS2 allows but the form doesn't (like 5) is always red. An empty one only with showMissing.
+        const isWrong = present && value !== undefined && !isValidCondition(value)
+        const isMissing = present && value === undefined && showMissing
         // The dropdown works with text, and DHIS2 stores numbers
         return (
             <SingleSelectField
                 dense
                 disabled={!present}
                 selected={present && isValidCondition(value) ? String(value) : ''}
-                error={isMissing}
-                validationText={isMissing ? CONDITION_ERROR : undefined}
+                error={isWrong || isMissing}
+                validationText={isWrong || isMissing ? CONDITION_ERROR : undefined}
                 onChange={({ selected }) => onChange(area.condition, Number(selected))}
             >
                 {Object.entries(CONDITION_LABELS).map(([number, label]) => (

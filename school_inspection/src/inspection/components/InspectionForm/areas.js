@@ -41,7 +41,38 @@ export function valuesToSave(values) {
     return result
 }
 
+// The data elements that hold one area's answers
+export function areaFields(area) {
+    return [area.available, area.count, area.condition, area.cleanCount].filter(Boolean)
+}
+
+// Only the answers for these areas. A follow-up saves only the areas it checked.
+export function valuesForAreas(values, areas) {
+    const result = {}
+    areas.forEach((area) => {
+        areaFields(area).forEach((field) => {
+            if (values[field] !== undefined) {
+                result[field] = values[field]
+            }
+        })
+    })
+    return result
+}
+
 // False if the inspection has no answer for the area at all
 export function hasData(area, values) {
     return values[area.available ?? area.count] !== undefined
+}
+
+// Only the answers that rarely change: whether each area is there (Yes/No), or how many there are.
+// A new inspection starts with these from the last one, so the inspector doesn't have to recount.
+export function presenceValues(values) {
+    const result = {}
+    AREAS.forEach((area) => {
+        const id = area.available ?? area.count
+        if (values[id] !== undefined) {
+            result[id] = values[id]
+        }
+    })
+    return result
 }

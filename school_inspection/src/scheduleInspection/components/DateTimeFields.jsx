@@ -21,8 +21,9 @@ const TIMES = [
 ];
 
 // Choosing the date and time. maxDate is optional, like a follow-up's deadline.
+// dateHint is an optional line under the date, like the latest date for a follow-up.
 // The labels are our own, since DHIS2's field labels can't hold an icon.
-export function DateTimeFields({ date, time, maxDate, onDateChange, onTimeChange }) {
+export function DateTimeFields({ date, time, maxDate, dateHint, onDateChange, onTimeChange }) {
     // The date shown in the field, also when it's invalid. The modal only gets valid dates.
     const [shownDate, setShownDate] = useState(date);
     // DHIS2's check of the chosen date, like "less than the minimum allowed date"
@@ -64,6 +65,7 @@ export function DateTimeFields({ date, time, maxDate, onDateChange, onTimeChange
                     validationText={dateValidation?.validationText}
                     onDateSelect={handleDateSelect}
                 />
+                {dateHint && <p className={classes.hint}>{dateHint}</p>}
             </div>
 
             <div className={classes.field}>

@@ -2,9 +2,9 @@ import React from 'react'
 import classes from "./Essential.module.css";
 import {
   Card,
-  Tag,
-  IconCheckmark16, 
-  IconCross16, 
+  colors,
+  IconCheckmark16,
+  IconCross16,
   IconQuestion16
 } from "@dhis2/ui";
 
@@ -29,16 +29,27 @@ export function Essential({ inspection }) {
                     {ITEMS.map((item) => {
                         const value = inspection.values[item.id]
 
+                        // An icon and the name, the same as the Summary and Threshold cards
                         if (value === undefined) {
-                            return <Tag key={item.id} icon={<IconQuestion16 />}>{item.label}: no data</Tag>
+                            return (
+                                <span key={item.id} className={classes.item}>
+                                    <IconQuestion16 color={colors.grey600} /> {item.label}: no data
+                                </span>
+                            )
                         }
 
                         // true, or a toilet count above 0
                         const present = value === true || value > 0
 
-                        return present
-                            ? <Tag key={item.id} positive icon={<IconCheckmark16 />}>{item.label}</Tag>
-                            : <Tag key={item.id} negative icon={<IconCross16 />}>{item.label}: missing</Tag>
+                        return present ? (
+                            <span key={item.id} className={classes.item}>
+                                <IconCheckmark16 color={colors.green600} /> {item.label}
+                            </span>
+                        ) : (
+                            <span key={item.id} className={classes.item}>
+                                <IconCross16 color={colors.red600} /> {item.label}: missing
+                            </span>
+                        )
                     })}
                 </div>
             </Card>

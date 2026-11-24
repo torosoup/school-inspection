@@ -11,14 +11,18 @@
     padding: 1rem;
 }
 
-/* The tags wrap onto the next line when there's no room, like in the narrower report popup */
+/* The facilities wrap onto the next line when there's no room, like in the narrower report popup */
 .tags {
     display: flex;
     flex-wrap: wrap;
     width: 100%;
-    gap: 1rem;
+    gap: 8px 24px;
 }
 
-.tags > * {
-    flex: 1;
+/* One facility: an icon and its name */
+.item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
 }

@@ -13,7 +13,17 @@ const HEADER_COLOR = "#cbe5ff";
 
 // A column or a column group can have a className, which is put on all its cells (like a separator line).
 // headerColor changes the colour of the column names, like red for overdue visits.
-export function Table({ columns, rows, rowKey, rowProps, emptyMessage, columnGroups, headerColor = HEADER_COLOR }) {
+// rowHeading is optional: it gets a row and returns a heading to show above it, or null for none.
+export function Table({
+  columns,
+  rows,
+  rowKey,
+  rowProps,
+  rowHeading,
+  emptyMessage,
+  columnGroups,
+  headerColor = HEADER_COLOR,
+}) {
   return (
     <DataTable className={classes.table}>
       <DataTableHead>
@@ -60,20 +70,32 @@ export function Table({ columns, rows, rowKey, rowProps, emptyMessage, columnGro
             </DataTableCell>
           </DataTableRow>
         )}
-        {rows.map((row) => (
-          <DataTableRow key={rowKey(row)} {...rowProps?.(row)}>
-            {columns.map((column) => (
-              <DataTableCell
-                key={column.key}
-                align={column.cellAlign}
-                className={column.className}
-                {...column.cellProps?.(row)}
-              >
-                {column.render ? column.render(row) : row[column.key]}
-              </DataTableCell>
-            ))}
-          </DataTableRow>
-        ))}
+        {rows.map((row) => {
+          const heading = rowHeading?.(row);
+          return (
+            <React.Fragment key={rowKey(row)}>
+              {heading && (
+                <DataTableRow>
+                  <DataTableCell colSpan={String(columns.length)} className={classes.rowHeading}>
+                    {heading}
+                  </DataTableCell>
+                </DataTableRow>
+              )}
+              <DataTableRow {...rowProps?.(row)}>
+                {columns.map((column) => (
+                  <DataTableCell
+                    key={column.key}
+                    align={column.cellAlign}
+                    className={column.className}
+                    {...column.cellProps?.(row)}
+                  >
+                    {column.render ? column.render(row) : row[column.key]}
+                  </DataTableCell>
+                ))}
+              </DataTableRow>
+            </React.Fragment>
+          );
+        })}
       </DataTableBody>
     </DataTable>
   );

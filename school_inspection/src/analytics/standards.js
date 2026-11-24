@@ -1,5 +1,5 @@
 import { isValidCondition } from '../api/constants'
-import { hasData, isPresent } from '../inspection/components/InspectionForm/areas'
+import { AREAS, hasData, isPresent } from '../inspection/components/InspectionForm/areas'
 import { conditionText } from '../inspection/components/InspectionForm/conditionText'
 
 export const MINIMUM_CONDITION = 3 // Good
@@ -84,4 +84,11 @@ export function goalReached(area, goals, now) {
         }
         return Number(now[field]) >= Number(goal)
     })
+}
+
+// The areas whose goals ask for a change from these answers, or [] when there are no goals.
+// With the last inspection's answers and goals, these are the areas a follow-up checks.
+// With the newest known answers and this inspection's goals, these are the new goals.
+export function areasWithGoals(values, goals) {
+    return goals ? AREAS.filter((area) => goalAsksForChange(area, values, goals)) : []
 }

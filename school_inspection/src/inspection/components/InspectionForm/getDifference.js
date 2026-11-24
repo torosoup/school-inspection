@@ -1,6 +1,9 @@
 import { isValidCondition } from '../../../api/constants'
 import { CLEAN_TEXT, hasData, isPresent } from './areas'
 
+// A dash and not "✓", so a ✓ in the Improved? column only means improved
+const NO_CHANGE = { label: 'No change', symbol: '—', status: 'unchanged' }
+
 // Compares one area in this inspection with the previous one
 export function getDifference(area, values, previousValues) {
     if (!hasData(area, previousValues)) {
@@ -21,7 +24,7 @@ export function getDifference(area, values, previousValues) {
     }
     // Neither is present, so there is no condition to compare
     if (!present) {
-        return { label: 'No change', symbol: '✓', status: 'unchanged' }
+        return NO_CHANGE
     }
 
     // A clean count (like clean classrooms) is compared as numbers
@@ -34,7 +37,7 @@ export function getDifference(area, values, previousValues) {
         if (current > previous) {
             return { label: `More ${CLEAN_TEXT}`, symbol: '✓', status: 'improved' }
         }
-        return { label: 'No change', symbol: '✓', status: 'unchanged' }
+        return NO_CHANGE
     }
 
     // Conditions are 1–4, and higher is better
@@ -49,5 +52,5 @@ export function getDifference(area, values, previousValues) {
         }
     }
 
-    return { label: 'No change', symbol: '✓', status: 'unchanged' }
+    return NO_CHANGE
 }

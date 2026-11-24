@@ -49,6 +49,23 @@
     outline-offset: 2px;
 }
 
+/* Follow-up when it can't be chosen: grey and dashed, and no hover effect */
+.button:disabled,
+.button:disabled:hover {
+    border-style: dashed !important;
+    border-color: #c4cdd6 !important;
+    background: #f3f5f7 !important;
+    color: #6e7a8a !important;
+    cursor: not-allowed;
+}
+
+/* Why Follow-up can't be chosen */
+.reason {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: #4a5768;
+}
+
 .selected {
     border: 2px solid #168bfa !important;
     background: #e2f2ff !important;

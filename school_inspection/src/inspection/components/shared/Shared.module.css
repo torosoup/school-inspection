@@ -12,6 +12,12 @@
   font-weight: 400;
 }
 
+/* A heading row inside the table, like "Not covered in this follow-up" */
+.rowHeading {
+  padding: 22px 16px 14px !important;
+  background: #f8f9fa !important;
+}
+
 .toolbar {
   align-items: center;
   justify-content: space-between;
