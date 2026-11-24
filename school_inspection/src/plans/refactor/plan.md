@@ -1,0 +1,108 @@
+# Frontend refactor: plan
+
+We built the pages separately, so the code is organised in different ways. This plan makes the structure the same everywhere, so it is easier to read, find things and see what is shared. It is not for the current branch.
+
+## Problems today
+- **Pages import from inside other pages.** `HeadTeacherReport` lives in `analytics/` but the Inspection page uses it. `areas.js`, `conditionText.js`, `dates.js` and `Table` sit deep in `inspection/components/...`, but Analytics and Schedule import them (`../../../inspection/components/InspectionForm/areas`). The folders don't show what is shared.
+- **Three windows show one inspection's answers:** `visitplanner/InspectionReportModal`, `inspection/components/InspectionOverview/HistoryModal` and `analytics/components/report/HeadTeacherReport`.
+- **Two sets of date helpers:** `formatDate` in `visitplanner/utils.js`, and `niceDate` and the rest in `inspection/dates.js`.
+- **Two ways to build a table:** the shared `Table` in `inspection/components/shared/`, and `DataTable` used directly in Visit Planner.
+- **Mixed names and layouts:** `visitplanner`, `scheduleInspection`, `over_time`. Some pages have a `components/` folder, some are flat.
+- **Mixed code style:** `'` without semicolons in some files, `"` with semicolons in others, sometimes in the same folder. There is no formatter.
+
+## Target structure
+
+```
+src/
+  App.jsx
+  Navigation.jsx
+  api/                  talks to DHIS2 (unchanged)
+  pages/                one folder per page
+    inspectionOverview/
+    inspectionForm/
+    visitPlanner/
+    analytics/
+    scheduleInspection/ the Schedule Inspection window, opened from the menu
+  components/           UI used by more than one page, or not about one page
+  inspectionRules/      our rules about inspections, no UI
+  utils/                general helpers, nothing about inspections
+  assets/               images used by the whole app
+  plans/
+```
+
+Images follow the same rule as components: an image used by one page lives in that page's folder, next to the file that uses it. Only images used by the whole app go in `assets/`.
+
+Every page folder looks the same:
+
+```
+pages/visitPlanner/
+  VisitPlanner.jsx          the page itself
+  VisitPlanner.module.css
+  components/               parts used only by this page
+```
+
+### Import rules
+- A page may import from `components/`, `inspectionRules/`, `utils/` and `api/`.
+- A page never imports from another page. If two pages need the same thing, it moves to one of the shared folders.
+- Only `App.jsx` and `Navigation.jsx` import from `pages/`.
+- Only `api/` talks to DHIS2.
+
+## Where files go
+
+### Shared folders
+
+| Now | New place | Used by |
+| --- | --- | --- |
+| `inspection/components/InspectionForm/areas.js` | `inspectionRules/areas.js` | Inspection, Analytics, Schedule |
+| `inspection/components/InspectionForm/conditionText.js` | `inspectionRules/conditionText.js` | Inspection, Analytics |
+| `analytics/standards.js` | `inspectionRules/standards.js` | Analytics, Inspection, Schedule |
+| `inspection/dates.js` | `utils/dates.js` | Inspection, Analytics, Schedule |
+| `formatDate`, `formatTime`, `useNow` in `visitplanner/utils.js` | `utils/dates.js` | Visit Planner |
+| `paginate`, `pageCount` in `visitplanner/utils.js` | `utils/paginate.js` | Visit Planner |
+| `inspection/components/shared/Table.jsx` | `components/Table.jsx` | Inspection, Analytics |
+| `inspection/components/shared/ConfirmationModal.jsx`, `Filter.jsx`, `Toolbar.jsx`, `Shared.module.css` | `components/` | Inspection (but not about one page) |
+| `analytics/components/report/HeadTeacherReport.jsx` (+ css) | `components/HeadTeacherReport.jsx` | Analytics, Inspection |
+| `imgs/christmas-content-bg-2.jpeg` | `assets/christmas-background.jpeg` | `App.module.css` (Christmas mode) |
+
+`validation.js` and `getDifference.js` are only used by the inspection form, so they stay in `pages/inspectionForm/`.
+
+### Pages
+
+| Now | New place |
+| --- | --- |
+| `inspection/InspectionOverview.jsx` + `inspection/components/InspectionOverview/` | `pages/inspectionOverview/` |
+| `inspection/InspectionForm.jsx` + `inspection/components/InspectionForm/` | `pages/inspectionForm/` |
+| `visitplanner/` | `pages/visitPlanner/`, with the panels and modals in `components/`. The two pin images move with `SchoolMap.jsx` to `components/`. |
+| `analytics/` | `pages/analytics/`, with `over_time/` renamed to `overTime/` |
+| `scheduleInspection/` | `pages/scheduleInspection/` |
+
+### Names
+- Folders: camelCase (`visitPlanner`, `overTime`).
+- Components and their CSS: PascalCase (`SchoolMap.jsx`, `SchoolMap.module.css`).
+- Other JS files: camelCase (`dates.js`, `paginate.js`).
+
+## Steps
+
+Each step is its own PR. Steps 2–4 touch almost every file and will conflict with any open branch, so we pick a time when everyone has merged and do them quickly, one after the other.
+
+- [ ] **1. Remove unused files.** Nothing imports these, so they don't need to be formatted or moved:
+  - `visitplanner/PlanInspection.jsx` (125 lines): the old plan form, replaced by the Schedule Inspection window. Also remove its commented-out import and use in `VisitPlanner.jsx`.
+  - (`api/dummyData.js` and `api/test_api.jsx` were already removed in PR #16.)
+- [ ] **2. Code style.** Add Prettier with one config and format every file. No other changes in this PR.
+- [ ] **3. Shared folders.** Move the files in "Shared folders" above and fix the imports. Only moves, no code changes.
+- [ ] **4. Pages.** Move the pages into `pages/` with the new names. Only moves and imports.
+- [ ] **5. Merge duplicates,** one PR each, tested in the browser. Only changes that make the code shorter or simpler:
+  - [ ] One set of date helpers in `utils/dates.js`.
+  - [ ] Visit Planner uses the shared `Table`, `Filter` and `Toolbar` instead of building its own from `DataTable` and `SingleSelect`.
+  - [ ] New `components/InspectionAnswers.jsx`: the Area / Present/Count / Condition / Comments table for one inspection. `HistoryModal`, `HeadTeacherReport` and Visit Planner's `InspectionReportModal` use it. This removes the second copy of the area list in `InspectionReportModal`.
+  - [ ] Visit Planner shows statuses as a DHIS2 icon + text, like the rest of the app, instead of coloured text.
+  - [ ] Inside `pages/inspectionOverview/`: one small component for the red warning icon + "date (time ago)", which `CompletedTab` and `UnfinishedTab` both build today.
+  - [ ] One window for an inspection's answers, if the team agrees (see below).
+- [ ] **6. `src/README.md`.** A short description of the structure and the import rules, like `api/README.md`.
+
+After each step: `yarn build` passes, and every page opens and works as before.
+
+## To decide with the team
+- **Code style.** Recommended: `"` with semicolons, since most files already use it.
+- **One report window.** Should `InspectionReportModal`, `HistoryModal` and `HeadTeacherReport` become one shared component, or are they different enough to keep? They are written by different people, so we decide together.
+- **When to do steps 2–4.** We need a time with no open branches.
