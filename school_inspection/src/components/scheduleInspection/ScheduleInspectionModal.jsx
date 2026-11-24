@@ -108,6 +108,19 @@ export function ScheduleInspectionModal({ open, onClose, followUp }) {
     onClose();
   }
 
+  // What's wrong with the chosen date, or "" when it's fine. Shown under the date right away,
+  // so switching to Follow-up after choosing a late date shows the problem at once.
+  function dateProblem() {
+    if (inspectionDate && inspectionDate < today()) {
+      return "The date can't be in the past.";
+    }
+    if (type === "FOLLOW_UP" && inspectionDate > deadline) {
+      return `The follow-up must happen by ${longDate(deadline)}, 6 months after the last inspection.`;
+    }
+    return "";
+  }
+  const dateError = dateProblem();
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -115,8 +128,9 @@ export function ScheduleInspectionModal({ open, onClose, followUp }) {
       setValidationMessage("Please fill in all required fields.");
       return;
     }
-    if (type === "FOLLOW_UP" && inspectionDate > deadline) {
-      setValidationMessage(`The follow-up must happen by ${longDate(deadline)}.`);
+    // The message is already shown under the date
+    if (dateError) {
+      setValidationMessage("");
       return;
     }
 
@@ -203,6 +217,7 @@ export function ScheduleInspectionModal({ open, onClose, followUp }) {
             date={inspectionDate}
             time={inspectionTime}
             maxDate={type === "FOLLOW_UP" ? deadline : undefined}
+            dateError={dateError}
             dateHint={
               !isFollowUp && type === "FOLLOW_UP"
                 ? `Latest date: ${longDate(deadline)} (6 months after the last inspection)`

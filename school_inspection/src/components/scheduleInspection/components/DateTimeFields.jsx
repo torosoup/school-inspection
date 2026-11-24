@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   CalendarInput,
   colors,
@@ -32,27 +32,22 @@ const TIMES = [
   "16:00",
 ];
 
-// Choosing the date and time. maxDate is optional, like a follow-up's deadline.
+// Choosing the date and time. maxDate is optional, like a follow-up's deadline: the calendar
+// greys out the days after it. dateError is the form's message about the date, or "".
 // dateHint is an optional line under the date, like the latest date for a follow-up.
 // The labels are our own, since DHIS2's field labels can't hold an icon.
-export function DateTimeFields({ date, time, maxDate, dateHint, onDateChange, onTimeChange }) {
-  // The date shown in the field, also when it's invalid. The modal only gets valid dates.
-  const [shownDate, setShownDate] = useState(date);
-  // DHIS2's check of the chosen date, like "less than the minimum allowed date"
-  const [dateValidation, setDateValidation] = useState(null);
-
-  // result is null when the date is cleared.
-  // An invalid date is passed on as "", so the form's required check stops the submit.
+export function DateTimeFields({
+  date,
+  time,
+  maxDate,
+  dateError,
+  dateHint,
+  onDateChange,
+  onTimeChange,
+}) {
+  // result is null when the date is cleared. The form checks the date and gives the message.
   function handleDateSelect(result) {
-    const validation = result ? result.validation : null;
-    setShownDate(result ? result.calendarDateString : "");
-    setDateValidation(validation);
-
-    if (!result || validation?.error) {
-      onDateChange("");
-    } else {
-      onDateChange(result.calendarDateString);
-    }
+    onDateChange(result ? result.calendarDateString : "");
   }
 
   return (
@@ -69,15 +64,14 @@ export function DateTimeFields({ date, time, maxDate, dateHint, onDateChange, on
           name="schedule-date"
           label={undefined}
           readOnly
-          date={shownDate}
+          date={date}
           minDate={today()}
           maxDate={maxDate}
-          strictValidation
-          error={dateValidation?.error}
-          validationText={dateValidation?.validationText}
+          error={Boolean(dateError)}
+          validationText={dateError}
           onDateSelect={handleDateSelect}
         />
-        {dateHint && <p className={classes.hint}>{dateHint}</p>}
+        {dateHint && !dateError && <p className={classes.hint}>{dateHint}</p>}
       </div>
 
       <div className={classes.field}>
