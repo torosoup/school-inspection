@@ -10,7 +10,7 @@ import { SchoolMap } from "./SchoolMap";
 
 const REASON_OPTIONS = [
   { label: "All", value: "all" },
-  ...["Follow-up due", "Unfinished", "No previous inspection", "Routine due", "Up to date"].map(
+  ...["Overdue", "Never inspected", "Unfinished", "Follow-up due", "Visit planned"].map(
     (reason) => ({
       label: reason,
       value: reason,
@@ -18,7 +18,10 @@ const REASON_OPTIONS = [
   ),
 ];
 
-// Venstre kolonne: liste/kart over skoler med Select/Deselect
+// Reasons that need no action
+const GREY_REASONS = ["Follow-up missed", "No inspection program"];
+
+// Left column: the schools as a list or a map
 export function SchoolsPanel({ schools = [], loading, error, selectedSchool, onToggleSchool }) {
   const [activeTab, setActiveTab] = useState("list");
   const [reason, setReason] = useState("all");
@@ -40,7 +43,16 @@ export function SchoolsPanel({ schools = [], loading, error, selectedSchool, onT
       label: "Last inspection",
       render: (school) => school.lastInspection || "–",
     },
-    { key: "reason", label: "Reason" },
+    {
+      key: "reason",
+      label: "Reason",
+      render: (school) =>
+        GREY_REASONS.includes(school.reason) ? (
+          <span className={classes.note}>{school.reasonText}</span>
+        ) : (
+          school.reasonText || "–"
+        ),
+    },
     {
       key: "action",
       label: "",

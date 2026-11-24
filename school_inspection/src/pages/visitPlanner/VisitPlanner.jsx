@@ -2,30 +2,61 @@ import React, { useState } from "react";
 import classes from "./VisitPlanner.module.css";
 import { SchoolsPanel } from "./components/SchoolsPanel";
 import { InspectionsPanel } from "./components/InspectionsPanel";
-import { DISTRICT } from "../../api/constants";
+import { DISTRICT, INSPECTION_STATUS } from "../../api/constants";
 import { useSchools } from "../../api/schools";
 import { useInspections } from "../../api/inspections/inspections";
 import { useGoals } from "../../api/inspections/goals";
 import { inspectionsForSchool, latestCompleted } from "../../api/inspections/helpers";
-import { followUpDeadlinePassed, hasGoalsToCheck } from "../../inspectionRules/followUp";
-import { formatTime, today, useNow } from "../../utils/dates";
+import {
+  followUpDeadline,
+  followUpDeadlinePassed,
+  hasGoalsToCheck,
+} from "../../inspectionRules/followUp";
+import { daysFromToday, formatTime, niceDate, today, useNow } from "../../utils/dates";
 
-// Why the school should be inspected, with the same follow-up rule as the rest of the app.
-// latest = newest completed inspection, goals = the goals it set (or null),
-// hasUnfinished = one was started but not completed
-function reasonFor(latest, goals, hasUnfinished) {
-  if (hasUnfinished) {
-    return "Unfinished";
+function oldestWithStatus(inspections, statuses) {
+  return inspections
+    .filter((i) => statuses.includes(i.status))
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+}
+
+// The school's group in the list and its Reason label. See README.md for the groups.
+function needFor(school, forSchool, latest, goals) {
+  const planned = oldestWithStatus(forSchool, [
+    INSPECTION_STATUS.SCHEDULE,
+    INSPECTION_STATUS.OVERDUE,
+  ]);
+  const unfinished = oldestWithStatus(forSchool, [INSPECTION_STATUS.ACTIVE]);
+
+  if (!school.inProgram) {
+    const reason = "No inspection program";
+    return { group: 6, sortKey: school.name, reason, reasonText: reason };
+  }
+  if (planned && daysFromToday(planned.date) < 0) {
+    const reasonText = `Overdue (planned ${niceDate(planned.date)})`;
+    return { group: 0, sortKey: planned.date, reason: "Overdue", reasonText };
+  }
+  if (planned && !unfinished) {
+    const reasonText = `Visit planned (${niceDate(planned.date)})`;
+    return { group: 5, sortKey: planned.date, reason: "Visit planned", reasonText };
   }
   if (!latest) {
-    return "No previous inspection";
+    const reason = unfinished ? "Unfinished" : "Never inspected";
+    return { group: 1, sortKey: school.name, reason, reasonText: reason };
   }
-  // Within six months of the last inspection: a follow-up if it set goals to check,
-  // otherwise the school is up to date
-  if (!followUpDeadlinePassed(latest)) {
-    return hasGoalsToCheck(latest, goals) ? "Follow-up due" : "Up to date";
+  if (unfinished) {
+    return { group: 2, sortKey: unfinished.date, reason: "Unfinished", reasonText: "Unfinished" };
   }
-  return "Routine due";
+  if (hasGoalsToCheck(latest, goals) && !followUpDeadlinePassed(latest)) {
+    const deadline = followUpDeadline(latest);
+    const reasonText = `Follow-up due (by ${niceDate(deadline)})`;
+    return { group: 3, sortKey: deadline, reason: "Follow-up due", reasonText };
+  }
+  if (hasGoalsToCheck(latest, goals)) {
+    const reason = "Follow-up missed";
+    return { group: 4, sortKey: latest.date, reason, reasonText: reason };
+  }
+  return { group: 4, sortKey: latest.date, reason: "", reasonText: "" };
 }
 
 export function VisitPlanner() {
@@ -39,13 +70,14 @@ export function VisitPlanner() {
     const forSchool = inspectionsForSchool(inspections.inspections, school.id);
     const latest = latestCompleted(forSchool, school.id);
     const latestGoals = latest ? goals.getGoals(latest.id) : null;
-    const hasUnfinished = forSchool.some((i) => i.status === "ACTIVE");
     return {
       ...school,
       lastInspection: latest?.date ?? "",
-      reason: reasonFor(latest, latestGoals, hasUnfinished),
+      ...needFor(school, forSchool, latest, latestGoals),
     };
   });
+
+  schoolRows.sort((a, b) => a.group - b.group || a.sortKey.localeCompare(b.sortKey));
 
   function toggleSchool(school) {
     setSelectedSchool((current) => (current?.id === school.id ? null : school));
