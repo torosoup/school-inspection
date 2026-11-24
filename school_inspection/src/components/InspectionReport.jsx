@@ -28,12 +28,12 @@ import { AREAS } from "../inspectionRules/areas";
 import { conditionText, presenceText } from "../inspectionRules/conditionText";
 import { longDate, today } from "../utils/dates";
 import { RoutineAnalytics } from "../pages/analytics/components/RoutineAnalytics";
-import classes from "./HeadTeacherReport.module.css";
+import classes from "./InspectionReport.module.css";
 
 // The report the inspector goes through with the head teacher: the answers, comments and goals of one inspection,
 // then its analytics. A follow-up's report is only about the goals it checked: were they reached, and what are the new goals.
 // Head teachers don't use the app, so the inspector records here that the head teacher received it.
-export function HeadTeacherReport({ inspection, schoolName, onClose }) {
+export function InspectionReport({ inspection, schoolName, onClose }) {
   const { inspections, loading: inspectionsLoading, error: inspectionsError } = useInspections();
   const { getComments, loading: commentsLoading, error: commentsError } = useComments();
   const { getGoals, loading: goalsLoading, error: goalsError } = useGoals();

@@ -12,7 +12,7 @@ import { useGoals } from "../../api/inspections/goals";
 import { useReportReceipts } from "../../api/inspections/reportReceipts";
 import { INSPECTION_STATUS, INSPECTION_TYPE_LABELS } from "../../api/constants";
 import { StartModal } from "./components/StartModal";
-import { HeadTeacherReport } from "../../components/HeadTeacherReport";
+import { InspectionReport } from "../../components/InspectionReport";
 
 // openReportFor is the id of an inspection that was just finished. Its report opens straight away,
 // over the Completed tab, so closing it shows the new row.
@@ -168,7 +168,7 @@ export function InspectionOverview({ activePageHandler, openReportFor }) {
       )}
 
       {reportRow && (
-        <HeadTeacherReport
+        <InspectionReport
           inspection={reportRow.inspection}
           schoolName={reportRow.school}
           onClose={() => setReportId(null)}

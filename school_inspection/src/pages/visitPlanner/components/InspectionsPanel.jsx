@@ -5,7 +5,7 @@ import sharedClasses from "../../../components/Shared.module.css";
 import { Filter } from "../../../components/Filter";
 import { Table } from "../../../components/Table";
 import { Toolbar } from "../../../components/Toolbar";
-import { InspectionReportModal } from "./InspectionReportModal";
+import { InspectionReport } from "../../../components/InspectionReport";
 import { paginate } from "../../../utils/paginate";
 import { inspectionsForSchool } from "../../../api/inspections/helpers";
 import { INSPECTION_TYPE_LABELS } from "../../../api/constants";
@@ -110,7 +110,7 @@ export function InspectionsPanel({ inspections = [], loading, error, selectedSch
       )}
 
       {viewing && (
-        <InspectionReportModal
+        <InspectionReport
           inspection={viewing}
           schoolName={selectedSchool?.name}
           onClose={() => setViewing(null)}

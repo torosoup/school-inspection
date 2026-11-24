@@ -4,7 +4,7 @@ import classes from "./Analytics.module.css";
 import { DropdownButton, Button, FlyoutMenu, MenuItem, Checkbox, NoticeBox } from "@dhis2/ui";
 import { RoutineAnalytics } from "./components/RoutineAnalytics";
 import { FollowUpAnalytics } from "./components/FollowUpAnalytics";
-import { HeadTeacherReport } from "../../components/HeadTeacherReport";
+import { InspectionReport } from "../../components/InspectionReport";
 import { areasWithGoals } from "../../inspectionRules/standards";
 import { DISTRICT } from "../../api/constants";
 import { useSchools } from "../../api/schools";
@@ -169,7 +169,7 @@ export function Analytics() {
       )}
 
       {showReport && (
-        <HeadTeacherReport
+        <InspectionReport
           inspection={lastInspection}
           schoolName={school.name}
           onClose={() => setShowReport(false)}

@@ -118,13 +118,3 @@
   font-size: 14px;
   pointer-events: none;
 }
-
-.areaCell {
-  font-weight: 500;
-}
-
-.invalidCondition {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}

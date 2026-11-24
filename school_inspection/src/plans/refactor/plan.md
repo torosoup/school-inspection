@@ -94,7 +94,7 @@ Steps 1–3 were their own PRs. Steps 4–7 go in one PR, with one commit per it
 - [ ] **5. Merge duplicates,** one commit each, tested in the browser. Only changes that make the code shorter or simpler:
   - [x] One set of date helpers in `utils/dates.js`. The Visit Planner uses `today()` and `addMonths()` instead of its own `new Date()`.
   - [x] Visit Planner uses the shared `Table`, `Filter` and `Toolbar` instead of building its own from `DataTable` and `SingleSelect`. The shared toolbar and pager have a white background.
-  - [ ] One report for one inspection, everywhere:
+  - [x] One report for one inspection, everywhere:
     - Rename `components/HeadTeacherReport.jsx` (+ css) to `components/InspectionReport.jsx`: the full report with answers, comments, goals, analytics and "Received by".
     - The Visit Planner's View button opens `InspectionReport`. Delete `pages/visitPlanner/components/InspectionReportModal.jsx` (about 110 lines, with its own copy of the area list).
     - `HistoryModal` stays: the Completed tab's window for moving between a school's earlier inspections.
