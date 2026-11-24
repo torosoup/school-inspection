@@ -94,10 +94,6 @@ export function useNow() {
   return now;
 }
 
-export function formatDate(d) {
-  return d.toLocaleDateString("sv-SE");
-}
-
 export function formatTime(d) {
   return d.toTimeString().slice(0, 5);
 }

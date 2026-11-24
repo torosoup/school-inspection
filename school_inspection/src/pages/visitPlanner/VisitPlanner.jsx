@@ -2,11 +2,11 @@ import React, { useState } from "react";
 import classes from "./VisitPlanner.module.css";
 import { SchoolsPanel } from "./components/SchoolsPanel";
 import { InspectionsPanel } from "./components/InspectionsPanel";
-import { DISTRICT } from "../../api/constants";
+import { DISTRICT, FOLLOW_UP_MONTHS } from "../../api/constants";
 import { useSchools } from "../../api/schools";
 import { useInspections } from "../../api/inspections/inspections";
 import { inspectionsForSchool, latestCompleted } from "../../api/inspections/helpers";
-import { formatDate, formatTime, useNow } from "../../utils/dates";
+import { addMonths, formatTime, today, useNow } from "../../utils/dates";
 
 // Why the school should be inspected.
 // latest = newest completed inspection, hasUnfinished = one was started but not completed
@@ -19,9 +19,7 @@ function reasonFor(latest, hasUnfinished) {
   }
 
   // Inspected within the last 6 months -> follow-up is due
-  const sixMonthsAgo = new Date();
-  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
-  if (new Date(latest.date) > sixMonthsAgo) {
+  if (today() <= addMonths(latest.date, FOLLOW_UP_MONTHS)) {
     return "Follow-up due";
   }
   return "Routine due";
@@ -57,7 +55,7 @@ export function VisitPlanner() {
           <strong>District:</strong> {DISTRICT.name}
         </span>
         <span>
-          <strong>Date:</strong> {formatDate(now)} | <strong>Time:</strong> {formatTime(now)}
+          <strong>Date:</strong> {today()} | <strong>Time:</strong> {formatTime(now)}
         </span>
       </div>
 
