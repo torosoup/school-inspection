@@ -19,8 +19,10 @@ import { useComments } from '../../../api/dataStore/comments'
 import { useGoals } from '../../../api/dataStore/goals'
 import { INSPECTION_TYPE_LABELS } from '../../../api/dataStore/inspectionTypes'
 import { useReportReceipts } from '../../../api/dataStore/reportReceipts'
-import { latestRoutine, previousCompleted, useInspections } from '../../../api/inspections'
-import { areaText, goalAsksForChange, goalReached } from '../../standards'
+import { knownValues, previousCompleted, useInspections } from '../../../api/inspections'
+import { areasWithGoals, areaText, goalReached } from '../../standards'
+import { GoalsReachedCard } from '../summary/GoalsReachedCard'
+import { NewGoalsCard } from '../summary/NewGoalsCard'
 import { Table } from '../../../inspection/components/shared/Table'
 import { AREAS } from '../../../inspection/components/InspectionForm/areas'
 import { conditionText, presenceText } from '../../../inspection/components/InspectionForm/conditionText'
@@ -54,9 +56,7 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
     const previous = loading || error ? undefined : previousCompleted(inspections, inspection)
     const previousGoals = previous ? getGoals(previous.id) : null
     const checkedAreas =
-        inspection.type === 'FOLLOW_UP' && previousGoals
-            ? AREAS.filter((area) => goalAsksForChange(area, previous.values, previousGoals))
-            : []
+        inspection.type === 'FOLLOW_UP' && previous ? areasWithGoals(previous.values, previousGoals) : []
     const isFollowUpReport = checkedAreas.length > 0
 
     async function handleConfirm() {
@@ -105,18 +105,11 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
         )
     }
 
-    // A follow-up's report: how many goals were reached, each goal and its result, and the new goals
+    // A follow-up's report: the same two cards as on the Analytics page (goals reached and new goals),
+    // then each goal with its details for the head teacher to read through
     function renderFollowUpContent(forPrint) {
         const values = inspection.values
         const comments = getComments(inspection.id)
-        const goals = getGoals(inspection.id)
-        const reachedCount = checkedAreas.filter((area) => goalReached(area, previousGoals, values)).length
-
-        // The newest known answers for every area: the areas this follow-up didn't check
-        // use the last routine inspection's, the same as the follow-up's Goals tab
-        const lastRoutine = latestRoutine(inspections, inspection)
-        const knownValues = { ...(lastRoutine?.values ?? {}), ...previous.values, ...values }
-        const newGoalAreas = goals ? AREAS.filter((area) => goalAsksForChange(area, knownValues, goals)) : []
 
         const goalColumns = [
             { key: 'name', label: 'Area' },
@@ -144,16 +137,6 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
             { key: 'comment', label: 'Comment', render: (area) => comments[area.id] || '—' },
         ]
 
-        const newGoalColumns = [
-            { key: 'name', label: 'Area' },
-            { key: 'now', label: 'Now', render: (area) => areaText(area, knownValues) },
-            {
-                key: 'goal',
-                label: 'New goal',
-                render: (area) => <strong className={classes.goal}>{areaText(area, goals)}</strong>,
-            },
-        ]
-
         return (
             <>
                 <p className={classes.details}>
@@ -164,17 +147,12 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
                     <br />
                     <strong>Checks the goals set at the inspection on:</strong> {longDate(previous.date)}
                 </p>
-                <p className={classes.summary}>
-                    {reachedCount} of {checkedAreas.length} {checkedAreas.length === 1 ? 'goal' : 'goals'} reached
-                </p>
+                <div className={classes.cardRow}>
+                    <GoalsReachedCard inspection={inspection} previous={previous} previousGoals={previousGoals} />
+                    <NewGoalsCard known={knownValues(inspections, inspection)} goals={getGoals(inspection.id)} />
+                </div>
                 <h3 className={classes.sectionTitle}>Goals from {longDate(previous.date)}</h3>
                 <Table columns={goalColumns} rows={checkedAreas} rowKey={(area) => area.id} />
-                <h3 className={classes.sectionTitle}>New goals for the next inspection</h3>
-                {newGoalAreas.length > 0 ? (
-                    <Table columns={newGoalColumns} rows={newGoalAreas} rowKey={(area) => area.id} />
-                ) : (
-                    <p>No new goals were set.</p>
-                )}
                 {renderReceipt(forPrint)}
             </>
         )
@@ -194,26 +172,15 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
 
         const values = inspection.values
         const comments = getComments(inspection.id)
-        const goals = getGoals(inspection.id)
 
-        // The same helpers as the Review and Goals tabs, so the report reads the same way
+        // The same helpers as the Review tab, so the report reads the same way.
+        // The goals for next time are in the New goals card under Results.
         const columns = [
             { key: 'name', label: 'Area' },
             { key: 'presence', label: 'Present/Count', render: (area) => presenceText(area, values) },
             { key: 'condition', label: 'Condition', render: (area) => conditionText(area, values) },
             { key: 'comment', label: 'Comments', render: (area) => comments[area.id] || '—' },
         ]
-        if (goals) {
-            columns.push(
-                {
-                    key: 'goalPresence',
-                    label: 'Present/Count',
-                    className: classes.separator,
-                    render: (area) => presenceText(area, goals),
-                },
-                { key: 'goalCondition', label: 'Condition', render: (area) => conditionText(area, goals) },
-            )
-        }
 
         return (
             <>
@@ -223,26 +190,8 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
                     <strong>Inspection:</strong> {INSPECTION_TYPE_LABELS[inspection.type]},{' '}
                     {longDate(inspection.date)} {inspection.time}
                 </p>
-                <h3 className={classes.sectionTitle}>Inspection and goals</h3>
-                <Table
-                    columns={columns}
-                    rows={AREAS}
-                    rowKey={(area) => area.id}
-                    columnGroups={
-                        goals
-                            ? [
-                                { key: 'results', label: 'This Inspection', colSpan: 4 },
-                                {
-                                    key: 'goals',
-                                    label: 'Goals for Next Inspection',
-                                    colSpan: 2,
-                                    className: classes.separator,
-                                },
-                            ]
-                            : undefined
-                    }
-                />
-                {!goals && <p>No goals were set for this inspection.</p>}
+                <h3 className={classes.sectionTitle}>Inspection</h3>
+                <Table columns={columns} rows={AREAS} rowKey={(area) => area.id} />
                 <h3 className={classes.sectionTitle}>Results</h3>
                 {/* One chart per item, on screen and on paper, the same as the PDF */}
                 <ResultCards

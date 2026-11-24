@@ -10,10 +10,12 @@ import {
   NoticeBox,
 } from "@dhis2/ui";
 import { ResultCards } from './components/ResultCards';
+import { FollowUpResults } from './components/FollowUpResults';
 import { HeadTeacherReport } from './components/report/HeadTeacherReport';
+import { areasWithGoals } from './standards'
 import { DISTRICT } from '../api/constants'
 import { useSchools } from '../api/schools'
-import { useInspections, latestCompleted, inspectionsForSchool } from '../api/inspections'
+import { useInspections, latestCompleted, inspectionsForSchool, previousCompleted } from '../api/inspections'
 import { useReportReceipts } from '../api/dataStore/reportReceipts'
 import { useGoals } from '../api/dataStore/goals'
 import { longDate } from '../inspection/dates'
@@ -54,6 +56,14 @@ export function Analytics() {
 	const completedCount = inspectionsForSchool(inspections, school.id)
 		.filter((i) => i.status === 'COMPLETED')
 		.length
+
+	// When the latest inspection is a follow-up that checked goals, the page shows the follow-up first
+	// and then the last routine inspection. Otherwise it shows the latest inspection as before.
+	const previous = lastInspection ? previousCompleted(inspections, lastInspection) : undefined
+	const previousGoals = previous ? getGoals(previous.id) : null
+	const checkedAreas = lastInspection?.type === 'FOLLOW_UP' && previous
+		? areasWithGoals(previous.values, previousGoals)
+		: []
 
 	// Yellow until the head teacher has received the report, then green with who and when
 	function renderReportBanner() {
@@ -130,7 +140,18 @@ export function Analytics() {
 		{lastInspection ? (
 			<>
 				<div className={classes.reportBanner}>{renderReportBanner()}</div>
-				<ResultCards inspections={inspections} inspection={lastInspection} getGoals={getGoals}/>
+				{checkedAreas.length > 0 ? (
+					<FollowUpResults
+						inspections={inspections}
+						inspection={lastInspection}
+						previous={previous}
+						previousGoals={previousGoals}
+						checkedCount={checkedAreas.length}
+						getGoals={getGoals}
+					/>
+				) : (
+					<ResultCards inspections={inspections} inspection={lastInspection} getGoals={getGoals}/>
+				)}
 			</>
 		) : (
 			<p>No completed inspection for this school yet.</p>

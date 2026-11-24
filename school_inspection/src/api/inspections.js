@@ -109,12 +109,22 @@ export function previousCompleted(inspections, inspection) {
     .sort((a, b) => b.date.localeCompare(a.date))[0];
 }
 
-// The school's newest completed routine inspection, not counting this one, or undefined.
+// The school's newest completed routine inspection before this one, or undefined.
 // A follow-up only checks a few areas, so the last routine inspection has answers for all of them.
 export function latestRoutine(inspections, inspection) {
   return inspectionsForSchool(inspections, inspection.schoolId)
-    .filter((i) => i.status === "COMPLETED" && i.type === "ROUTINE" && i.id !== inspection.id)
+    .filter(
+      (i) => i.status === "COMPLETED" && i.type === "ROUTINE" && i.id !== inspection.id && i.date <= inspection.date
+    )
     .sort((a, b) => b.date.localeCompare(a.date))[0];
+}
+
+// The newest known answers for every area at this inspection: the last routine inspection's,
+// updated with the previous inspection's and then this one's. A follow-up only has answers for a few areas.
+export function knownValues(inspections, inspection) {
+  const routine = latestRoutine(inspections, inspection);
+  const previous = previousCompleted(inspections, inspection);
+  return { ...(routine?.values ?? {}), ...(previous?.values ?? {}), ...inspection.values };
 }
 
 // For charts: one row per completed inspection, oldest first.

@@ -10,15 +10,17 @@
   font-weight: 500;
 }
 
-/* A follow-up's result in one line: "1 of 4 goals reached" */
-.summary {
-  margin: 0;
-  padding: 14px 16px;
-  border: 1px solid #d5dde5;
-  border-radius: 4px;
-  background: #f8f9fa;
-  font-size: 20px;
-  font-weight: 500;
+/* A follow-up's two cards side by side (goals reached and new goals), stacked on narrow screens */
+.cardRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 700px) {
+  .cardRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* A goal in a follow-up's report */
@@ -34,10 +36,6 @@
   white-space: nowrap;
 }
 
-/* The line between the results and the goals, like in the inspection form */
-.separator {
-  border-left: 2px solid #a0adba;
-}
 
 /* The box where the inspector records that the head teacher received the report */
 .confirm {

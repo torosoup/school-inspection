@@ -9,22 +9,6 @@
     gap: 8px;
 }
 
-.title {
-    font-weight: 400;
-    margin: 0 0 4px;
-}
-
-/* The main number, like "2 of 9 areas are below the minimum standard" */
-.headline {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 500;
-}
-
-.good {
-    color: #1b5e20;
-}
-
 .list {
     margin: 0;
     padding: 0;
@@ -40,12 +24,40 @@
     gap: 6px;
 }
 
-.missing {
-    color: #b71c1c;
-    font-weight: 500;
-}
-
 .note {
     margin: 0;
     color: #4a5768;
+}
+
+/* The calmer cards of a follow-up: a grey title, one big number, and a short list */
+.calmTitle {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 400;
+    color: #4a5768;
+}
+
+.bigNumber {
+    margin: 4px 0;
+    font-size: 40px;
+    line-height: 1;
+}
+
+.ofTotal {
+    font-size: 22px;
+    color: #4a5768;
+}
+
+/* An area on the left and its goal on the right */
+.goalRow {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #f0f3f6;
+}
+
+.goalValue {
+    font-weight: 500;
 }
