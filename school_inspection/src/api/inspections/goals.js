@@ -40,8 +40,7 @@ const updateGoalsMutation = {
 export function useLoadGoals() {
   const { data, error, loading, refetch } = useDataQuery(goalsQuery);
   const [createGoals] = useDataMutation(createGoalsMutation);
-  const [updateGoals, { loading: saving, error: saveError }] =
-    useDataMutation(updateGoalsMutation);
+  const [updateGoals, { loading: saving, error: saveError }] = useDataMutation(updateGoalsMutation);
 
   // Makes sure the empty list is only created once
   const hasCreatedList = useRef(false);

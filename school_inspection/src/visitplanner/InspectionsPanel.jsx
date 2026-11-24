@@ -27,12 +27,7 @@ const STATUS = {
 };
 
 // Right column: inspections for the selected school
-export function InspectionsPanel({
-  inspections = [],
-  loading,
-  error,
-  selectedSchool,
-}) {
+export function InspectionsPanel({ inspections = [], loading, error, selectedSchool }) {
   const [type, setType] = useState("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -42,8 +37,7 @@ export function InspectionsPanel({
   useEffect(() => setPage(1), [selectedSchool]);
 
   const forSchool = inspectionsForSchool(inspections, selectedSchool?.id);
-  const filtered =
-    type === "all" ? forSchool : forSchool.filter((i) => i.type === type);
+  const filtered = type === "all" ? forSchool : forSchool.filter((i) => i.type === type);
   const { rows, currentPage, totalPages } = paginate(filtered, page, pageSize);
 
   return (
@@ -51,8 +45,7 @@ export function InspectionsPanel({
       <h2 className={classes.panelTitle}>Inspections Overview</h2>
 
       <div className={classes.schoolBanner}>
-        <strong>School:</strong>{" "}
-        {selectedSchool ? selectedSchool.name : "No school selected"}
+        <strong>School:</strong> {selectedSchool ? selectedSchool.name : "No school selected"}
       </div>
 
       <DataTableToolbar className={classes.filters}>
@@ -86,9 +79,7 @@ export function InspectionsPanel({
                 <DataTableColumnHeader>Type</DataTableColumnHeader>
                 <DataTableColumnHeader>Inspection Date</DataTableColumnHeader>
                 <DataTableColumnHeader>Status</DataTableColumnHeader>
-                <DataTableColumnHeader align="right">
-                  Report
-                </DataTableColumnHeader>
+                <DataTableColumnHeader align="right">Report</DataTableColumnHeader>
               </DataTableRow>
             </DataTableHead>
             <DataTableBody>
@@ -103,11 +94,7 @@ export function InspectionsPanel({
                   </DataTableCell>
                   <DataTableCell align="right">
                     {insp.status === "COMPLETED" && (
-                      <Button
-                        small
-                        secondary
-                        onClick={() => setViewing(insp)}
-                      >
+                      <Button small secondary onClick={() => setViewing(insp)}>
                         View
                       </Button>
                     )}

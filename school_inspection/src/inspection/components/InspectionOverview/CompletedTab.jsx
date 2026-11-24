@@ -1,5 +1,13 @@
 import React, { useState } from "react";
-import { Button, colors, IconCheckmark24, IconCross24, IconWarningFilled16, NoticeBox, Tag } from "@dhis2/ui";
+import {
+  Button,
+  colors,
+  IconCheckmark24,
+  IconCross24,
+  IconWarningFilled16,
+  NoticeBox,
+  Tag,
+} from "@dhis2/ui";
 import { FOLLOW_UP_MONTHS, INSPECTION_STATUS } from "../../../api/constants";
 import { goalAsksForChange } from "../../../analytics/standards";
 import { AREAS } from "../InspectionForm/areas";
@@ -32,7 +40,8 @@ export function CompletedTab({
 
   // The list is newest first, so the first row of each school is its newest inspection
   const schoolRows = rows.filter(
-    (row, index) => rows.findIndex((other) => other.inspection.schoolId === row.inspection.schoolId) === index
+    (row, index) =>
+      rows.findIndex((other) => other.inspection.schoolId === row.inspection.schoolId) === index,
   );
 
   function schoolHistory(schoolId) {
@@ -43,7 +52,9 @@ export function CompletedTab({
   // of the answers, so goals that only keep things as they were don't count.
   function hasGoalsToReach(row) {
     const goals = getGoals(row.id);
-    return goals !== null && AREAS.some((area) => goalAsksForChange(area, row.inspection.values, goals));
+    return (
+      goals !== null && AREAS.some((area) => goalAsksForChange(area, row.inspection.values, goals))
+    );
   }
 
   // A follow-up visit for the same school, planned or started after this inspection
@@ -53,7 +64,7 @@ export function CompletedTab({
         i.schoolId === row.inspection.schoolId &&
         i.type === "FOLLOW_UP" &&
         i.status !== INSPECTION_STATUS.COMPLETED &&
-        i.date > row.date
+        i.date > row.date,
     );
   }
 

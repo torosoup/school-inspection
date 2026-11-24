@@ -17,10 +17,27 @@ import { HeadTeacherReport } from "../analytics/components/report/HeadTeacherRep
 // openReportFor is the id of an inspection that was just finished. Its report opens straight away,
 // over the Completed tab, so closing it shows the new row.
 export function InspectionOverview({ activePageHandler, openReportFor }) {
-  const { inspections, loading: inspectionsLoading, error: inspectionsError, refetch: refetchInspections } = useInspections();
+  const {
+    inspections,
+    loading: inspectionsLoading,
+    error: inspectionsError,
+    refetch: refetchInspections,
+  } = useInspections();
   const { schools, loading: schoolsLoading, error: schoolsError } = useSchools();
-  const { getComments, removeComments, loading: commentsLoading, error: commentsError, saveError: commentsSaveError } = useComments();
-  const { getGoals, removeGoals, loading: goalsLoading, error: goalsError, saveError: goalsSaveError } = useGoals();
+  const {
+    getComments,
+    removeComments,
+    loading: commentsLoading,
+    error: commentsError,
+    saveError: commentsSaveError,
+  } = useComments();
+  const {
+    getGoals,
+    removeGoals,
+    loading: goalsLoading,
+    error: goalsError,
+    saveError: goalsSaveError,
+  } = useGoals();
   const { getReceipt, loading: receiptsLoading, error: receiptsError } = useReportReceipts();
   const { deleteInspections, deleteError } = useDeleteInspections();
   const { clearAnswers, clearError } = useClearAnswers();
@@ -52,40 +69,41 @@ export function InspectionOverview({ activePageHandler, openReportFor }) {
 
   // Comments and goals must be loaded before Clear answers, or removing them would save an empty list
   const error = schoolsError || inspectionsError || commentsError || goalsError || receiptsError;
-  const loading = schoolsLoading || inspectionsLoading || commentsLoading || goalsLoading || receiptsLoading;
+  const loading =
+    schoolsLoading || inspectionsLoading || commentsLoading || goalsLoading || receiptsLoading;
 
   if (error) {
-    return <p>Could not load data: {error.message}</p>
+    return <p>Could not load data: {error.message}</p>;
   }
 
-  if(loading) {
-    return <p>Loading...</p>
+  if (loading) {
+    return <p>Loading...</p>;
   }
 
-  const rows = inspections.map((inspection) => 
-    (
-      {
-        id: inspection.id, 
-        school: schools.find((school) => school.id === inspection.schoolId)?.name, 
-        type: INSPECTION_TYPE_LABELS[inspection.type], 
-        date: inspection.date,
-        inspection: inspection
-      }
-    )
-  )
+  const rows = inspections.map((inspection) => ({
+    id: inspection.id,
+    school: schools.find((school) => school.id === inspection.schoolId)?.name,
+    type: INSPECTION_TYPE_LABELS[inspection.type],
+    date: inspection.date,
+    inspection: inspection,
+  }));
 
   // Split the rows into the three tabs by status
-  const upcomingRows = rows.filter((row) => 
-      row.inspection.status === INSPECTION_STATUS.SCHEDULE || row.inspection.status === INSPECTION_STATUS.OVERDUE
-    ).sort((a, b) => a.date.localeCompare(b.date));
+  const upcomingRows = rows
+    .filter(
+      (row) =>
+        row.inspection.status === INSPECTION_STATUS.SCHEDULE ||
+        row.inspection.status === INSPECTION_STATUS.OVERDUE,
+    )
+    .sort((a, b) => a.date.localeCompare(b.date));
 
-  const unfinishedRows = rows.filter((row) => 
-      row.inspection.status === INSPECTION_STATUS.ACTIVE
-    ).sort((a, b) => b.date.localeCompare(a.date));
+  const unfinishedRows = rows
+    .filter((row) => row.inspection.status === INSPECTION_STATUS.ACTIVE)
+    .sort((a, b) => b.date.localeCompare(a.date));
 
-  const completedRows = rows.filter((row) => 
-      row.inspection.status === INSPECTION_STATUS.COMPLETED
-    ).sort((a, b) => b.date.localeCompare(a.date));
+  const completedRows = rows
+    .filter((row) => row.inspection.status === INSPECTION_STATUS.COMPLETED)
+    .sort((a, b) => b.date.localeCompare(a.date));
 
   const reportRow = completedRows.find((row) => row.id === reportId);
 

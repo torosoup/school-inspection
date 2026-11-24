@@ -1,11 +1,5 @@
 import React from "react";
-import {
-  DataTable,
-  DataTableBody,
-  DataTableCell,
-  DataTableHead,
-  DataTableRow,
-} from "@dhis2/ui";
+import { DataTable, DataTableBody, DataTableCell, DataTableHead, DataTableRow } from "@dhis2/ui";
 import classes from "./Shared.module.css";
 
 // The blue header colour from the Figma

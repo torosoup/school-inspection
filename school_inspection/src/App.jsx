@@ -36,12 +36,16 @@ function MyApp() {
   }
 
   return (
-    <div className={christmasMode ? `${classes.container} ${classes.christmas}` : classes.container}>
-      {christmasMode && <Snowflake 
-      color="#ffffff"
-      snowflakeCount={50}
-      style={{ position: "fixed", zIndex: 1 }} // snow was hidden behind components
-      />}
+    <div
+      className={christmasMode ? `${classes.container} ${classes.christmas}` : classes.container}
+    >
+      {christmasMode && (
+        <Snowflake
+          color="#ffffff"
+          snowflakeCount={50}
+          style={{ position: "fixed", zIndex: 1 }} // snow was hidden behind components
+        />
+      )}
       <div className={classes.sidebar}>
         <Navigation
           activePage={activePage}

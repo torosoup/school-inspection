@@ -31,15 +31,12 @@ const updateInspectionTypesMutation = {
 // Only DataProvider calls this; pages use useInspectionTypes().
 export function useLoadInspectionTypes() {
   const { data, error, loading, refetch } = useDataQuery(inspectionTypesQuery);
-  const [createInspectionTypes] = useDataMutation(
-    createInspectionTypesMutation,
-    {
-      onError: (postError) =>
-        console.error("Could not create inspection types:", postError),
-    }
+  const [createInspectionTypes] = useDataMutation(createInspectionTypesMutation, {
+    onError: (postError) => console.error("Could not create inspection types:", postError),
+  });
+  const [updateInspectionTypes, { loading: saving, error: saveError }] = useDataMutation(
+    updateInspectionTypesMutation,
   );
-  const [updateInspectionTypes, { loading: saving, error: saveError }] =
-    useDataMutation(updateInspectionTypesMutation);
 
   // A ref (store data without triggering re-render)
   // Makes sure the list is only created once, even if the effect runs again

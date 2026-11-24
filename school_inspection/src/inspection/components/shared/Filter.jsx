@@ -11,11 +11,7 @@ export function Filter({ label, options, selected, onChange, inputWidth = "200px
       onChange={({ selected: value }) => onChange(value)}
     >
       {options.map((option) => (
-        <SingleSelectOption
-          key={option.value}
-          value={option.value}
-          label={option.label}
-        />
+        <SingleSelectOption key={option.value} value={option.value} label={option.label} />
       ))}
     </SingleSelectField>
   );

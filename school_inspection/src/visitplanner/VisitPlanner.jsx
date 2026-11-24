@@ -57,8 +57,7 @@ export function VisitPlanner() {
           <strong>District:</strong> {DISTRICT.name}
         </span>
         <span>
-          <strong>Date:</strong> {formatDate(now)} | <strong>Time:</strong>{" "}
-          {formatTime(now)}
+          <strong>Date:</strong> {formatDate(now)} | <strong>Time:</strong> {formatTime(now)}
         </span>
       </div>
 

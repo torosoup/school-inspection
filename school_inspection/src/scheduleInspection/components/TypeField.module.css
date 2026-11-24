@@ -1,87 +1,90 @@
 .fieldset {
-    margin: 0 0 14px;
-    padding: 0;
-    border: 0;
-    min-width: 0;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
 }
 
 .legend {
-    margin-bottom: 8px;
-    padding: 0;
+  margin-bottom: 8px;
+  padding: 0;
 }
 
 .grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
 }
 
 .button {
-    appearance: none;
-    -webkit-appearance: none;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    width: 100%;
-    box-sizing: border-box;
-    text-align: left;
-    padding: 12px;
-    min-height: 88px;
-    border: 1px solid #a0aec0 !important;
-    border-radius: 6px;
-    background: #ffffff !important;
-    color: #526078 !important;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 14px;
-    line-height: 1.4;
-    transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  padding: 12px;
+  min-height: 88px;
+  border: 1px solid #a0aec0 !important;
+  border-radius: 6px;
+  background: #ffffff !important;
+  color: #526078 !important;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .button:hover {
-    border-color: #168bfa !important;
-    background: #f4f9ff !important;
+  border-color: #168bfa !important;
+  background: #f4f9ff !important;
 }
 
 .button:focus-visible {
-    outline: 2px solid #168bfa;
-    outline-offset: 2px;
+  outline: 2px solid #168bfa;
+  outline-offset: 2px;
 }
 
 /* Follow-up when it can't be chosen: grey and dashed, and no hover effect */
 .button:disabled,
 .button:disabled:hover {
-    border-style: dashed !important;
-    border-color: #c4cdd6 !important;
-    background: #f3f5f7 !important;
-    color: #6e7a8a !important;
-    cursor: not-allowed;
+  border-style: dashed !important;
+  border-color: #c4cdd6 !important;
+  background: #f3f5f7 !important;
+  color: #6e7a8a !important;
+  cursor: not-allowed;
 }
 
 /* Why Follow-up can't be chosen */
 .reason {
-    margin: 8px 0 0;
-    font-size: 13px;
-    color: #4a5768;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #4a5768;
 }
 
 .selected {
-    border: 2px solid #168bfa !important;
-    background: #e2f2ff !important;
-    color: #174a78 !important;
-    box-shadow: 0 0 0 2px rgba(22, 139, 250, 0.12);
+  border: 2px solid #168bfa !important;
+  background: #e2f2ff !important;
+  color: #174a78 !important;
+  box-shadow: 0 0 0 2px rgba(22, 139, 250, 0.12);
 }
 
 .title {
-    display: block;
-    margin-bottom: 5px;
+  display: block;
+  margin-bottom: 5px;
 }
 
 .description {
-    display: block;
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.4;
-    color: inherit;
+  display: block;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: inherit;
 }

@@ -54,10 +54,7 @@ export function InspectionList({
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isClearModalOpen, setIsClearModalOpen] = useState(false);
 
-  const filteredRows =
-    typeFilter === "All"
-      ? rows
-      : rows.filter((row) => row.type === typeFilter);
+  const filteredRows = typeFilter === "All" ? rows : rows.filter((row) => row.type === typeFilter);
   const pageCount = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
   // A Delete can remove the last page, and DHIS2's page dropdown crashes on a page that doesn't exist.
   const page = Math.min(requestedPage, pageCount);
@@ -131,10 +128,7 @@ export function InspectionList({
       label: "",
       width: "48px",
       render: (row) => (
-        <Checkbox
-          checked={selectedIds.includes(row.id)}
-          onChange={() => handleToggleRow(row.id)}
-        />
+        <Checkbox checked={selectedIds.includes(row.id)} onChange={() => handleToggleRow(row.id)} />
       ),
     });
   }
@@ -182,8 +176,8 @@ export function InspectionList({
           title={deleteTitle}
           message={
             <NoticeBox warning title="This can't be undone">
-              The inspection and all its answers are removed from DHIS2 for everyone.
-              To keep it, choose Keep inspection.
+              The inspection and all its answers are removed from DHIS2 for everyone. To keep it,
+              choose Keep inspection.
             </NoticeBox>
           }
           confirmLabel="Delete permanently"

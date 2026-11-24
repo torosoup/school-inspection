@@ -37,7 +37,9 @@ function OneVisit({ row, inspections, onStart }) {
             </li>
             <li>
               Last inspection:{" "}
-              <strong>{last ? `${niceDate(last.date)} ${last.date.slice(0, 4)}` : "None yet"}</strong>
+              <strong>
+                {last ? `${niceDate(last.date)} ${last.date.slice(0, 4)}` : "None yet"}
+              </strong>
             </li>
           </ul>
         </div>

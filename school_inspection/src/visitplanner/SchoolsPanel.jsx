@@ -20,13 +20,7 @@ import { paginate } from "./utils";
 import { SchoolMap } from "./SchoolMap";
 
 // Venstre kolonne: liste/kart over skoler med Select/Deselect
-export function SchoolsPanel({
-  schools = [],
-  loading,
-  error,
-  selectedSchool,
-  onToggleSchool,
-}) {
+export function SchoolsPanel({ schools = [], loading, error, selectedSchool, onToggleSchool }) {
   const [activeTab, setActiveTab] = useState("list");
   const [reason, setReason] = useState("all");
   // Only schools that can get inspections, i.e. that have the inspection program
@@ -99,10 +93,7 @@ export function SchoolsPanel({
               {rows.map((school) => {
                 const isSelected = selectedSchool?.id === school.id;
                 return (
-                  <DataTableRow
-                    key={school.id}
-                    selected={isSelected}
-                  >
+                  <DataTableRow key={school.id} selected={isSelected}>
                     <DataTableCell>{school.name}</DataTableCell>
                     <DataTableCell>{school.lastInspection || "–"}</DataTableCell>
                     <DataTableCell>{school.reason}</DataTableCell>

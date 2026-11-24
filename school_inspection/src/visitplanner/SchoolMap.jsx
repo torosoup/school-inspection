@@ -13,8 +13,7 @@ const SELECTED_LAYER_ID = "visit-planner-selected-school";
 
 function coordinatesFromValues(values) {
   const coordinates = [Number(values[0]), Number(values[1])];
-  return isValidCoordinate(coordinates) &&
-    (coordinates[0] !== 0 || coordinates[1] !== 0)
+  return isValidCoordinate(coordinates) && (coordinates[0] !== 0 || coordinates[1] !== 0)
     ? coordinates
     : DEFAULT_SCHOOL_COORDINATES;
 }
@@ -53,9 +52,7 @@ function isValidCoordinate(coordinates) {
 }
 
 function getCoordinateBounds(schools) {
-  const coordinates = schools
-    .map((school) => school.coordinates)
-    .filter(isValidCoordinate);
+  const coordinates = schools.map((school) => school.coordinates).filter(isValidCoordinate);
 
   if (!coordinates.length) {
     return null;
@@ -78,8 +75,6 @@ function loadPin(url) {
   });
 }
 
-
-
 export function SchoolMap({ schools = [], selectedSchool, onToggleSchool }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -91,20 +86,16 @@ export function SchoolMap({ schools = [], selectedSchool, onToggleSchool }) {
 
   const mappedSchools = useMemo(
     () =>
-      schools
-        .map((school) => ({
-          ...school,
-          coordinates: coordinatesFor(school),
-        })),
-    [schools]
+      schools.map((school) => ({
+        ...school,
+        coordinates: coordinatesFor(school),
+      })),
+    [schools],
   );
   const schoolById = useMemo(
     () => new globalThis.Map(schools.map((school) => [school.id, school])),
-    [schools]
+    [schools],
   );
-
-
-
 
   useEffect(() => {
     schoolByIdRef.current = schoolById;
@@ -120,50 +111,52 @@ export function SchoolMap({ schools = [], selectedSchool, onToggleSchool }) {
     let map;
     let onClick;
     let cancelled = false;
-    import("@dhis2/maps-gl").then(({ default: DHISMap }) => {
-      if (cancelled) {
-        return;
-      }
-
-      map = new DHISMap(containerRef.current, {
-        attributionControl: true,
-        scrollZoom: false,
-      });
-      mapRef.current = map;
-
-      const onReady = () => {
-        readyRef.current = true;
-        setMapReady(true);
-        map.addControl({ type: "zoom" });
-        map.addLayer(
-          map.createLayer({
-            type: "tileLayer",
-            url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-            attribution: "© OpenStreetMap contributors",
-          })
-        );
-      };
-      const selectSchool = (feature) => {
-        const id = feature?.properties?.id;
-        const school = id ? schoolByIdRef.current.get(id) : null;
-        if (school && selectedSchoolRef.current?.id !== school.id) {
-          onToggleSchoolRef.current(school);
+    import("@dhis2/maps-gl")
+      .then(({ default: DHISMap }) => {
+        if (cancelled) {
+          return;
         }
-      };
-      onClick = ({ point }) => {
-        const feature = map.getMapGL().queryRenderedFeatures(point, {
-          layers: [MAP_LAYER_ID, SELECTED_LAYER_ID],
-        })[0];
-        selectSchool(feature);
-      };
 
-      map.on("ready", onReady);
-      map.getMapGL().on("click", onClick);
-    }).catch((error) => {
-      if (!cancelled) {
-        console.error("Could not load DHIS2 map", error);
-      }
-    });
+        map = new DHISMap(containerRef.current, {
+          attributionControl: true,
+          scrollZoom: false,
+        });
+        mapRef.current = map;
+
+        const onReady = () => {
+          readyRef.current = true;
+          setMapReady(true);
+          map.addControl({ type: "zoom" });
+          map.addLayer(
+            map.createLayer({
+              type: "tileLayer",
+              url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+              attribution: "© OpenStreetMap contributors",
+            }),
+          );
+        };
+        const selectSchool = (feature) => {
+          const id = feature?.properties?.id;
+          const school = id ? schoolByIdRef.current.get(id) : null;
+          if (school && selectedSchoolRef.current?.id !== school.id) {
+            onToggleSchoolRef.current(school);
+          }
+        };
+        onClick = ({ point }) => {
+          const feature = map.getMapGL().queryRenderedFeatures(point, {
+            layers: [MAP_LAYER_ID, SELECTED_LAYER_ID],
+          })[0];
+          selectSchool(feature);
+        };
+
+        map.on("ready", onReady);
+        map.getMapGL().on("click", onClick);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("Could not load DHIS2 map", error);
+        }
+      });
 
     return () => {
       cancelled = true;
@@ -261,9 +254,7 @@ export function SchoolMap({ schools = [], selectedSchool, onToggleSchool }) {
     <div className={classes.mapContainer}>
       <div ref={containerRef} className={classes.mapCanvas} />
       {!mappedSchools.length && (
-        <div className={classes.mapNotice}>
-          No schools match the filters.
-        </div>
+        <div className={classes.mapNotice}>No schools match the filters.</div>
       )}
     </div>
   );
