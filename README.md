@@ -4,6 +4,25 @@ A DHIS2 app for school inspectors. Inspectors plan visits, fill in inspections a
 
 IN5320, team 11. The app runs on our DHIS2 instance, `research.im.dhis2.org/in5320g11`.
 
+## Functionality
+
+The app has four pages in the menu, and a button to plan an inspection.
+
+- **Inspection Overview**: today's visits, and the inspections that are upcoming, unfinished or completed. From here the inspector starts or continues an inspection, sees a school's earlier inspections, opens the report, and plans a follow-up.
+- **Inspection Form**: three tabs.
+  - *Inspection*: present/count, condition and a comment for each area (classrooms, toilets, water, and so on). Present and count are filled in from the last inspection.
+  - *Review*: this inspection next to the last one, with what changed.
+  - *Goals*: goals for the next inspection, set together with the head teacher.
+
+  A follow-up only checks the areas that had a goal.
+- **Visit Planner**: the schools in the district, as a list or on a map, with why each one should be inspected (follow-up due, routine due, unfinished, never inspected). Selecting a school shows its inspections and their reports.
+- **Analytics**: one school's results. For a routine inspection: essentials, condition over time, standards met, and the new goals. For a follow-up: which goals were reached.
+- **Schedule Inspection**: plans a routine inspection or a follow-up for a school, with a date and time.
+- **Inspection report**: the report the inspector goes through with the head teacher, before leaving the school. It has the answers, comments, goals and analytics, and the inspector records who received it. It can be printed.
+- **Christmas mode** (our surprise feature): a switch at the bottom of the menu. It turns on falling snow, a Christmas pattern behind the pages and warmer menu colours. The app remembers the choice in the browser, so it stays on next time.
+
+> TODO: check this list against the final app, and add anything missing.
+
 ## Our assumptions and main decisions
 ### Routine vs. Follow-up
 
@@ -29,25 +48,11 @@ How it works in the app:
 - **Deadline:** the Completed tab shows the time left. It turns red when the deadline is close, and grey once it has passed.
 - **Storage:** DHIS2 events have no type field. We keep a list of the follow-up inspections in the dataStore; anything not on the list is routine. See [inspectionTypes.md](school_inspection/src/api/inspections/types/inspectionTypes.md).
 
-## Functionality
+### The inspector's cluster
 
-The app has four pages in the menu, and a button to plan an inspection.
+The visit planner should show the schools in the inspector's cluster. Our instance's levels are National, Region, District and Schools, with no cluster level.
 
-- **Inspection Overview**: today's visits, and the inspections that are upcoming, unfinished or completed. From here the inspector starts or continues an inspection, sees a school's earlier inspections, opens the report, and plans a follow-up.
-- **Inspection Form**: three tabs.
-  - *Inspection*: present/count, condition and a comment for each area (classrooms, toilets, water, and so on). Present and count are filled in from the last inspection.
-  - *Review*: this inspection next to the last one, with what changed.
-  - *Goals*: goals for the next inspection, set together with the head teacher.
-
-  A follow-up only checks the areas that had a goal.
-- **Visit Planner**: the schools in the district, as a list or on a map, with why each one should be inspected (follow-up due, routine due, unfinished, never inspected). Selecting a school shows its inspections and their reports.
-- **Analytics**: one school's results. For a routine inspection: essentials, condition over time, standards met, and the new goals. For a follow-up: which goals were reached.
-- **Schedule Inspection**: plans a routine inspection or a follow-up for a school, with a date and time.
-- **Inspection report**: the report the inspector goes through with the head teacher, before leaving the school. It has the answers, comments, goals and analytics, and the inspector records who received it. It can be printed.
-- **Christmas mode** (our surprise feature): a switch at the bottom of the menu. It turns on falling snow, a Christmas pattern behind the pages and warmer menu colours. The app remembers the choice in the browser, so it stays on next time.
-
-> TODO: check this list against the final app, and add anything missing.
-
+**Our decision: the district (Banjul, 35 schools) is the inspector's cluster.**
 ## How we meet the requirements
 
 From the [project case](https://www.uio.no/studier/emner/matnat/ifi/IN5320/h26/project/case/index.html). We chose the additional requirements **School visit planner** and **School inspection analytics**. They go well together: the planner decides which school to visit next, and the analytics and report show what the visit found.
@@ -66,7 +71,7 @@ From the [project case](https://www.uio.no/studier/emner/matnat/ifi/IN5320/h26/p
 
 | Minimum requirement | How the app does it |
 | --- | --- |
-| Show the schools in the inspector's cluster, based on parameters we can justify | Our instance has no cluster level, so the district (Banjul) is the cluster. Each school shows why it needs a visit: an unfinished inspection, a follow-up due, never inspected, or time since the last inspection. A filter shows only the schools with the inspection program. |
+| Show the schools in the inspector's cluster, based on parameters we can justify | The district (Banjul) is the cluster, see [The inspector's cluster](#the-inspectors-cluster). Each school shows why it needs a visit: an unfinished inspection, a follow-up due, never inspected, or time since the last inspection. A filter shows only the schools with the inspection program. |
 | An inspection plan with the school's location, date/time and type | The Schedule Inspection window: school, its location, date, time, and Routine or Follow-up. Follow-up is only offered when there are goals to check, and has a six-month deadline. |
 | Schools on a map or a landing page | The Visit Planner has a List and a Map tab. The map uses `@dhis2/maps-gl`. |
 | Selecting a school shows data from its previous inspection | Selecting a school, in the list or by clicking its pin, shows its inspections. View opens the full report of an inspection. The schedule window also shows the school's last inspection and its goals. |
