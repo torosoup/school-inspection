@@ -3,6 +3,7 @@ import { Button, Checkbox, NoticeBox, Pagination } from "@dhis2/ui";
 import { ConfirmationModal } from "../../../components/ConfirmationModal";
 import { Table } from "../../../components/Table";
 import { InspectionListToolbar } from "./InspectionListToolbar";
+import { DeleteInspectionsModal } from "./DeleteInspectionsModal";
 import { whenText } from "../../../utils/dates";
 import sharedClasses from "../../../components/Shared.module.css";
 import classes from "./InspectionList.module.css";
@@ -133,11 +134,6 @@ export function InspectionList({
     });
   }
 
-  const deleteTitle =
-    selectedIds.length === 1
-      ? "Permanently delete 1 inspection?"
-      : `Permanently delete ${selectedIds.length} inspections?`;
-
   const clearTitle =
     selectedIds.length === 1
       ? "Clear answers for 1 inspection?"
@@ -172,16 +168,8 @@ export function InspectionList({
         />
       </div>
       {isDeleteModalOpen && (
-        <ConfirmationModal
-          title={deleteTitle}
-          message={
-            <NoticeBox warning title="This can't be undone">
-              The inspection and all its answers are removed from DHIS2 for everyone. To keep it,
-              choose Keep inspection.
-            </NoticeBox>
-          }
-          confirmLabel="Delete permanently"
-          cancelLabel="Keep inspection"
+        <DeleteInspectionsModal
+          count={selectedIds.length}
           onConfirm={handleConfirmDelete}
           onCancel={() => setIsDeleteModalOpen(false)}
         />
