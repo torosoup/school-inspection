@@ -102,10 +102,10 @@ Steps 1–3 were their own PRs. Steps 4–7 go in one PR, with one commit per it
   - [x] Rename the Analytics page's two card groups, so they don't clash with `InspectionResults`: `ResultCards` → `RoutineAnalytics` (a routine inspection) and `FollowUpResults` → `FollowUpAnalytics` (a follow-up). The CSS file they share, `ResultCards.module.css`, becomes `AnalyticsCards.module.css`. The single cards (`Essential`, `OverTimeChart`, …) keep their names.
   - [x] Visit Planner shows statuses as a DHIS2 icon + text, like the rest of the app, instead of coloured text.
   - [x] Inside `pages/inspectionOverview/`: one small component for the red warning icon + "date (time ago)", which `CompletedTab` and `UnfinishedTab` both build today.
-- [ ] **6. Split `InspectionForm.jsx`** (570 lines, to about 330), one commit each, tested in the browser. The form works the same afterwards:
+- [x] **6. Split `InspectionForm.jsx`** (570 lines, now 456), one commit each, tested in the browser. The form works the same afterwards:
   - [x] Move the plain helper functions out of the file. The checks (`hasEmptyField`, `isInvalid`, `countEmptyFields`, `hasWrongValues`) go to `validation.js`, next to `isValidCount`. `combineGoals` and `followUpGoalBase` go to a new `goals.js`. `validation.js`, `goals.js` and `getDifference.js` live next to `InspectionForm.jsx`, since they are not components.
   - [x] Move the Goals tab's state (`goals`, `goalAreaIds`, `missingGoalClicks`, `missingGoalAreaIds`) and its functions (`updateGoal`, `toggleGoal`, `resetGoals`, `shownGoals`, `goalsToSave`) into a custom hook, `useGoalsForm`, in its own file. About −100 lines.
-  - [ ] Move the lines that find the previous inspection, the start values and the last known answers into one function in `api/inspections/helpers.js`, next to `latestCompleted` and `latestRoutine`. About −15 lines.
+  - ~~Move the lines that find the previous inspection, the start values and the last known answers into one function in `api/inspections/helpers.js`.~~ Dropped: the start values use `presenceValues` from `inspectionRules/`, which `api/` shouldn't depend on, so they must stay in the form. Moving the rest would save about 8 lines in the form but add about 20 in `helpers.js`.
 - [ ] **7. `src/README.md`.** A short description of the structure and the import rules, like `api/README.md`.
 
 After each step: `yarn build` passes, and every page opens and works as before.
