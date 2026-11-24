@@ -1,13 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  Button,
-  ButtonStrip,
-  colors,
-  IconCheckmark16,
-  IconCross16,
-  Input,
-  NoticeBox,
-} from "@dhis2/ui";
+import { Button, colors, IconCheckmark16, IconCross16, Input, NoticeBox } from "@dhis2/ui";
 import { Filter } from "../../../components/Filter";
 import { Table } from "../../../components/Table";
 import { Toolbar } from "../../../components/Toolbar";
@@ -215,17 +207,15 @@ export function InspectionTab({
       </div>
 
       <div className={classes.footer}>
-        <ButtonStrip>
-          <Button destructive secondary onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button disabled={hasWrongValues || saving} onClick={onSave}>
-            {saving ? "Saving..." : "Save"}
-          </Button>
-          <Button primary onClick={onReview}>
-            Review
-          </Button>
-        </ButtonStrip>
+        <Button destructive secondary onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button disabled={hasWrongValues || saving} onClick={onSave}>
+          {saving ? "Saving..." : "Save"}
+        </Button>
+        <Button primary onClick={onReview}>
+          Review
+        </Button>
       </div>
       {hasWrongValues && <p className={classes.hint}>Fix the fields marked in red to continue.</p>}
       {!hasWrongValues && emptyFields > 0 && (

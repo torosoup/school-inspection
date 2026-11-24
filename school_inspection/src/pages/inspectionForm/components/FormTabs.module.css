@@ -57,10 +57,18 @@
   scroll-margin-top: 16px;
 }
 
+/* White, so the transparent secondary buttons don't show the page background through */
 .footer {
   display: flex;
-  justify-content: center;
-  margin-top: 24px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 1px solid #d5dce2;
+  border-radius: 4px;
 }
 
 .hint {
@@ -115,24 +123,6 @@
 
 .textButton:hover {
   color: #0d47a1;
-}
-
-.goalsFooter {
-  justify-content: flex-start;
-}
-
-.goalsActions {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-@media (max-width: 700px) {
-  .goalsActions {
-    flex-wrap: wrap;
-  }
 }
 
 .differenceIcon {

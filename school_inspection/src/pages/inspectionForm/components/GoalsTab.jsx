@@ -205,18 +205,16 @@ export function GoalsTab({
         )}
       </div>
 
-      <div className={`${classes.footer} ${classes.goalsFooter}`}>
-        <div className={classes.goalsActions}>
-          <Button secondary onClick={onBack}>
-            Back to Review
-          </Button>
-          <Button disabled={hasWrongGoals || saving} onClick={onSave}>
-            {saving ? "Saving..." : "Save"}
-          </Button>
-          <Button primary disabled={saving} onClick={onFinish}>
-            Finish inspection
-          </Button>
-        </div>
+      <div className={classes.footer}>
+        <Button secondary onClick={onBack}>
+          Back to Review
+        </Button>
+        <Button disabled={hasWrongGoals || saving} onClick={onSave}>
+          {saving ? "Saving..." : "Save"}
+        </Button>
+        <Button primary disabled={saving} onClick={onFinish}>
+          Finish inspection
+        </Button>
       </div>
       {hasWrongGoals && <p className={classes.hint}>Fix the goals marked in red to continue.</p>}
       {!hasWrongGoals && emptyGoalFields > 0 && (
