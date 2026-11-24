@@ -10,10 +10,12 @@ import { SchoolMap } from "./SchoolMap";
 
 const REASON_OPTIONS = [
   { label: "All", value: "all" },
-  ...["Follow-up due", "Unfinished", "No previous inspection", "Routine due"].map((reason) => ({
-    label: reason,
-    value: reason,
-  })),
+  ...["Follow-up due", "Unfinished", "No previous inspection", "Routine due", "Up to date"].map(
+    (reason) => ({
+      label: reason,
+      value: reason,
+    }),
+  ),
 ];
 
 // Venstre kolonne: liste/kart over skoler med Select/Deselect

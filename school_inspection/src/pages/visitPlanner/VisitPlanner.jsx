@@ -2,25 +2,28 @@ import React, { useState } from "react";
 import classes from "./VisitPlanner.module.css";
 import { SchoolsPanel } from "./components/SchoolsPanel";
 import { InspectionsPanel } from "./components/InspectionsPanel";
-import { DISTRICT, FOLLOW_UP_MONTHS } from "../../api/constants";
+import { DISTRICT } from "../../api/constants";
 import { useSchools } from "../../api/schools";
 import { useInspections } from "../../api/inspections/inspections";
+import { useGoals } from "../../api/inspections/goals";
 import { inspectionsForSchool, latestCompleted } from "../../api/inspections/helpers";
-import { addMonths, formatTime, today, useNow } from "../../utils/dates";
+import { followUpDeadline, hasGoalsToCheck } from "../../inspectionRules/followUp";
+import { formatTime, today, useNow } from "../../utils/dates";
 
-// Why the school should be inspected.
-// latest = newest completed inspection, hasUnfinished = one was started but not completed
-function reasonFor(latest, hasUnfinished) {
+// Why the school should be inspected, with the same follow-up rule as the rest of the app.
+// latest = newest completed inspection, goals = the goals it set (or null),
+// hasUnfinished = one was started but not completed
+function reasonFor(latest, goals, hasUnfinished) {
   if (hasUnfinished) {
     return "Unfinished";
   }
   if (!latest) {
     return "No previous inspection";
   }
-
-  // Inspected within the last 6 months -> follow-up is due
-  if (today() <= addMonths(latest.date, FOLLOW_UP_MONTHS)) {
-    return "Follow-up due";
+  // Within six months of the last inspection: a follow-up if it set goals to check,
+  // otherwise the school is up to date
+  if (today() <= followUpDeadline(latest)) {
+    return hasGoalsToCheck(latest, goals) ? "Follow-up due" : "Up to date";
   }
   return "Routine due";
 }
@@ -30,15 +33,17 @@ export function VisitPlanner() {
   const [selectedSchool, setSelectedSchool] = useState(null);
   const schools = useSchools();
   const inspections = useInspections();
+  const goals = useGoals();
 
   const schoolRows = schools.schools.map((school) => {
     const forSchool = inspectionsForSchool(inspections.inspections, school.id);
     const latest = latestCompleted(forSchool, school.id);
+    const latestGoals = latest ? goals.getGoals(latest.id) : null;
     const hasUnfinished = forSchool.some((i) => i.status === "ACTIVE");
     return {
       ...school,
       lastInspection: latest?.date ?? "",
-      reason: reasonFor(latest, hasUnfinished),
+      reason: reasonFor(latest, latestGoals, hasUnfinished),
     };
   });
 
@@ -62,8 +67,8 @@ export function VisitPlanner() {
       <div className={classes.columns}>
         <SchoolsPanel
           schools={schoolRows}
-          loading={schools.loading || inspections.loading}
-          error={schools.error || inspections.error}
+          loading={schools.loading || inspections.loading || goals.loading}
+          error={schools.error || inspections.error || goals.error}
           selectedSchool={selectedSchool}
           onToggleSchool={toggleSchool}
         />

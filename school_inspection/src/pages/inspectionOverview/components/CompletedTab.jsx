@@ -1,13 +1,15 @@
 import React, { useState } from "react";
 import { Button, colors, IconCheckmark24, IconCross24, NoticeBox, Tag } from "@dhis2/ui";
-import { FOLLOW_UP_MONTHS, INSPECTION_STATUS } from "../../../api/constants";
-import { goalAsksForChange } from "../../../inspectionRules/standards";
-import { AREAS } from "../../../inspectionRules/areas";
+import {
+  followUpDeadline,
+  hasGoalsToCheck,
+  findPlannedFollowUp,
+} from "../../../inspectionRules/followUp";
 import { InspectionList } from "./InspectionList";
 import { HistoryModal } from "./HistoryModal";
 import { DateAgo } from "./DateAgo";
 import { ScheduleInspectionModal } from "../../../components/scheduleInspection/ScheduleInspectionModal";
-import { addMonths, daysFromToday, longDate, niceDate } from "../../../utils/dates";
+import { daysFromToday, longDate, niceDate } from "../../../utils/dates";
 import listClasses from "./InspectionList.module.css";
 import classes from "./UpcomingTab.module.css";
 
@@ -41,28 +43,17 @@ export function CompletedTab({
     return rows.filter((row) => row.inspection.schoolId === schoolId);
   }
 
-  // Goals that ask for a change are the reason for a follow-up. The Goals tab starts as a copy
-  // of the answers, so goals that only keep things as they were don't count.
+  // The follow-up rules are in inspectionRules/followUp.js
   function hasGoalsToReach(row) {
-    const goals = getGoals(row.id);
-    return (
-      goals !== null && AREAS.some((area) => goalAsksForChange(area, row.inspection.values, goals))
-    );
+    return hasGoalsToCheck(row.inspection, getGoals(row.id));
   }
 
-  // A follow-up visit for the same school, planned or started after this inspection
   function hasFollowUpPlanned(row) {
-    return inspections.some(
-      (i) =>
-        i.schoolId === row.inspection.schoolId &&
-        i.type === "FOLLOW_UP" &&
-        i.status !== INSPECTION_STATUS.COMPLETED &&
-        i.date > row.date,
-    );
+    return Boolean(findPlannedFollowUp(inspections, row.inspection));
   }
 
   function deadline(row) {
-    return addMonths(row.date, FOLLOW_UP_MONTHS);
+    return followUpDeadline(row.inspection);
   }
 
   // Days left to plan a needed follow-up, or null when none is needed.

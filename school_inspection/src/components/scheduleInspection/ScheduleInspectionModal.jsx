@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Modal, ModalTitle, ModalContent, ModalActions, Button } from "@dhis2/ui";
-import { goalAsksForChange } from "../../inspectionRules/standards";
-import { FOLLOW_UP_MONTHS, INSPECTION_STATUS } from "../../api/constants";
+import { areasWithGoals } from "../../inspectionRules/standards";
+import { findPlannedFollowUp, followUpDeadline } from "../../inspectionRules/followUp";
 import { useGoals } from "../../api/inspections/goals";
 import { useInspections } from "../../api/inspections/inspections";
 import { latestCompleted } from "../../api/inspections/helpers";
 import { useSchools } from "../../api/schools";
 import { usePlanInspection } from "../../api/inspections/planInspection";
-import { AREAS } from "../../inspectionRules/areas";
-import { addMonths, longDate, today } from "../../utils/dates";
+import { longDate, today } from "../../utils/dates";
 import { PlannedModal } from "./components/PlannedModal";
 import { FailedModal } from "./components/FailedModal";
 import { FollowUpSummary } from "./components/FollowUpSummary";
@@ -50,20 +49,12 @@ export function ScheduleInspectionModal({ open, onClose, followUp }) {
   // The chosen school's last completed inspection, and how many of its goals ask for a change
   const lastInspection = schoolId ? latestCompleted(inspections, schoolId) : undefined;
   const lastGoals = lastInspection ? getGoals(lastInspection.id) : null;
-  const goalCount = lastGoals
-    ? AREAS.filter((area) => goalAsksForChange(area, lastInspection.values, lastGoals)).length
-    : 0;
-  // A follow-up planned or started after the last inspection, the same rule as in the Completed tab
+  const goalCount = lastInspection ? areasWithGoals(lastInspection.values, lastGoals).length : 0;
+  // The follow-up rules are in inspectionRules/followUp.js
   const plannedFollowUp = lastInspection
-    ? inspections.find(
-        (i) =>
-          i.schoolId === schoolId &&
-          i.type === "FOLLOW_UP" &&
-          i.status !== INSPECTION_STATUS.COMPLETED &&
-          i.date > lastInspection.date,
-      )
+    ? findPlannedFollowUp(inspections, lastInspection)
     : undefined;
-  const followUpDeadline = lastInspection ? addMonths(lastInspection.date, FOLLOW_UP_MONTHS) : null;
+  const lastDeadline = lastInspection ? followUpDeadline(lastInspection) : null;
 
   // Why Follow-up can't be chosen in the general planner, or "" when it can
   function followUpReason() {
@@ -89,7 +80,7 @@ export function ScheduleInspectionModal({ open, onClose, followUp }) {
   // Follow-up goes back to Routine when it can't be chosen, like after changing to another school
   const type = isFollowUp || (inspectionType === "FOLLOW_UP" && !reason) ? "FOLLOW_UP" : "ROUTINE";
   // The latest date for a follow-up: six months after the last inspection
-  const deadline = isFollowUp ? followUp.deadline : followUpDeadline;
+  const deadline = isFollowUp ? followUp.deadline : lastDeadline;
 
   // DHIS2 only accepts inspections for schools with the program (rule E1029)
   const schoolsInProgram = schools.filter((schoolOption) => schoolOption.inProgram);
