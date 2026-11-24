@@ -4,7 +4,6 @@ Deadline: 25 November 23:59. No git changes after that.
 
 ## To decide (recommendation in brackets)
 
-- Autosave on tab change + remove Save on Review (do both: with autosave, Review never has unsaved changes)
 - Warning modal when leaving the form with unsaved changes, from the menu or closing the browser (only if small; today only Cancel warns)
 - Collapsible side menu (test at tablet width 768–1024 px first, only build it if the menu takes too much space)
 - Accessibility (skip; not in the requirements)
@@ -19,6 +18,8 @@ Deadline: 25 November 23:59. No git changes after that.
 
 ## README.md (do last, so it matches the final app)
 
+Keep it short: answer the hand-in questions, and link to the folder READMEs for details (api/ and pages/visitPlanner/ have one).
+
 - Functionality: check the list against the final app
 - Paper workflow: how the form follows the paper workflow, and which words we use instead of DHIS2 terms
 - Analytics: say where we use dummy data (the map coordinates, anything else?)
@@ -27,6 +28,7 @@ Deadline: 25 November 23:59. No git changes after that.
 - Missing functionality and known issues: compare with the checklists (src/plans/checklist.md). Required by the hand-in
 - Running the app: instance URL only, no username or password (the technical guide says not to put credentials in docs)
 - How to import the demo data from the JSON file
+- Optional: a README for pages/inspectionForm/ (autosave on tab change, validation, the short follow-up form)
 
 ## My original notes
 
