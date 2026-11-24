@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { NoticeBox, SegmentedControl } from "@dhis2/ui";
 import { areaText, goalAsksForChange, goalReached } from "../../inspectionRules/standards";
-import { DE, DISTRICT, INSPECTION_TYPE_LABELS, isValidCondition } from "../../api/constants";
+import { DE, DISTRICT, INSPECTION_TYPE_LABELS } from "../../api/constants";
 import { useComments } from "../../api/inspections/comments";
 import { useGoals } from "../../api/inspections/goals";
 import { useSaveInspection } from "../../api/inspections/changeInspections";
@@ -11,7 +11,6 @@ import { useSchools } from "../../api/schools";
 import {
   AREAS,
   areaFields,
-  isPresent,
   presenceValues,
   valuesForAreas,
   valuesToSave,
@@ -21,7 +20,8 @@ import { InspectionTab } from "./components/InspectionTab";
 import { ReviewTab } from "./components/ReviewTab";
 import { FinishedModal } from "./components/FinishedModal";
 import { ConfirmationModal } from "../../components/ConfirmationModal";
-import { conditionCountError, isValidCount } from "./components/validation";
+import { countEmptyFields, hasEmptyField, hasWrongValues, isInvalid } from "./validation";
+import { combineGoals, followUpGoalBase } from "./goals";
 import { niceDate } from "../../utils/dates";
 import classes from "./InspectionForm.module.css";
 
@@ -129,72 +129,10 @@ const STARTING_COUNTS = {
   [DE.toilets]: 0,
 };
 
-// True if a present area still has no condition or clean count.
-// An empty field isn't marked red, but it must be filled in before Review and Finish.
-function hasEmptyField(area, values) {
-  const field = area.condition ?? area.cleanCount;
-  if (!field || !isPresent(area, values)) {
-    return false;
-  }
-  return values[field] === undefined || values[field] === "";
-}
-
 // True if two sets of answers are the same. Compared as text, since a count typed in the form
 // can be "4" while DHIS2 gives 4, and an empty field counts as no answer.
 function sameValues(a, b) {
   return Object.values(DE).every((id) => String(a[id] ?? "") === String(b[id] ?? ""));
-}
-
-// The goals as they are shown and saved. A goal whose switch is off is the same as now,
-// so it always follows the latest answers. A goal whose switch is on keeps the inspector's own values.
-function combineGoals(values, ownGoals, goalAreaIds) {
-  const result = { ...values };
-  AREAS.forEach((area) => {
-    if (goalAreaIds.includes(area.id)) {
-      areaFields(area).forEach((field) => {
-        result[field] = ownGoals[field];
-      });
-    }
-  });
-  return result;
-}
-
-// What a follow-up's goals start from and are compared with: this follow-up's answers for
-// the areas it checked, and the last known answers for the areas it didn't cover
-function followUpGoalBase(values, lastKnownValues, checkedAreas) {
-  const result = { ...lastKnownValues };
-  checkedAreas.forEach((area) => {
-    areaFields(area).forEach((field) => {
-      result[field] = values[field];
-    });
-  });
-  return result;
-}
-
-// How many fields of these areas are still empty
-function countEmptyFields(values, areas) {
-  return areas.filter((area) => hasEmptyField(area, values)).length;
-}
-
-// True if a field of these areas has a wrong value (marked red), not only an empty one
-function hasWrongValues(values, areas) {
-  return areas.some((area) => isInvalid(area, values) && !hasEmptyField(area, values));
-}
-
-// values is the inspection's values or the goals, since both have the shape { [data element id]: value }
-function isInvalid(area, values) {
-  if (area.count && !isValidCount(values[area.count])) {
-    return true;
-  }
-  // A present area must have a condition
-  if (area.condition && isPresent(area, values) && !isValidCondition(values[area.condition])) {
-    return true;
-  }
-  return Boolean(
-    area.cleanCount &&
-    isPresent(area, values) &&
-    conditionCountError(values[area.cleanCount], values[area.count]),
-  );
 }
 
 function InspectionFormContent({

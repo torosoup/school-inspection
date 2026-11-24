@@ -4,7 +4,7 @@ import { Table } from "../../../components/Table";
 import { AREAS } from "../../../inspectionRules/areas";
 import { ConditionInput, PresenceInput } from "./AreaInputs";
 import { conditionText, presenceText } from "../../../inspectionRules/conditionText";
-import { fieldsLeftText } from "./validation";
+import { fieldsLeftText } from "../validation";
 import { longDate } from "../../../utils/dates";
 import classes from "./FormTabs.module.css";
 

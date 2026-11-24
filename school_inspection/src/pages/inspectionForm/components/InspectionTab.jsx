@@ -14,7 +14,7 @@ import { Toolbar } from "../../../components/Toolbar";
 import { longDate, niceDate } from "../../../utils/dates";
 import { hasData } from "../../../inspectionRules/areas";
 import { ConditionInput, PresenceInput } from "./AreaInputs";
-import { fieldsLeftText } from "./validation";
+import { fieldsLeftText } from "../validation";
 import classes from "./FormTabs.module.css";
 
 const AREA_TYPES = ["All", "Facilities", "Safety", "Learning"];

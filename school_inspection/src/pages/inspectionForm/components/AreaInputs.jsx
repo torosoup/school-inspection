@@ -9,7 +9,7 @@ import {
   isValidCount,
   MAX_COUNT,
   MISSING_CLEAN_ERROR,
-} from "./validation";
+} from "../validation";
 
 // The inputs for one area, used by both the Inspection tab and the Goals tab.
 // onChange gets the data element ID and the new value.
