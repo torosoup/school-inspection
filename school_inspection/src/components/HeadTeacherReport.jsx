@@ -27,7 +27,7 @@ import { Table } from "./Table";
 import { AREAS } from "../inspectionRules/areas";
 import { conditionText, presenceText } from "../inspectionRules/conditionText";
 import { longDate, today } from "../utils/dates";
-import { ResultCards } from "../pages/analytics/components/ResultCards";
+import { RoutineAnalytics } from "../pages/analytics/components/RoutineAnalytics";
 import classes from "./HeadTeacherReport.module.css";
 
 // The report the inspector goes through with the head teacher: the answers, comments and goals of one inspection,
@@ -203,7 +203,7 @@ export function HeadTeacherReport({ inspection, schoolName, onClose }) {
         <Table columns={columns} rows={AREAS} rowKey={(area) => area.id} />
         <h3 className={classes.sectionTitle}>Results</h3>
         {/* One chart per item, on screen and on paper, the same as the PDF */}
-        <ResultCards
+        <RoutineAnalytics
           inspections={inspections}
           inspection={inspection}
           getGoals={getGoals}

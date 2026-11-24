@@ -6,13 +6,13 @@ import { OverTimeCard } from "./overTime/OverTimeChart";
 import { ThresholdCard } from "./threshold/ThresholdChart";
 import { GoalsReachedCard } from "./summary/GoalsReachedCard";
 import { NewGoalsCard } from "./summary/NewGoalsCard";
-import classes from "./ResultCards.module.css";
+import classes from "./AnalyticsCards.module.css";
 
 // The analytics when the school's latest inspection is a follow-up (prototype P1):
 // first the follow-up (its goals and the new goals), then the last routine inspection,
 // which is the latest full picture of the school.
 // inspection is the follow-up, previous the inspection whose goals it checked, checkedCount how many.
-export function FollowUpResults({
+export function FollowUpAnalytics({
   inspections,
   inspection,
   previous,

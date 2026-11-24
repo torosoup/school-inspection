@@ -2,8 +2,8 @@ import React from "react";
 import { useState } from "react";
 import classes from "./Analytics.module.css";
 import { DropdownButton, Button, FlyoutMenu, MenuItem, Checkbox, NoticeBox } from "@dhis2/ui";
-import { ResultCards } from "./components/ResultCards";
-import { FollowUpResults } from "./components/FollowUpResults";
+import { RoutineAnalytics } from "./components/RoutineAnalytics";
+import { FollowUpAnalytics } from "./components/FollowUpAnalytics";
 import { HeadTeacherReport } from "../../components/HeadTeacherReport";
 import { areasWithGoals } from "../../inspectionRules/standards";
 import { DISTRICT } from "../../api/constants";
@@ -148,7 +148,7 @@ export function Analytics() {
         <>
           <div className={classes.reportBanner}>{renderReportBanner()}</div>
           {checkedAreas.length > 0 ? (
-            <FollowUpResults
+            <FollowUpAnalytics
               inspections={inspections}
               inspection={lastInspection}
               previous={previous}
@@ -157,7 +157,7 @@ export function Analytics() {
               getGoals={getGoals}
             />
           ) : (
-            <ResultCards
+            <RoutineAnalytics
               inspections={inspections}
               inspection={lastInspection}
               getGoals={getGoals}
