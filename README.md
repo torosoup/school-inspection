@@ -44,6 +44,7 @@ The app has four pages in the menu, and a button to plan an inspection.
 - **Analytics**: one school's results. For a routine inspection: essentials, condition over time, standards met, and the new goals. For a follow-up: which goals were reached.
 - **Schedule Inspection**: plans a routine inspection or a follow-up for a school, with a date and time.
 - **Inspection report**: the report the inspector goes through with the head teacher, before leaving the school. It has the answers, comments, goals and analytics, and the inspector records who received it. It can be printed.
+- **Christmas mode** (our surprise feature): a switch at the bottom of the menu. It turns on falling snow, a Christmas pattern behind the pages and warmer menu colours. The app remembers the choice in the browser, so it stays on next time.
 
 > TODO: check this list against the final app, and add anything missing.
 
