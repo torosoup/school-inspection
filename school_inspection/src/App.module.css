@@ -154,7 +154,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url("./imgs/christmas-content-bg-2.jpeg") top center / 100% auto repeat-y;
+  background: url("./assets/christmas-background.jpeg") top center / 100% auto repeat-y;
   opacity: 0.15;
   pointer-events: none;
 }
