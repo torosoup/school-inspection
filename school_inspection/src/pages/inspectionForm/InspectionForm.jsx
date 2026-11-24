@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { NoticeBox, SegmentedControl } from "@dhis2/ui";
 import { areaText, goalAsksForChange, goalReached } from "../../inspectionRules/standards";
 import { DE, DISTRICT, INSPECTION_TYPE_LABELS } from "../../api/constants";
@@ -29,7 +29,7 @@ import classes from "./InspectionForm.module.css";
 // Loads the data the form needs, then shows the form.
 // The form's state is made in InspectionFormContent, because useState only uses its
 // starting value on the first render, so the data must be loaded before that.
-export function InspectionForm({ inspection, onCancel, onFinish, onOpenReport }) {
+export function InspectionForm({ inspection, onCancel, onFinish, onOpenReport, onUnsavedChange }) {
   const {
     inspections,
     loading: inspectionsLoading,
@@ -119,6 +119,7 @@ export function InspectionForm({ inspection, onCancel, onFinish, onOpenReport })
       onCancel={onCancel}
       onFinish={onFinish}
       onOpenReport={onOpenReport}
+      onUnsavedChange={onUnsavedChange}
     />
   );
 }
@@ -153,6 +154,7 @@ function InspectionFormContent({
   onCancel,
   onFinish,
   onOpenReport,
+  onUnsavedChange,
 }) {
   // How a new inspection starts: present and count as last time, everything else empty
   function startValues() {
@@ -185,6 +187,23 @@ function InspectionFormContent({
   // The areas that were empty at that click. Only these are marked red, so an area
   // that becomes empty later (like a newly ticked one) isn't red until the next click.
   const [missingAreaIds, setMissingAreaIds] = useState([]);
+
+  // Lets the menu warn before leaving, and the browser warn before closing the tab
+  useEffect(() => {
+    if (!hasUnsavedChanges) {
+      return undefined;
+    }
+    function warnBeforeClosing(event) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+    onUnsavedChange(true);
+    window.addEventListener("beforeunload", warnBeforeClosing);
+    return () => {
+      onUnsavedChange(false);
+      window.removeEventListener("beforeunload", warnBeforeClosing);
+    };
+  }, [hasUnsavedChanges, onUnsavedChange]);
 
   // What the goals start from and are compared with: this inspection's answers.
   // A follow-up's Goals tab also has the areas it didn't cover, with their last known answers.
@@ -226,12 +245,17 @@ function InspectionFormContent({
 
   // Review and Goals need every field filled in. Otherwise the form stays on the Inspection tab
   // and shows what's missing.
+  // Changes are saved as a draft on every tab change, except wrong goals, like the Save button.
+  // The save runs in the background, so the tab switches at once.
   function openTab(tab) {
     if (tab !== "inspection" && hasInvalidAreas) {
       setMissingClicks((count) => count + 1);
       setMissingAreaIds(emptyAreaIds(values, inspectedAreas));
       setActiveTab("inspection");
       return;
+    }
+    if (hasUnsavedChanges && !goalsForm.hasWrong) {
+      handleSave();
     }
     if (tab === "goals") {
       goalsForm.start();
@@ -309,7 +333,7 @@ function InspectionFormContent({
       <p className={classes.subtitle}>
         <strong>School:</strong> {school?.name} | <strong>District:</strong> {DISTRICT.name}
         {" | "}
-        {hasUnsavedChanges ? "Unsaved changes" : "All current changes saved"}
+        {saving ? "Saving..." : hasUnsavedChanges ? "Unsaved changes" : "All current changes saved"}
       </p>
 
       <div className={classes.tabs}>
@@ -374,9 +398,7 @@ function InspectionFormContent({
           previousValues={previousValues}
           comments={comments}
           previousComments={previousComments}
-          saving={saving}
           onBack={() => openTab("inspection")}
-          onSave={handleSave}
           onSetGoals={() => openTab("goals")}
         />
       )}
@@ -415,6 +437,7 @@ function InspectionFormContent({
           title="Discard changes?"
           message="Your changes to this inspection will be lost."
           confirmLabel="Discard"
+          cancelLabel="Keep editing"
           onConfirm={onCancel}
           onCancel={() => setIsCancelModalOpen(false)}
         />

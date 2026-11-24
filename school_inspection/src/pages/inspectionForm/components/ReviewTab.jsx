@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, ButtonStrip } from "@dhis2/ui";
+import { Button } from "@dhis2/ui";
 import { Table } from "../../../components/Table";
 import { conditionText, presenceText } from "../../../inspectionRules/conditionText";
 import { getDifference } from "../getDifference";
@@ -20,9 +20,7 @@ export function ReviewTab({
   previousValues,
   comments,
   previousComments,
-  saving,
   onBack,
-  onSave,
   onSetGoals,
 }) {
   // The previous inspection's cells are light grey (DHIS2's grey200), to set the older data apart
@@ -124,15 +122,12 @@ export function ReviewTab({
       </div>
 
       <div className={classes.footer}>
-        <ButtonStrip>
-          <Button secondary onClick={onBack}>
-            Back
-          </Button>
-          <Button primary disabled={saving} onClick={onSave}>
-            {saving ? "Saving..." : "Save"}
-          </Button>
-          <Button onClick={onSetGoals}>Set Goals for next inspection</Button>
-        </ButtonStrip>
+        <Button secondary onClick={onBack}>
+          Back
+        </Button>
+        <Button primary onClick={onSetGoals}>
+          Set Goals for next inspection
+        </Button>
       </div>
     </>
   );
