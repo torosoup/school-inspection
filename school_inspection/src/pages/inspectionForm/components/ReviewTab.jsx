@@ -20,9 +20,7 @@ export function ReviewTab({
   previousValues,
   comments,
   previousComments,
-  saving,
   onBack,
-  onSave,
   onSetGoals,
 }) {
   // The previous inspection's cells are light grey (DHIS2's grey200), to set the older data apart
@@ -127,9 +125,6 @@ export function ReviewTab({
         <ButtonStrip>
           <Button secondary onClick={onBack}>
             Back
-          </Button>
-          <Button primary disabled={saving} onClick={onSave}>
-            {saving ? "Saving..." : "Save"}
           </Button>
           <Button onClick={onSetGoals}>Set Goals for next inspection</Button>
         </ButtonStrip>

@@ -226,12 +226,17 @@ function InspectionFormContent({
 
   // Review and Goals need every field filled in. Otherwise the form stays on the Inspection tab
   // and shows what's missing.
+  // Changes are saved as a draft on every tab change, except wrong goals, like the Save button.
+  // The save runs in the background, so the tab switches at once.
   function openTab(tab) {
     if (tab !== "inspection" && hasInvalidAreas) {
       setMissingClicks((count) => count + 1);
       setMissingAreaIds(emptyAreaIds(values, inspectedAreas));
       setActiveTab("inspection");
       return;
+    }
+    if (hasUnsavedChanges && !goalsForm.hasWrong) {
+      handleSave();
     }
     if (tab === "goals") {
       goalsForm.start();
@@ -309,7 +314,7 @@ function InspectionFormContent({
       <p className={classes.subtitle}>
         <strong>School:</strong> {school?.name} | <strong>District:</strong> {DISTRICT.name}
         {" | "}
-        {hasUnsavedChanges ? "Unsaved changes" : "All current changes saved"}
+        {saving ? "Saving..." : hasUnsavedChanges ? "Unsaved changes" : "All current changes saved"}
       </p>
 
       <div className={classes.tabs}>
@@ -374,9 +379,7 @@ function InspectionFormContent({
           previousValues={previousValues}
           comments={comments}
           previousComments={previousComments}
-          saving={saving}
           onBack={() => openTab("inspection")}
-          onSave={handleSave}
           onSetGoals={() => openTab("goals")}
         />
       )}
