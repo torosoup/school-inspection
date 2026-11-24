@@ -12,3 +12,5 @@
 - boxes/pills on essential card?
 - collpasable sidemenu!!!
 - README.md!!!!!!!!
+- routine-due??? what does it mean in practis?
+- cluster/district final desicion!!!
