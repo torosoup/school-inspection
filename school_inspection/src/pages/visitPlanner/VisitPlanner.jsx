@@ -7,7 +7,7 @@ import { useSchools } from "../../api/schools";
 import { useInspections } from "../../api/inspections/inspections";
 import { useGoals } from "../../api/inspections/goals";
 import { inspectionsForSchool, latestCompleted } from "../../api/inspections/helpers";
-import { followUpDeadline, hasGoalsToCheck } from "../../inspectionRules/followUp";
+import { followUpDeadlinePassed, hasGoalsToCheck } from "../../inspectionRules/followUp";
 import { formatTime, today, useNow } from "../../utils/dates";
 
 // Why the school should be inspected, with the same follow-up rule as the rest of the app.
@@ -22,7 +22,7 @@ function reasonFor(latest, goals, hasUnfinished) {
   }
   // Within six months of the last inspection: a follow-up if it set goals to check,
   // otherwise the school is up to date
-  if (today() <= followUpDeadline(latest)) {
+  if (!followUpDeadlinePassed(latest)) {
     return hasGoalsToCheck(latest, goals) ? "Follow-up due" : "Up to date";
   }
   return "Routine due";

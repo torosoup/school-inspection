@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Modal, ModalTitle, ModalContent, ModalActions, Button } from "@dhis2/ui";
 import { areasWithGoals } from "../../inspectionRules/standards";
-import { findPlannedFollowUp, followUpDeadline } from "../../inspectionRules/followUp";
+import {
+  findPlannedFollowUp,
+  followUpDeadline,
+  followUpDeadlinePassed,
+} from "../../inspectionRules/followUp";
 import { useGoals } from "../../api/inspections/goals";
 import { useInspections } from "../../api/inspections/inspections";
 import { latestCompleted } from "../../api/inspections/helpers";
@@ -69,6 +73,9 @@ export function ScheduleInspectionModal({ open, onClose, followUp }) {
     }
     if (!lastInspection || goalCount === 0) {
       return "Follow-up isn't available: the last inspection set no goals to check.";
+    }
+    if (followUpDeadlinePassed(lastInspection)) {
+      return `Follow-up isn't available: the deadline, ${longDate(lastDeadline)}, has passed.`;
     }
     if (plannedFollowUp) {
       return "Follow-up isn't available: a follow-up is already planned for this school.";

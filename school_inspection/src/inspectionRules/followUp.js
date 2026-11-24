@@ -1,5 +1,5 @@
 import { FOLLOW_UP_MONTHS, INSPECTION_STATUS } from "../api/constants";
-import { addMonths } from "../utils/dates";
+import { addMonths, today } from "../utils/dates";
 import { areasWithGoals } from "./standards";
 
 // When a school gets a follow-up. Every page uses these, so the rule is the same everywhere.
@@ -14,6 +14,11 @@ export function hasGoalsToCheck(inspection, goals) {
 // The latest date for the follow-up: six months after the inspection
 export function followUpDeadline(inspection) {
   return addMonths(inspection.date, FOLLOW_UP_MONTHS);
+}
+
+// True once the deadline has passed. On the deadline day itself, a follow-up can still be planned.
+export function followUpDeadlinePassed(inspection) {
+  return today() > followUpDeadline(inspection);
 }
 
 // A follow-up for the same school, planned or started after this inspection, or undefined
