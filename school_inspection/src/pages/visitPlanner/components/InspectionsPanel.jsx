@@ -1,18 +1,10 @@
 import React, { useEffect, useState } from "react";
-import {
-  Button,
-  Pagination,
-  SingleSelect,
-  SingleSelectOption,
-  DataTable,
-  DataTableBody,
-  DataTableCell,
-  DataTableColumnHeader,
-  DataTableHead,
-  DataTableRow,
-  DataTableToolbar,
-} from "@dhis2/ui";
+import { Button, Pagination } from "@dhis2/ui";
 import classes from "../VisitPlanner.module.css";
+import sharedClasses from "../../../components/Shared.module.css";
+import { Filter } from "../../../components/Filter";
+import { Table } from "../../../components/Table";
+import { Toolbar } from "../../../components/Toolbar";
 import { InspectionReportModal } from "./InspectionReportModal";
 import { paginate } from "../../../utils/paginate";
 import { inspectionsForSchool } from "../../../api/inspections/helpers";
@@ -25,6 +17,11 @@ const STATUS = {
   ACTIVE: { label: "Unfinished", className: "statusUnfinished" },
   COMPLETED: { label: "Complete", className: "statusComplete" },
 };
+
+const TYPE_OPTIONS = [
+  { label: "All", value: "all" },
+  ...Object.entries(INSPECTION_TYPE_LABELS).map(([code, label]) => ({ label, value: code })),
+];
 
 // Right column: inspections for the selected school
 export function InspectionsPanel({ inspections = [], loading, error, selectedSchool }) {
@@ -40,6 +37,32 @@ export function InspectionsPanel({ inspections = [], loading, error, selectedSch
   const filtered = type === "all" ? forSchool : forSchool.filter((i) => i.type === type);
   const { rows, currentPage, totalPages } = paginate(filtered, page, pageSize);
 
+  const columns = [
+    { key: "type", label: "Type", render: (insp) => INSPECTION_TYPE_LABELS[insp.type] },
+    { key: "date", label: "Inspection Date" },
+    {
+      key: "status",
+      label: "Status",
+      render: (insp) => (
+        <span className={classes[STATUS[insp.status]?.className]}>
+          {STATUS[insp.status]?.label ?? insp.status}
+        </span>
+      ),
+    },
+    {
+      key: "report",
+      label: "Report",
+      align: "right",
+      cellAlign: "right",
+      render: (insp) =>
+        insp.status === "COMPLETED" && (
+          <Button small secondary onClick={() => setViewing(insp)}>
+            View
+          </Button>
+        ),
+    },
+  ];
+
   return (
     <section className={classes.panel}>
       <h2 className={classes.panelTitle}>Inspections Overview</h2>
@@ -48,24 +71,17 @@ export function InspectionsPanel({ inspections = [], loading, error, selectedSch
         <strong>School:</strong> {selectedSchool ? selectedSchool.name : "No school selected"}
       </div>
 
-      <DataTableToolbar className={classes.filters}>
-        <div className={classes.select}>
-          <SingleSelect
-            dense
-            prefix="Type"
-            selected={type}
-            onChange={({ selected }) => {
-              setType(selected);
-              setPage(1);
-            }}
-          >
-            <SingleSelectOption label="All" value="all" />
-            {Object.entries(INSPECTION_TYPE_LABELS).map(([code, label]) => (
-              <SingleSelectOption key={code} label={label} value={code} />
-            ))}
-          </SingleSelect>
-        </div>
-      </DataTableToolbar>
+      <Toolbar>
+        <Filter
+          label="Type"
+          options={TYPE_OPTIONS}
+          selected={type}
+          onChange={(value) => {
+            setType(value);
+            setPage(1);
+          }}
+        />
+      </Toolbar>
 
       {error ? (
         <p className={classes.empty}>Could not load inspections: {error.message}</p>
@@ -73,37 +89,8 @@ export function InspectionsPanel({ inspections = [], loading, error, selectedSch
         <p className={classes.empty}>Loading inspections...</p>
       ) : selectedSchool ? (
         <>
-          <DataTable>
-            <DataTableHead>
-              <DataTableRow>
-                <DataTableColumnHeader>Type</DataTableColumnHeader>
-                <DataTableColumnHeader>Inspection Date</DataTableColumnHeader>
-                <DataTableColumnHeader>Status</DataTableColumnHeader>
-                <DataTableColumnHeader align="right">Report</DataTableColumnHeader>
-              </DataTableRow>
-            </DataTableHead>
-            <DataTableBody>
-              {rows.map((insp) => (
-                <DataTableRow key={insp.id}>
-                  <DataTableCell>{INSPECTION_TYPE_LABELS[insp.type]}</DataTableCell>
-                  <DataTableCell>{insp.date}</DataTableCell>
-                  <DataTableCell>
-                    <span className={classes[STATUS[insp.status]?.className]}>
-                      {STATUS[insp.status]?.label ?? insp.status}
-                    </span>
-                  </DataTableCell>
-                  <DataTableCell align="right">
-                    {insp.status === "COMPLETED" && (
-                      <Button small secondary onClick={() => setViewing(insp)}>
-                        View
-                      </Button>
-                    )}
-                  </DataTableCell>
-                </DataTableRow>
-              ))}
-            </DataTableBody>
-          </DataTable>
-          <div className={classes.pagination}>
+          <Table columns={columns} rows={rows} rowKey={(insp) => insp.id} />
+          <div className={sharedClasses.pagination}>
             <Pagination
               page={currentPage}
               pageSize={pageSize}

@@ -22,10 +22,12 @@
   align-items: center;
   justify-content: space-between;
   min-height: 57px;
+  background: #ffffff;
 }
 
 .pagination {
   padding: 12px;
+  background: #ffffff;
   border: 1px solid #e8edf2;
   border-top: none;
   color: #4a5768;

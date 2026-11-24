@@ -1,23 +1,20 @@
 import React, { useMemo, useState } from "react";
-import {
-  Button,
-  Checkbox,
-  Pagination,
-  SingleSelect,
-  SingleSelectOption,
-  Tab,
-  TabBar,
-  DataTable,
-  DataTableBody,
-  DataTableCell,
-  DataTableColumnHeader,
-  DataTableHead,
-  DataTableRow,
-  DataTableToolbar,
-} from "@dhis2/ui";
+import { Button, Checkbox, Pagination, Tab, TabBar } from "@dhis2/ui";
 import classes from "../VisitPlanner.module.css";
+import sharedClasses from "../../../components/Shared.module.css";
+import { Filter } from "../../../components/Filter";
+import { Table } from "../../../components/Table";
+import { Toolbar } from "../../../components/Toolbar";
 import { paginate } from "../../../utils/paginate";
 import { SchoolMap } from "./SchoolMap";
+
+const REASON_OPTIONS = [
+  { label: "All", value: "all" },
+  ...["Follow-up due", "Unfinished", "No previous inspection", "Routine due"].map((reason) => ({
+    label: reason,
+    value: reason,
+  })),
+];
 
 // Venstre kolonne: liste/kart over skoler med Select/Deselect
 export function SchoolsPanel({ schools = [], loading, error, selectedSchool, onToggleSchool }) {
@@ -34,6 +31,34 @@ export function SchoolsPanel({ schools = [], loading, error, selectedSchool, onT
   }, [onlyInProgram, reason, schools]);
   const { rows, currentPage, totalPages } = paginate(filtered, page, pageSize);
 
+  const columns = [
+    { key: "name", label: "Schools" },
+    {
+      key: "lastInspection",
+      label: "Last inspection",
+      render: (school) => school.lastInspection || "–",
+    },
+    { key: "reason", label: "Reason" },
+    {
+      key: "action",
+      label: "",
+      cellAlign: "right",
+      render: (school) => {
+        const isSelected = selectedSchool?.id === school.id;
+        return (
+          <Button
+            small
+            primary={!isSelected}
+            secondary={isSelected}
+            onClick={() => onToggleSchool(school)}
+          >
+            {isSelected ? "Deselect" : "Select"}
+          </Button>
+        );
+      },
+    },
+  ];
+
   return (
     <section className={classes.panel}>
       <h2 className={classes.panelTitle}>Schools</h2>
@@ -47,23 +72,16 @@ export function SchoolsPanel({ schools = [], loading, error, selectedSchool, onT
         </Tab>
       </TabBar>
 
-      <DataTableToolbar className={classes.filters}>
-        <div className={classes.select}>
-          <SingleSelect
-            dense
-            prefix="Reason"
-            selected={reason}
-            onChange={({ selected }) => {
-              setReason(selected);
-              setPage(1);
-            }}
-          >
-            <SingleSelectOption label="All" value="all" />
-            {["Follow-up due", "Unfinished", "No previous inspection", "Routine due"].map((r) => (
-              <SingleSelectOption key={r} label={r} value={r} />
-            ))}
-          </SingleSelect>
-        </div>
+      <Toolbar>
+        <Filter
+          label="Reason"
+          options={REASON_OPTIONS}
+          selected={reason}
+          onChange={(value) => {
+            setReason(value);
+            setPage(1);
+          }}
+        />
         <Checkbox
           label="Only schools with the inspection program"
           checked={onlyInProgram}
@@ -72,7 +90,7 @@ export function SchoolsPanel({ schools = [], loading, error, selectedSchool, onT
             setPage(1);
           }}
         />
-      </DataTableToolbar>
+      </Toolbar>
 
       {error ? (
         <p className={classes.empty}>Could not load schools: {error.message}</p>
@@ -80,39 +98,13 @@ export function SchoolsPanel({ schools = [], loading, error, selectedSchool, onT
         <p className={classes.empty}>Loading schools...</p>
       ) : activeTab === "list" ? (
         <>
-          <DataTable>
-            <DataTableHead>
-              <DataTableRow>
-                <DataTableColumnHeader>Schools</DataTableColumnHeader>
-                <DataTableColumnHeader>Last inspection</DataTableColumnHeader>
-                <DataTableColumnHeader>Reason</DataTableColumnHeader>
-                <DataTableColumnHeader />
-              </DataTableRow>
-            </DataTableHead>
-            <DataTableBody>
-              {rows.map((school) => {
-                const isSelected = selectedSchool?.id === school.id;
-                return (
-                  <DataTableRow key={school.id} selected={isSelected}>
-                    <DataTableCell>{school.name}</DataTableCell>
-                    <DataTableCell>{school.lastInspection || "–"}</DataTableCell>
-                    <DataTableCell>{school.reason}</DataTableCell>
-                    <DataTableCell align="right">
-                      <Button
-                        small
-                        primary={!isSelected}
-                        secondary={isSelected}
-                        onClick={() => onToggleSchool(school)}
-                      >
-                        {isSelected ? "Deselect" : "Select"}
-                      </Button>
-                    </DataTableCell>
-                  </DataTableRow>
-                );
-              })}
-            </DataTableBody>
-          </DataTable>
-          <div className={classes.pagination}>
+          <Table
+            columns={columns}
+            rows={rows}
+            rowKey={(school) => school.id}
+            rowProps={(school) => ({ selected: selectedSchool?.id === school.id })}
+          />
+          <div className={sharedClasses.pagination}>
             <Pagination
               page={currentPage}
               pageSize={pageSize}

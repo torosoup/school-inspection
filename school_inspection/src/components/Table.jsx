@@ -30,7 +30,6 @@ export function Table({
                 scope="colgroup"
                 colSpan={String(group.colSpan)}
                 align="center"
-                // The group names are titles above the columns, like in the Figma.
                 // Without a colour, DHIS2 makes header cells grey.
                 backgroundColor="transparent"
                 className={`${classes.groupTitle} ${group.className ?? ""}`}
