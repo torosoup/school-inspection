@@ -1,6 +1,6 @@
 import React from "react";
 import { Button, ButtonStrip } from "@dhis2/ui";
-import { Table } from "../shared/Table";
+import { Table } from "../../../components/Table";
 import { conditionText, presenceText } from "../../../inspectionRules/conditionText";
 import { getDifference } from "./getDifference";
 import classes from "./FormTabs.module.css";

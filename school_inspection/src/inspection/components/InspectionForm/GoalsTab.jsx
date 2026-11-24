@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { Button, NoticeBox, Switch } from "@dhis2/ui";
-import { Table } from "../shared/Table";
+import { Table } from "../../../components/Table";
 import { AREAS } from "../../../inspectionRules/areas";
 import { ConditionInput, PresenceInput } from "./AreaInputs";
 import { conditionText, presenceText } from "../../../inspectionRules/conditionText";

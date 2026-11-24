@@ -1,6 +1,6 @@
 import React from "react";
 import { NoticeBox } from "@dhis2/ui";
-import { ConfirmationModal } from "../shared/ConfirmationModal";
+import { ConfirmationModal } from "../../../components/ConfirmationModal";
 import { daysFromToday, niceDate } from "../../../utils/dates";
 
 // Asks before starting an inspection, in case Start was a misclick.

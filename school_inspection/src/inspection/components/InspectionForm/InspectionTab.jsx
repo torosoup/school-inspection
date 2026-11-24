@@ -8,9 +8,9 @@ import {
   Input,
   NoticeBox,
 } from "@dhis2/ui";
-import { Filter } from "../shared/Filter";
-import { Table } from "../shared/Table";
-import { Toolbar } from "../shared/Toolbar";
+import { Filter } from "../../../components/Filter";
+import { Table } from "../../../components/Table";
+import { Toolbar } from "../../../components/Toolbar";
 import { longDate, niceDate } from "../../../utils/dates";
 import { hasData } from "../../../inspectionRules/areas";
 import { ConditionInput, PresenceInput } from "./AreaInputs";

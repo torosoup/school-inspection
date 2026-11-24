@@ -4,7 +4,7 @@ import classes from "./Analytics.module.css";
 import { DropdownButton, Button, FlyoutMenu, MenuItem, Checkbox, NoticeBox } from "@dhis2/ui";
 import { ResultCards } from "./components/ResultCards";
 import { FollowUpResults } from "./components/FollowUpResults";
-import { HeadTeacherReport } from "./components/report/HeadTeacherReport";
+import { HeadTeacherReport } from "../components/HeadTeacherReport";
 import { areasWithGoals } from "../inspectionRules/standards";
 import { DISTRICT } from "../api/constants";
 import { useSchools } from "../api/schools";

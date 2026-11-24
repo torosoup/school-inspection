@@ -20,7 +20,7 @@ import { GoalsTab } from "./components/InspectionForm/GoalsTab";
 import { InspectionTab } from "./components/InspectionForm/InspectionTab";
 import { ReviewTab } from "./components/InspectionForm/ReviewTab";
 import { FinishedModal } from "./components/InspectionForm/FinishedModal";
-import { ConfirmationModal } from "./components/shared/ConfirmationModal";
+import { ConfirmationModal } from "../components/ConfirmationModal";
 import { conditionCountError, isValidCount } from "./components/InspectionForm/validation";
 import { niceDate } from "../utils/dates";
 import classes from "./InspectionForm.module.css";

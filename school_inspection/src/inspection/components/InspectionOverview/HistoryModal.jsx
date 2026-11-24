@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Modal } from "@dhis2/ui";
-import { Table } from "../shared/Table";
+import { Table } from "../../../components/Table";
 import { AREAS } from "../../../inspectionRules/areas";
 import { conditionText, presenceText } from "../../../inspectionRules/conditionText";
 import { longDate } from "../../../utils/dates";

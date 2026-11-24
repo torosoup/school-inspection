@@ -12,7 +12,7 @@ import { useGoals } from "../api/inspections/goals";
 import { useReportReceipts } from "../api/inspections/reportReceipts";
 import { INSPECTION_STATUS, INSPECTION_TYPE_LABELS } from "../api/constants";
 import { StartModal } from "./components/InspectionOverview/StartModal";
-import { HeadTeacherReport } from "../analytics/components/report/HeadTeacherReport";
+import { HeadTeacherReport } from "../components/HeadTeacherReport";
 
 // openReportFor is the id of an inspection that was just finished. Its report opens straight away,
 // over the Completed tab, so closing it shows the new row.
