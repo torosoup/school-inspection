@@ -1,0 +1,4 @@
+build
+.d2
+src/locales
+*.md
