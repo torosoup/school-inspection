@@ -1,5 +1,5 @@
 import React from "react";
-import { INSPECTION_TYPE_LABELS } from "../../api/dataStore/inspectionTypes";
+import { INSPECTION_TYPE_LABELS } from "../../api/constants";
 import fieldClasses from "./Field.module.css";
 import classes from "./TypeField.module.css";
 

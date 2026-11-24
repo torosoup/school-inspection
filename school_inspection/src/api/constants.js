@@ -47,6 +47,12 @@ export const INSPECTION_STATUS = {
   COMPLETED: "COMPLETED",
 };
 
+// An inspection's type is stored as a code, and pages show this label
+export const INSPECTION_TYPE_LABELS = {
+  ROUTINE: "Routine",
+  FOLLOW_UP: "Follow-up",
+};
+
 // From the requirements: a follow-up is for a school inspected within the last six months
 export const FOLLOW_UP_MONTHS = 6;
 

@@ -1,5 +1,5 @@
 import { useDataEngine, useDataMutation } from "@dhis2/app-runtime";
-import { INSPECTION_STATUS, PROGRAM_ID, PROGRAM_STAGE_ID } from "./constants";
+import { INSPECTION_STATUS, PROGRAM_ID, PROGRAM_STAGE_ID } from "../constants";
 import { toDataValues } from "./inspections";
 
 // The tracker endpoint creates, updates and deletes events, and importStrategy says which.

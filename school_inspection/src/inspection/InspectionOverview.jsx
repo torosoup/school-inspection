@@ -4,14 +4,13 @@ import { UpcomingTab } from "./components/InspectionOverview/UpcomingTab";
 import { UnfinishedTab } from "./components/InspectionOverview/UnfinishedTab";
 import { CompletedTab } from "./components/InspectionOverview/CompletedTab";
 import classes from "./InspectionOverview.module.css";
-import { useClearAnswers, useDeleteInspections } from "../api/events";
-import { useInspections } from "../api/inspections";
+import { useClearAnswers, useDeleteInspections } from "../api/inspections/changeInspections";
+import { useInspections } from "../api/inspections/inspections";
 import { useSchools } from "../api/schools";
-import { useComments } from "../api/dataStore/comments";
-import { useGoals } from "../api/dataStore/goals";
-import { useReportReceipts } from "../api/dataStore/reportReceipts";
-import { INSPECTION_TYPE_LABELS } from "../api/dataStore/inspectionTypes";
-import { INSPECTION_STATUS } from "../api/constants";
+import { useComments } from "../api/inspections/comments";
+import { useGoals } from "../api/inspections/goals";
+import { useReportReceipts } from "../api/inspections/reportReceipts";
+import { INSPECTION_STATUS, INSPECTION_TYPE_LABELS } from "../api/constants";
 import { StartModal } from "./components/InspectionOverview/StartModal";
 import { HeadTeacherReport } from "../analytics/components/report/HeadTeacherReport";
 
@@ -146,7 +145,6 @@ export function InspectionOverview({ activePageHandler, openReportFor }) {
           getGoals={getGoals}
           getComments={getComments}
           getReceipt={getReceipt}
-          onFollowUpPlanned={refetchInspections}
           onOpenReport={(row) => setReportId(row.id)}
         />
       )}

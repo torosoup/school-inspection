@@ -15,9 +15,10 @@ import { HeadTeacherReport } from './components/report/HeadTeacherReport';
 import { areasWithGoals } from './standards'
 import { DISTRICT } from '../api/constants'
 import { useSchools } from '../api/schools'
-import { useInspections, latestCompleted, inspectionsForSchool, previousCompleted } from '../api/inspections'
-import { useReportReceipts } from '../api/dataStore/reportReceipts'
-import { useGoals } from '../api/dataStore/goals'
+import { useInspections } from '../api/inspections/inspections'
+import { latestCompleted, inspectionsForSchool, previousCompleted } from '../api/inspections/helpers'
+import { useReportReceipts } from '../api/inspections/reportReceipts'
+import { useGoals } from '../api/inspections/goals'
 import { longDate } from '../inspection/dates'
 
 

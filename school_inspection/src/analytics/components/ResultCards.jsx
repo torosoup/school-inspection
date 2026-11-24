@@ -1,5 +1,5 @@
 import React from 'react'
-import { knownValues } from '../../api/inspections'
+import { knownValues } from '../../api/inspections/helpers'
 import { Essential } from './essential/Essential'
 import { OverTimeCard } from './over_time/OverTimeChart'
 import { ThresholdCard } from './threshold/ThresholdChart'

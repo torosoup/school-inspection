@@ -23,7 +23,6 @@ export function CompletedTab({
   getGoals,
   getComments,
   getReceipt,
-  onFollowUpPlanned,
   onOpenReport,
 }) {
   // The row opened with View, or null
@@ -216,7 +215,6 @@ export function CompletedTab({
             lastInspected: planningRow.date,
             deadline: deadline(planningRow),
           }}
-          onPlanned={onFollowUpPlanned}
           onClose={() => setPlanningRow(null)}
         />
       )}

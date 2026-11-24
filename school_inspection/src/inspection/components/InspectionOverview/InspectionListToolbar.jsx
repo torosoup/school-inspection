@@ -3,7 +3,7 @@ import { Button, ButtonStrip } from "@dhis2/ui";
 import { Filter } from "../shared/Filter";
 import { Toolbar } from "../shared/Toolbar";
 import classes from "./InspectionList.module.css";
-import { INSPECTION_TYPE_LABELS } from "../../../api/dataStore/inspectionTypes";
+import { INSPECTION_TYPE_LABELS } from "../../../api/constants";
 
 const TYPE_OPTIONS = [
   { value: "All", label: "All" },

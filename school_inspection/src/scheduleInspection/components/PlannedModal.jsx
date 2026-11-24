@@ -1,6 +1,6 @@
 import React from "react";
 import { Button, Modal, ModalContent } from "@dhis2/ui";
-import { INSPECTION_TYPE_LABELS } from "../../api/dataStore/inspectionTypes";
+import { INSPECTION_TYPE_LABELS } from "../../api/constants";
 import { longDate } from "../../inspection/dates";
 import classes from "./PlannedModal.module.css";
 

@@ -180,6 +180,6 @@ Ideas we've thought through but aren't building now.
 4. A warning popup first, as for Delete: the started inspection is removed for good.
 
 **Open questions:**
-- **Follow-ups turn into routine inspections.** The new visit gets a new ID, and the type list in the dataStore is keyed by ID. The app can't add to that list yet, see [inspectionTypes.md](../../api/dataStore/inspectionTypes.md). This needs solving first.
+- **Follow-ups turn into routine inspections.** The new visit gets a new ID, and the type list in the dataStore is keyed by ID. The app can't add to that list yet, see [inspectionTypes.md](../../api/inspections/types/inspectionTypes.md). This needs solving first.
 - Should the comments and goals be moved to the new visit, or removed?
 - Does the visit planner need to know the visit was rescheduled?

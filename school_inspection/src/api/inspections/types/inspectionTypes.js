@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { useDataMutation, useDataQuery } from "@dhis2/app-runtime";
+import { DataContext } from "../../DataContext";
 import defaultInspectionTypes from "./defaultInspectionTypes.json";
 
 // All types are stored as one value, and a save replaces the whole value.
@@ -7,12 +8,6 @@ import defaultInspectionTypes from "./defaultInspectionTypes.json";
 // If the instance is reset, only the types in defaultInspectionTypes.json are recreated.
 
 const RESOURCE = "dataStore/school-inspection/inspection-types"; // our 'folder' in dataStore
-
-// The stored value is a code, and pages show this label
-export const INSPECTION_TYPE_LABELS = {
-  ROUTINE: "Routine",
-  FOLLOW_UP: "Follow-up",
-};
 
 // query to find inspectionTypes, searching our 'folder'
 const inspectionTypesQuery = {
@@ -33,7 +28,8 @@ const updateInspectionTypesMutation = {
 };
 
 // Gets inspection types from the dataStore, and recreates them from the defaults if they're missing
-export function useInspectionTypes() {
+// Only DataProvider calls this; pages use useInspectionTypes().
+export function useLoadInspectionTypes() {
   const { data, error, loading, refetch } = useDataQuery(inspectionTypesQuery);
   const [createInspectionTypes] = useDataMutation(
     createInspectionTypesMutation,
@@ -87,4 +83,9 @@ export function useInspectionTypes() {
   }
 
   return { getType, setType, removeType, refetch, loading, saving, saveError };
+}
+
+// The type of every inspection, shared by all pages
+export function useInspectionTypes() {
+  return useContext(DataContext).inspectionTypes;
 }

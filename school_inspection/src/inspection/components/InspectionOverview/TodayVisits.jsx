@@ -1,7 +1,7 @@
 import React from "react";
 import { Button, Card } from "@dhis2/ui";
 import { DISTRICT } from "../../../api/constants";
-import { latestCompleted } from "../../../api/inspections";
+import { latestCompleted } from "../../../api/inspections/helpers";
 import { Table } from "../shared/Table";
 import { niceDate, today } from "../../dates";
 import classes from "./UpcomingTab.module.css";
