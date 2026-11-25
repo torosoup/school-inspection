@@ -104,6 +104,7 @@ A React app built on the DHIS2 app platform (`@dhis2/cli-app-scripts`).
   - `@dhis2/maps-gl` draws the map.
   - `recharts` draws the charts.
 - **Map**: schools without coordinates in DHIS2 get a made-up point in Banjul from `src/api/defaultSchoolCoordinates.json`.
+- **Small screens**: below 900px the side menu folds into a Menu button, so it doesn't cover the page. A table turns each row into a card when the table itself is narrow, not the screen, so this also works in popups and in the Visit Planner's columns. Each table has its own width for this (440px by default, more for tables with many columns). The Menu button is 48px high, so it is easy to tap. These widths are our own estimates. The printed report always uses normal tables.
 
 More detail about the data and the DHIS2 API is in [school_inspection/src/api/README.md](school_inspection/src/api/README.md). How the Visit Planner sorts the schools is in [school_inspection/src/pages/visitPlanner/README.md](school_inspection/src/pages/visitPlanner/README.md).
 
@@ -142,5 +143,10 @@ From `school_inspection/`:
 yarn install
 yarn start    # runs the app locally, against the DHIS2 instance
 yarn build    # builds the app for upload to DHIS2
+yarn test     # checks that the app renders
 yarn format   # formats the code with Prettier; run before committing
 ```
+
+### Demo data
+
+[demo-data/](demo-data/README.md) has example inspections for showing the app on 1 December 2026: an overdue visit, a school never inspected, an unfinished inspection, follow-ups due and missed, and a received report. Its README says how to import them into DHIS2.
