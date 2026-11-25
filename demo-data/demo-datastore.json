@@ -1,0 +1,200 @@
+{
+  "inspection-types": {
+    "version": 1,
+    "types": {
+      "a25Q2Alb002": "FOLLOW_UP",
+      "a25Q3Alb003": "FOLLOW_UP",
+      "a25Q4Alb004": "FOLLOW_UP",
+      "b25Q2Bet002": "FOLLOW_UP",
+      "b25Q3Bet003": "FOLLOW_UP",
+      "b25Q4Bet004": "FOLLOW_UP",
+      "c25Q2Att002": "FOLLOW_UP",
+      "c25Q3Att003": "FOLLOW_UP",
+      "c25Q4Att004": "FOLLOW_UP",
+      "demoBet0602": "FOLLOW_UP"
+    }
+  },
+  "goals": {
+    "version": 1,
+    "goals": {
+      "demoAlb0616": {
+        "Nvp4hIbXrzF": true,
+        "gzhjCMe7OyS": 2,
+        "StSl5ec9ROz": true,
+        "MH2eDd7qWxR": 3,
+        "n9KwS4rY2HC": true,
+        "ie3bFiVatHT": 3,
+        "Y6DQqwTdhiZ": true,
+        "IAomDvMcUDr": 3,
+        "I5QJq5pVF4N": true,
+        "SGbTS4E9ou3": 3,
+        "XThfmg6f2oC": true,
+        "JzZfwXtdL6G": 3,
+        "ya5SyA5hej4": 8,
+        "XIgpDhDC4Ol": 7,
+        "I13NTyLrHBm": 4,
+        "IVFiIObhvFO": 3,
+        "nKaKsAC77ZF": true
+      },
+      "demoBet0310": {
+        "Nvp4hIbXrzF": true,
+        "gzhjCMe7OyS": 2,
+        "StSl5ec9ROz": true,
+        "MH2eDd7qWxR": 3,
+        "n9KwS4rY2HC": true,
+        "ie3bFiVatHT": 3,
+        "Y6DQqwTdhiZ": false,
+        "I5QJq5pVF4N": true,
+        "SGbTS4E9ou3": 3,
+        "XThfmg6f2oC": true,
+        "JzZfwXtdL6G": 3,
+        "ya5SyA5hej4": 10,
+        "XIgpDhDC4Ol": 8,
+        "I13NTyLrHBm": 5,
+        "IVFiIObhvFO": 3,
+        "nKaKsAC77ZF": true
+      },
+      "demoBet0602": {
+        "Nvp4hIbXrzF": true,
+        "gzhjCMe7OyS": 2,
+        "StSl5ec9ROz": true,
+        "MH2eDd7qWxR": 3,
+        "I5QJq5pVF4N": true,
+        "SGbTS4E9ou3": 3,
+        "ya5SyA5hej4": 10,
+        "XIgpDhDC4Ol": 8,
+        "I13NTyLrHBm": 5,
+        "IVFiIObhvFO": 3
+      },
+      "demoBet1006": {
+        "Nvp4hIbXrzF": true,
+        "gzhjCMe7OyS": 3,
+        "StSl5ec9ROz": true,
+        "MH2eDd7qWxR": 3,
+        "n9KwS4rY2HC": true,
+        "ie3bFiVatHT": 3,
+        "Y6DQqwTdhiZ": true,
+        "IAomDvMcUDr": 2,
+        "I5QJq5pVF4N": true,
+        "SGbTS4E9ou3": 3,
+        "XThfmg6f2oC": true,
+        "JzZfwXtdL6G": 3,
+        "ya5SyA5hej4": 10,
+        "XIgpDhDC4Ol": 9,
+        "I13NTyLrHBm": 6,
+        "IVFiIObhvFO": 3,
+        "nKaKsAC77ZF": true
+      },
+      "demoAtt0519": {
+        "Nvp4hIbXrzF": true,
+        "gzhjCMe7OyS": 3,
+        "StSl5ec9ROz": true,
+        "MH2eDd7qWxR": 4,
+        "n9KwS4rY2HC": true,
+        "ie3bFiVatHT": 3,
+        "Y6DQqwTdhiZ": true,
+        "IAomDvMcUDr": 3,
+        "I5QJq5pVF4N": true,
+        "SGbTS4E9ou3": 4,
+        "XThfmg6f2oC": true,
+        "JzZfwXtdL6G": 2,
+        "ya5SyA5hej4": 7,
+        "XIgpDhDC4Ol": 7,
+        "I13NTyLrHBm": 4,
+        "IVFiIObhvFO": 3,
+        "nKaKsAC77ZF": true
+      },
+      "demoWes0120": {
+        "Nvp4hIbXrzF": false,
+        "StSl5ec9ROz": true,
+        "MH2eDd7qWxR": 3,
+        "n9KwS4rY2HC": true,
+        "ie3bFiVatHT": 3,
+        "Y6DQqwTdhiZ": true,
+        "IAomDvMcUDr": 2,
+        "I5QJq5pVF4N": true,
+        "SGbTS4E9ou3": 3,
+        "XThfmg6f2oC": true,
+        "JzZfwXtdL6G": 3,
+        "ya5SyA5hej4": 9,
+        "XIgpDhDC4Ol": 7,
+        "I13NTyLrHBm": 5,
+        "IVFiIObhvFO": 3,
+        "nKaKsAC77ZF": true
+      },
+      "demoStM1014": {
+        "Nvp4hIbXrzF": true,
+        "gzhjCMe7OyS": 3,
+        "StSl5ec9ROz": true,
+        "MH2eDd7qWxR": 3,
+        "n9KwS4rY2HC": true,
+        "ie3bFiVatHT": 2,
+        "Y6DQqwTdhiZ": true,
+        "IAomDvMcUDr": 3,
+        "I5QJq5pVF4N": true,
+        "SGbTS4E9ou3": 3,
+        "XThfmg6f2oC": true,
+        "JzZfwXtdL6G": 4,
+        "ya5SyA5hej4": 12,
+        "XIgpDhDC4Ol": 10,
+        "I13NTyLrHBm": 8,
+        "IVFiIObhvFO": 3,
+        "nKaKsAC77ZF": true
+      },
+      "demoMet0421": {
+        "Nvp4hIbXrzF": false,
+        "StSl5ec9ROz": true,
+        "MH2eDd7qWxR": 3,
+        "n9KwS4rY2HC": true,
+        "Y6DQqwTdhiZ": true,
+        "IAomDvMcUDr": 3,
+        "I5QJq5pVF4N": true,
+        "SGbTS4E9ou3": 2,
+        "XThfmg6f2oC": true,
+        "JzZfwXtdL6G": 3,
+        "ya5SyA5hej4": 6,
+        "XIgpDhDC4Ol": 4,
+        "I13NTyLrHBm": 3,
+        "IVFiIObhvFO": 3,
+        "nKaKsAC77ZF": true,
+        "ie3bFiVatHT": 3
+      }
+    }
+  },
+  "comments": {
+    "version": 1,
+    "comments": {
+      "demoAlb0616": {
+        "handwashing": "Two of the four stations have no soap.",
+        "water": "The tap by the classrooms leaks.",
+        "toilets": "One toilet is out of order.",
+        "antiBullying": "No written policy yet. The head teacher will write one."
+      },
+      "demoBet0310": {
+        "lab": "Most of the computers don't start.",
+        "electricity": "Power cuts most afternoons.",
+        "water": "Water only runs in the morning."
+      },
+      "demoBet0602": {
+        "electricity": "A new generator is ordered, but not delivered yet.",
+        "toilets": "Repairs have started on two of the toilets."
+      },
+      "demoWes1120": {
+        "electricity": "The lights in two classrooms don't work."
+      },
+      "demoMet0421": {
+        "handwashing": "There are no handwashing stations.",
+        "toilets": "The toilets need urgent repair."
+      }
+    }
+  },
+  "report-receipts": {
+    "version": 1,
+    "receipts": {
+      "demoBet1006": {
+        "name": "Mariama Ceesay",
+        "date": "2026-10-06"
+      }
+    }
+  }
+}
