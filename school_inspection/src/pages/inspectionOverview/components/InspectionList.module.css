@@ -12,7 +12,7 @@
   gap: 8px;
 }
 
-/* RESPONSIVE: the text on a button stays on one line */
+/* text on a button stays on one line */
 .actions button {
   white-space: nowrap;
 }
@@ -38,7 +38,7 @@
 .selectionInfo {
   display: flex;
   align-items: center;
-  flex-wrap: wrap; /* RESPONSIVE */
+  flex-wrap: wrap;
   gap: 12px;
 }
 

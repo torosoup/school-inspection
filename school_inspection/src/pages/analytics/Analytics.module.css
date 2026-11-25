@@ -2,7 +2,7 @@
   font-weight: 400;
 }
 
-/* RESPONSIVE: the facts go to the next line when there is no room */
+/* subtitle next lines */
 .subtitle {
   display: flex;
   flex-wrap: wrap;

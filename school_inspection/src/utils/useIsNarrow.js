@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-// RESPONSIVE (new file): whether an element is narrower than limit (in pixels). Put ref on the element.
-// Follows the element's own width, not the screen's, so it also works in popups and columns.
+// whether an element is narrower than limit (in pixels). Put ref on the element
+// Follows the element's own width, not the screen's, so it also works in popups and columns
+
 export function useIsNarrow(limit) {
   const ref = useRef(null);
   const [isNarrow, setIsNarrow] = useState(false);

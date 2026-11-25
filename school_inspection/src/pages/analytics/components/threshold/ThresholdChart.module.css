@@ -55,7 +55,7 @@
   font-weight: 500;
 }
 
-/* RESPONSIVE: on narrow screens the name, bar and status are stacked. Not when printing. */
+/* narrower screens. Bars stacked */
 @media screen and (max-width: 800px) {
   .row {
     grid-template-columns: minmax(0, 1fr);

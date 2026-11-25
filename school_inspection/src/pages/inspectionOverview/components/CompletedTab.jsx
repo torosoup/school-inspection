@@ -184,7 +184,7 @@ export function CompletedTab({
         </NoticeBox>
       )}
       <InspectionList
-        cardsBelow={900} // RESPONSIVE: many columns and buttons, so cards from a larger width
+        cardsBelow={900}
         rows={schoolRows}
         dataColumns={columns}
         renderActions={renderActions}

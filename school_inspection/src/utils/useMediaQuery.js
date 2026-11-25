@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-// RESPONSIVE (new file): true while the CSS media query matches, like "(max-width: 600px)".
+// true while the CSS media query matches, like "(max-width: 600px)".
 // Only for things CSS can't change, like the size of a recharts axis. Prefer CSS otherwise.
 export function useMediaQuery(query) {
   // matchMedia doesn't exist in the tests

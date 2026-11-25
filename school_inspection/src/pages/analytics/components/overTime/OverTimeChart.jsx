@@ -45,7 +45,7 @@ function LegendWithMinimum(props) {
 // width is only given for print. The printed copy is hidden on screen, so it can't measure its own width.
 // showLegend is false when the chart has the item as its heading, so the legend would only repeat it.
 function Chart({ data, items, minimum = 3, width, height = 300, showLegend = true }) {
-  // RESPONSIVE: a narrower axis on phones, so the chart gets the room. Not for print, which has a fixed width.
+  // narrower on phones 
   const isPhone = useMediaQuery("(max-width: 600px)");
   const axisWidth = isPhone && !width ? 88 : 130;
 

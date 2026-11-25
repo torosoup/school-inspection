@@ -187,7 +187,7 @@ export function InspectionTab({
           </Toolbar>
         )}
         <Table
-          cardsBelow={700} // RESPONSIVE: many columns, so cards from a larger width
+          cardsBelow={700} 
           columns={columns}
           rows={visibleAreas}
           rowKey={(area) => area.id}

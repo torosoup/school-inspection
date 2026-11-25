@@ -22,7 +22,7 @@
   cursor: pointer;
 }
 
-/* RESPONSIVE: stacked on phones */
+
 @media (max-width: 600px) {
   .row {
     grid-template-columns: minmax(0, 1fr);
