@@ -207,7 +207,7 @@ export function InspectionReport({ inspection, schoolName, onClose }) {
 
   return (
     <>
-      <Modal large position="middle" onClose={onClose}>
+      <Modal large position="middle" className={classes.report} onClose={onClose}>
         <ModalTitle>
           {isFollowUpReport
             ? "Follow-up report for the head teacher"
