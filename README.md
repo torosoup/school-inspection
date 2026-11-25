@@ -6,7 +6,7 @@ IN5320, team 11. The app runs on our DHIS2 instance, `research.im.dhis2.org/in53
 
 ## Functionality
 
-The app has four pages in the menu, and a button to plan an inspection.
+The menu has three pages and a button to plan an inspection. The inspection form opens from the overview.
 
 - **Inspection Overview**: today's visits, and the inspections that are upcoming, unfinished or completed. From here the inspector starts or continues an inspection, sees a school's earlier inspections, opens the report, and plans a follow-up. Inspections can be deleted, and unfinished ones can have their answers cleared.
 - **Inspection Form**: three tabs.
@@ -51,6 +51,7 @@ How it works in the app:
 The visit planner should show the schools in the inspector's cluster. Our instance's levels are National, Region, District and Schools, with no cluster level.
 
 **Our decision: the district (Banjul, 35 schools) is the inspector's cluster.**
+
 ## How we meet the requirements
 
 From the [project case](https://www.uio.no/studier/emner/matnat/ifi/IN5320/h26/project/case/index.html). We chose the additional requirements **School visit planner** and **School inspection analytics**. They go well together: the planner decides which school to visit next, and the analytics and report show what the visit found.
@@ -82,7 +83,7 @@ From the [project case](https://www.uio.no/studier/emner/matnat/ifi/IN5320/h26/p
 | An inspection report for the head teacher at the end of the inspection | After Finish, the inspector can open the report straight away. It has the answers, comments, goals and analytics, and can be printed. Head teachers don't use the app, so the inspector records who received the report and when. |
 | External libraries for the charts | `recharts` |
 
-We use made-up data in two places. Schools without coordinates in DHIS2 get a made-up point in Banjul, so they can be shown on the map. The inspections already on our instance had no type, so we marked nine of them, at Albion LBS, Bethel LBS and Atta Awun Islamic LBS, as follow-ups.
+We use made-up data in two places. Schools without coordinates in DHIS2 get a made-up point in Banjul, so they can be shown on the map. The inspections already on our instance had no type, so we marked nine of them, at Albion LBS, Bethel LBS and Atta Awun Islamic LBS, as follow-ups. The inspections in [demo-data/](demo-data/README.md) are also made up, for showing the app.
 
 ### Surprise feature
 
@@ -104,7 +105,7 @@ A React app built on the DHIS2 app platform (`@dhis2/cli-app-scripts`).
   - `@dhis2/maps-gl` draws the map.
   - `recharts` draws the charts.
 - **Map**: schools without coordinates in DHIS2 get a made-up point in Banjul from `src/api/defaultSchoolCoordinates.json`.
-- **Small screens**: below 900px the side menu folds into a Menu button, so it doesn't cover the page. A table turns each row into a card when the table itself is narrow, not the screen, so this also works in popups and in the Visit Planner's columns. Each table has its own width for this (440px by default, more for tables with many columns). The Menu button is 48px high, so it is easy to tap. These widths are our own estimates. The printed report always uses normal tables.
+- **Small screens**: below 900px the side menu folds into a Menu button, and narrow tables show each row as a card. The printed report always uses normal tables.
 
 More detail about the data and the DHIS2 API is in [school_inspection/src/api/README.md](school_inspection/src/api/README.md). How the Visit Planner sorts the schools is in [school_inspection/src/pages/visitPlanner/README.md](school_inspection/src/pages/visitPlanner/README.md).
 
