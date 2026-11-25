@@ -183,7 +183,12 @@ export function CompletedTab({
           })}
         </NoticeBox>
       )}
-      <InspectionList rows={schoolRows} dataColumns={columns} renderActions={renderActions} />
+      <InspectionList
+        cardsBelow={900}
+        rows={schoolRows}
+        dataColumns={columns}
+        renderActions={renderActions}
+      />
 
       {viewingRow && (
         <HistoryModal

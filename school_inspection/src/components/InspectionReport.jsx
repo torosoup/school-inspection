@@ -160,7 +160,13 @@ export function InspectionReport({ inspection, schoolName, onClose }) {
           />
         </div>
         <h3 className={classes.sectionTitle}>Goals from {longDate(previous.date)}</h3>
-        <Table columns={goalColumns} rows={checkedAreas} rowKey={(area) => area.id} />
+        {/* RESPONSIVE: five columns, so cards from a larger width */}
+        <Table
+          cardsBelow={600}
+          columns={goalColumns}
+          rows={checkedAreas}
+          rowKey={(area) => area.id}
+        />
         {renderReceipt(forPrint)}
       </>
     );

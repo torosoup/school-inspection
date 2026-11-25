@@ -88,3 +88,10 @@
   line-height: 1.4;
   color: inherit;
 }
+
+/* 600px or less the buttons are shown on top of each other */
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

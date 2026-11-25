@@ -34,3 +34,105 @@
   font-size: 12px;
   text-align: right;
 }
+
+/* hidden until the table becomes cards */
+.cardLabel {
+  display: none;
+}
+
+/* only on screen, so the printed report always has normal tables */
+@media screen {
+  /* A table that doesn't fit scrolls sideways, instead of making the page wider than the screen */
+  .tableBox {
+    overflow-x: auto;
+  }
+
+  /* Table.jsx adds .cards when the table is narrower than its limit: each row becomes a card */
+  .cards .table,
+  .cards .table tbody,
+  .cards .table tr,
+  .cards .table td {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  /* Hides the column titles when the table is shown as a card, keeps it present for potential screen readers*/
+  .cards .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .cards .table tr {
+    border-bottom: 8px solid #e8edf2;
+  }
+
+  .cards .table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .cards .table td.cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: auto;
+    padding: 8px 12px;
+    border: 0;
+    text-align: start;
+  }
+
+  .cards .table td.titleCell {
+    font-weight: 500;
+    font-size: 16px;
+  }
+
+  .cards .table .cardLabel {
+    display: block;
+    flex: 0 0 38%;
+    color: #4a5768;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .cards .table .titleCell .cardLabel {
+    display: none;
+  }
+
+  .cards .table .cardValue {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Several row buttons go over several lines */
+  .cards .table .cardValue > span {
+    flex-wrap: wrap;
+  }
+
+  /* A long tag, like who received the report, goes over several lines */
+  .cards .table .cardValue [data-test="dhis2-uicore-tag"],
+  .cards .table .cardValue [data-test="dhis2-uicore-tag"] span {
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    white-space: normal;
+  }
+
+  /* toolbars and paging go over several lines when there is no room */
+  .toolbar {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .pagination {
+    overflow-x: auto;
+  }
+
+  .pagination > * {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

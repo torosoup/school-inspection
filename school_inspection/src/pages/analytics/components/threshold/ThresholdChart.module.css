@@ -54,3 +54,12 @@
   font-size: 14px;
   font-weight: 500;
 }
+
+/* narrower screens. Bars stacked */
+@media screen and (max-width: 800px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 8px 0;
+  }
+}
