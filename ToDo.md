@@ -11,22 +11,11 @@ Deadline: 25 November 23:59. No git changes after that.
 - Teammate: check the design on tablet and desktop, and a collapsible side menu
 - Essential card: DHIS2 icon + text instead of pills
 - Fix the boxes on the PDF
-- Clean dev data in the database and make a JSON file to import, in the repo
-- `yarn build` works (the app must be deployable to DHIS2)
+- Demo data: a JSON file in the repo (I import it into DHIS2 myself)
+- `yarn build` works on main after the teammate's merge (the app must be deployable to DHIS2)
 
-## README.md (do last, so it matches the final app)
+## README.md
 
-Keep it short: answer the hand-in questions, and link to the folder READMEs for details (api/ and pages/visitPlanner/ have one).
-
-- Functionality: check the list against the final app
-- Paper workflow: how the form follows the paper workflow, and which words we use instead of DHIS2 terms
-- Analytics: say where we use dummy data (the map coordinates, anything else?)
-- Christmas mode: why it fits the school inspection context, and how it uses DHIS2 resources (the case asks for both)
-- How it is implemented: a sentence or two on the main design choices (optional)
-- Functionality: completed inspections can now be deleted (View → Delete inspection)
-- Missing functionality and known issues: compare with the checklists (src/plans/checklist.md). Required by the hand-in
-- Running the app: instance URL only, no username or password (the technical guide says not to put credentials in docs)
-- How to import the demo data from the JSON file
 - Optional: a README for pages/inspectionForm/ (autosave on tab change, the unsaved-changes warning, validation, the short follow-up form)
 
 ## My original notes

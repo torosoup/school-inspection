@@ -8,20 +8,18 @@ IN5320, team 11. The app runs on our DHIS2 instance, `research.im.dhis2.org/in53
 
 The app has four pages in the menu, and a button to plan an inspection.
 
-- **Inspection Overview**: today's visits, and the inspections that are upcoming, unfinished or completed. From here the inspector starts or continues an inspection, sees a school's earlier inspections, opens the report, and plans a follow-up.
+- **Inspection Overview**: today's visits, and the inspections that are upcoming, unfinished or completed. From here the inspector starts or continues an inspection, sees a school's earlier inspections, opens the report, and plans a follow-up. Inspections can be deleted, and unfinished ones can have their answers cleared.
 - **Inspection Form**: three tabs.
   - *Inspection*: present/count, condition and a comment for each area (classrooms, toilets, water, and so on). Present and count are filled in from the last inspection.
   - *Review*: this inspection next to the last one, with what changed.
   - *Goals*: goals for the next inspection, set together with the head teacher.
 
-  A follow-up only checks the areas that had a goal.
+  A follow-up only checks the areas that had a goal. Changes are saved as a draft when switching tabs.
 - **Visit Planner**: the schools in the district, as a list or on a map. The schools that need a visit most come first: overdue visits, never inspected, unfinished and follow-up due. Schools with a visit already planned come last. Selecting a school shows its inspections and their reports.
 - **Analytics**: one school's results. For a routine inspection: essentials, condition over time, standards met, and the new goals. For a follow-up: which goals were reached.
 - **Schedule Inspection**: plans a routine inspection or a follow-up for a school, with a date and time.
 - **Inspection report**: the report the inspector goes through with the head teacher, before leaving the school. It has the answers, comments, goals and analytics, and the inspector records who received it. It can be printed.
-- **Christmas mode** (our surprise feature): a switch at the bottom of the menu. It turns on falling snow, a Christmas pattern behind the pages and warmer menu colours. The app remembers the choice in the browser, so it stays on next time.
-
-> TODO: check this list against the final app, and add anything missing.
+- **Christmas mode** (a small extra, not a surprise feature): a switch at the bottom of the menu. It turns on falling snow, a Christmas pattern behind the pages and warmer menu colours. The app remembers the choice in the browser, so it stays on next time.
 
 ## Our assumptions and main decisions
 ### Routine vs. Follow-up
@@ -65,7 +63,7 @@ From the [project case](https://www.uio.no/studier/emner/matnat/ifi/IN5320/h26/p
 | Data capture tied to the School Inspection event program | Each inspection is an event in the program. The form saves its answers through the DHIS2 `tracker` API. |
 | Basic validation and feedback | Counts must be whole numbers from 0 to 999. A present area needs a condition. The number of clean classrooms can't be more than the total. Wrong fields turn red with a message, and Review and Finish say which fields are still missing. Condition values from DHIS2 outside 1–4 are shown as "Invalid value". |
 | Review all data before submitting | The Review tab shows this inspection next to the last one and highlights what changed. The inspection is only completed with Finish, on the Goals tab. |
-| Paper workflow, no DHIS2 jargon | > TODO: how the form follows the paper form, and which words we use (for example "inspection" and "school", not "event" and "org unit"). |
+| Paper workflow, no DHIS2 jargon | The app follows the inspector's workflow from the case: plan the visit (Visit Planner, Schedule Inspection), inspect and record (Inspection tab), agree on an action plan with the head teacher (Goals tab), and give feedback before leaving (the report). It uses the inspector's words: *inspection*, *school*, *district*, *area*, *condition*, *goals*, and *planned / unfinished / completed*, instead of DHIS2's *event*, *org unit*, *data element* and *SCHEDULE / ACTIVE / COMPLETED*. |
 
 ### School visit planner
 
@@ -84,13 +82,13 @@ From the [project case](https://www.uio.no/studier/emner/matnat/ifi/IN5320/h26/p
 | An inspection report for the head teacher at the end of the inspection | After Finish, the inspector can open the report straight away. It has the answers, comments, goals and analytics, and can be printed. Head teachers don't use the app, so the inspector records who received the report and when. |
 | External libraries for the charts | `recharts` |
 
-> TODO: if we use dummy data anywhere, say where.
+We use made-up data in two places. Schools without coordinates in DHIS2 get a made-up point in Banjul, so they can be shown on the map. The inspections already on our instance had no type, so we marked nine of them, at Albion LBS, Bethel LBS and Atta Awun Islamic LBS, as follow-ups.
 
-### Surprise feature: Christmas mode
+### Surprise feature
 
-A switch in the menu turns on falling snow, a Christmas background and warmer menu colours. It is built with the `react-snowfall` library and our own CSS on top of the DHIS2 UI menu.
+We didn't build a surprise feature. The case says to only prioritise one when the compulsory and the two additional requirements are fully covered. We chose to spend the time on doing those well instead, for example the follow-up rule, sorting the visit planner by need, and the report the head teacher receives before the inspector leaves.
 
-> TODO: why it fits the school inspection context, and how it uses DHIS2 resources (the case asks for both).
+Christmas mode is a small extra, just for fun: a switch in the menu turns on falling snow, a Christmas background and warmer menu colours. It uses the `react-snowfall` library and our own CSS on top of the DHIS2 UI menu.
 
 ## How it is implemented
 
@@ -109,8 +107,6 @@ A React app built on the DHIS2 app platform (`@dhis2/cli-app-scripts`).
 
 More detail about the data and the DHIS2 API is in [school_inspection/src/api/README.md](school_inspection/src/api/README.md). How the Visit Planner sorts the schools is in [school_inspection/src/pages/visitPlanner/README.md](school_inspection/src/pages/visitPlanner/README.md).
 
-> TODO: add a sentence or two on the main design choices, if wanted.
-
 ### Folder structure
 
 ```
@@ -122,7 +118,6 @@ school_inspection/src/
   inspectionRules/  our rules about inspections: the areas, the standards, condition text
   utils/            general helpers: dates, pagination
   assets/           images used by the whole app
-  plans/            our plans and requirement checklists
 ```
 
 Each page folder has the page file at the top and the parts only it uses in `components/`.
@@ -134,11 +129,10 @@ Import rules:
 
 ## Missing functionality and known issues
 
-> TODO: compare with the minimum requirements, see [school_inspection/src/plans/checklist.md](school_inspection/src/plans/checklist.md) and the checklists it links to. List what is missing, and what doesn't work as intended.
-
-Known so far:
-- About half the schools have no coordinates in DHIS2, so their places on the map are made up.
-- Some schools share one point in DHIS2 (the three Rev. J.C. Faye Memorial schools, and the two St. Joseph's schools), so they show as one pin.
+- **Reporting to the district education officer:** in the case's workflow, the inspector reports to the district education officer. The app has no role or view for the officer. Head teachers don't use the app either: the inspector records that they received the report.
+- **Two people saving at once:** goals, comments, report receipts and inspection types are saved in the dataStore as one list each. If two people save at the same time, the last save wins.
+- **Map:** about half the schools have no coordinates in DHIS2, so their places on the map are made up. Some schools share one point in DHIS2 (the three Rev. J.C. Faye Memorial schools, and the two St. Joseph's schools), so they show as one pin.
+- **Failed saves:** the app shows the error, but doesn't try again by itself. The inspector has to save again.
 
 ## Running the app
 
@@ -150,5 +144,3 @@ yarn start    # runs the app locally, against the DHIS2 instance
 yarn build    # builds the app for upload to DHIS2
 yarn format   # formats the code with Prettier; run before committing
 ```
-
-> TODO: how to log in (instance URL and user), if the graders need it.

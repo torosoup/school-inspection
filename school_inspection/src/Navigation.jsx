@@ -19,7 +19,7 @@ export function Navigation(props) {
           />
 
           <MenuItem
-            label="VisitPlanner"
+            label="Visit Planner"
             active={props.activePage === "VisitPlanner"}
             onClick={() => props.activePageHandler("VisitPlanner")}
           />
