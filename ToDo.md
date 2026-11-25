@@ -31,11 +31,7 @@ Keep it short: answer the hand-in questions, and link to the folder READMEs for 
 
 ## My original notes
 
-- Warning modal when navigating outside an active inspection form with unsaved changes
-- Save automatically every time you nav tabs
-- DO we need save on review? Remove it
 - check design fro mutiple devices !!!
-- accesibilty minim?
 - clean dev data in databse and make a json file to import before exam
 - fix boxes on pdf
 - boxes/pills on essential card?
