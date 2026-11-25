@@ -114,7 +114,7 @@ export function OverTimeCard({ inspections, inspection, showAll = false, forPrin
       <>
         <p className={classes.allNote}>The dashed line is the minimum standard (Good).</p>
         {itemsWithData.map((id) => (
-          <div key={id} className={classes.itemChart}>
+          <div key={id} className={`${classes.itemChart} ${forPrint ? classes.printChart : ""}`}>
             <h3 className={classes.chartTitle}>{ITEMS.find((i) => i.id === id).label}</h3>
             <Chart
               data={data}
@@ -130,7 +130,7 @@ export function OverTimeCard({ inspections, inspection, showAll = false, forPrin
   }
 
   const content = (
-    <div className={classes.content}>
+    <div className={forPrint ? "" : classes.content}>
       <h2 className={classes.title}>Condition over time</h2>
 
       {showAll ? (
@@ -172,10 +172,7 @@ export function OverTimeCard({ inspections, inspection, showAll = false, forPrin
     </div>
   );
 
-  // On paper a plain box instead of the Card, so the charts can move whole to the next page
-  return (
-    <div className={classes.container}>
-      {forPrint ? <div className={classes.printCard}>{content}</div> : <Card>{content}</Card>}
-    </div>
-  );
+  // On paper no Card around all the charts, but a box around each chart (printChart),
+  // so each one moves whole to the next page
+  return <div className={classes.container}>{forPrint ? content : <Card>{content}</Card>}</div>;
 }

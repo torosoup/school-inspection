@@ -20,10 +20,10 @@
   padding-left: 18px;
 }
 
-/* Used instead of the DHIS2 Card when printing. The Card is an inline-block, and when it's taller
-   than a page, Firefox cuts it at the page edge and ignores the page breaks inside it. */
-.printCard {
-  border: 1px solid #e8edf2;
+/* On paper each chart is its own box. One Card around all of them would be taller than a page. */
+.printChart {
+  padding: 12px 16px;
+  border: 1px solid #a0adba;
   border-radius: 3px;
 }
 

@@ -77,4 +77,14 @@
   :global(body) > .printCopy {
     display: block !important;
   }
+
+  /* A DHIS2 Card only has a shadow, which doesn't show on white paper, so give it a border.
+     It's an inline-block, which Firefox cuts at the page edge, so make it a block that
+     moves whole to the next page. */
+  .printCopy :global([data-test="dhis2-uicore-card"]) {
+    display: block !important;
+    break-inside: avoid;
+    box-shadow: none !important;
+    border: 1px solid #a0adba;
+  }
 }
