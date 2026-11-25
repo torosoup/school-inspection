@@ -9,9 +9,6 @@ Deadline: 25 November 23:59. No git changes after that.
 ## App
 
 - Teammate: check the design on tablet and desktop, and a collapsible side menu
-- Essential card: DHIS2 icon + text instead of pills
-- Fix the boxes on the PDF
-- Demo data: a JSON file in the repo (I import it into DHIS2 myself)
 - `yarn build` works on main after the teammate's merge (the app must be deployable to DHIS2)
 
 ## README.md
