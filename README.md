@@ -107,7 +107,11 @@ A React app built on the DHIS2 app platform (`@dhis2/cli-app-scripts`).
 - **Map**: schools without coordinates in DHIS2 get a made-up point in Banjul from `src/api/defaultSchoolCoordinates.json`.
 - **Small screens**: below 900px the side menu folds into a Menu button, and narrow tables show each row as a card. The printed report always uses normal tables.
 
-More detail about the data and the DHIS2 API is in [school_inspection/src/api/README.md](school_inspection/src/api/README.md). How the Visit Planner sorts the schools is in [school_inspection/src/pages/visitPlanner/README.md](school_inspection/src/pages/visitPlanner/README.md).
+More detail about the data and the DHIS2 API is in [school_inspection/src/api/README.md](school_inspection/src/api/README.md). Each page folder has a README with its files and logic:
+- [Inspection Overview](school_inspection/src/pages/inspectionOverview/README.md): the tabs, deleting and the follow-up deadline
+- [Inspection Form](school_inspection/src/pages/inspectionForm/README.md): the tabs, validation and saving
+- [Visit Planner](school_inspection/src/pages/visitPlanner/README.md): how the schools are sorted
+- [Analytics](school_inspection/src/pages/analytics/README.md): the cards, our minimum standard and the comparisons
 
 ### Folder structure
 
