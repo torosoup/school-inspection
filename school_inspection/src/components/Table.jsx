@@ -97,22 +97,26 @@ export function Table({
                   </DataTableRow>
                 )}
                 <DataTableRow {...rowProps?.(row)}>
-                  {columns.map((column, index) => (
-                    <DataTableCell
-                      key={column.key}
-                      align={column.cellAlign}
-                      className={`${classes.cell} ${column.key === titleKey ? classes.titleCell : ""} ${column.className ?? ""}`}
-                      {...column.cellProps?.(row)}
-                    >
-                      {}
-                      {column.label && (
-                        <span className={classes.cardLabel}>{cardLabels[index]}</span>
-                      )}
-                      <div className={classes.cardValue}>
-                        {column.render ? column.render(row) : row[column.key]}
-                      </div>
-                    </DataTableCell>
-                  ))}
+                  {columns.map((column, index) => {
+                    // A className from cellProps is added to ours, so the card styling is kept
+                    const { className, ...cellProps } = column.cellProps?.(row) ?? {};
+                    return (
+                      <DataTableCell
+                        key={column.key}
+                        align={column.cellAlign}
+                        className={`${classes.cell} ${column.key === titleKey ? classes.titleCell : ""} ${column.className ?? ""} ${className ?? ""}`}
+                        {...cellProps}
+                      >
+                        {/* The column name, only shown when the row is a card */}
+                        {column.label && (
+                          <span className={classes.cardLabel}>{cardLabels[index]}</span>
+                        )}
+                        <div className={classes.cardValue}>
+                          {column.render ? column.render(row) : row[column.key]}
+                        </div>
+                      </DataTableCell>
+                    );
+                  })}
                 </DataTableRow>
               </React.Fragment>
             );

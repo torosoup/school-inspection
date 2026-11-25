@@ -44,7 +44,7 @@ export function Navigation(props) {
 
   return (
     <>
-      {}
+      {/* RESPONSIVE: below 900px the side menu folds into a Menu button (see App.module.css) */}
       <div ref={barRef} className={classes.menuBar}>
         <button
           ref={menuButtonRef}
@@ -58,7 +58,7 @@ export function Navigation(props) {
           Menu
         </button>
 
-        {}
+        {/* Always shown on wide screens. On narrow screens only while the menu is open */}
         <div
           id="main-menu"
           className={menuOpen ? `${classes.menuPanel} ${classes.menuPanelOpen}` : classes.menuPanel}

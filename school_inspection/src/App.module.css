@@ -173,7 +173,7 @@
 @media (max-width: 900px) {
   .container {
     flex-direction: column;
-    isolation: isolate; 
+    isolation: isolate;
   }
 
   .sidebar {
@@ -240,6 +240,8 @@
     padding: 16px 12px;
   }
 
+  /* DHIS2 Modal has no setting for small screens, so these change its inner elements directly.
+     They depend on how @dhis2/ui builds the Modal (tested with 10.19.4) and can break on an update. */
   :global([data-test="dhis2-uicore-modal"]),
   :global([data-test="dhis2-uicore-modal"] > [data-test="dhis2-uicore-card"] > div) {
     box-sizing: border-box;
