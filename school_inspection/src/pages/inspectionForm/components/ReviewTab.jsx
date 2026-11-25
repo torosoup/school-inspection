@@ -109,7 +109,7 @@ export function ReviewTab({
     <>
       <div className={`${classes.list} ${classes.comparison}`}>
         <Table
-          cardsBelow={820} 
+          cardsBelow={820}
           columns={reviewColumns}
           rows={areas}
           rowKey={(area) => area.id}

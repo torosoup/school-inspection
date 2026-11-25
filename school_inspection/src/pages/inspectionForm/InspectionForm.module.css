@@ -9,8 +9,8 @@
 /* Keeps the tabs centered, adds a scroll bar when not enough space on user device */
 .tabs {
   display: flex;
-  justify-content: safe center; 
-  overflow-x: auto; 
+  justify-content: safe center;
+  overflow-x: auto;
   margin: 16px 0;
 }
 

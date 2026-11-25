@@ -22,7 +22,6 @@
   cursor: pointer;
 }
 
-
 @media (max-width: 600px) {
   .row {
     grid-template-columns: minmax(0, 1fr);

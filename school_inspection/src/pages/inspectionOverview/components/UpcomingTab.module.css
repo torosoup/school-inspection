@@ -1,7 +1,7 @@
 /* A tab's notices, headings and lists, with space between them */
 .tab {
   display: grid;
-  grid-template-columns: minmax(0, 1fr); 
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
