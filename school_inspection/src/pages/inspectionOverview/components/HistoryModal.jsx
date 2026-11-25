@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useAlert } from "@dhis2/app-runtime";
 import { Button, Modal, NoticeBox } from "@dhis2/ui";
 import { InspectionResults } from "../../../components/InspectionResults";
 import { DeleteInspectionsModal } from "./DeleteInspectionsModal";
@@ -23,8 +24,8 @@ export function HistoryModal({
   const [selectedId, setSelectedId] = useState(startRow.id);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  // The row that was just deleted, for the green message, or null
-  const [deletedRow, setDeletedRow] = useState(null);
+  // DHIS2's green message at the bottom of the screen, so nothing in the popup moves
+  const { show: showDeleted } = useAlert(({ message }) => message, { success: true });
 
   const selected = rows.find((row) => row.id === selectedId) ?? rows[0];
   const hasTimeline = rows.length > 1;
@@ -38,17 +39,14 @@ export function HistoryModal({
     setDeleting(true);
     await onDelete([selected.id]);
     setDeleting(false);
+    showDeleted({
+      message: `Deleted the ${selected.type.toLowerCase()} inspection from ${longDate(selected.date)}`,
+    });
     if (remaining.length === 0) {
       onClose();
       return;
     }
     setSelectedId(remaining[Math.min(index, remaining.length - 1)].id);
-    setDeletedRow(selected);
-  }
-
-  function selectRow(row) {
-    setSelectedId(row.id);
-    setDeletedRow(null);
   }
 
   if (!selected) {
@@ -64,14 +62,6 @@ export function HistoryModal({
           <p className={classes.inspectionHeading}>{inspectionTitle(selected)}</p>
         </div>
 
-        {deletedRow && (
-          <div className={classes.notice}>
-            <NoticeBox
-              valid
-              title={`Deleted the ${deletedRow.type.toLowerCase()} inspection from ${longDate(deletedRow.date)}`}
-            />
-          </div>
-        )}
         {deleteError && (
           <div className={classes.notice}>
             <NoticeBox error title="Could not delete">
@@ -89,7 +79,7 @@ export function HistoryModal({
                   type="button"
                   className={`${classes.date} ${row.id === selected.id ? classes.dateSelected : ""}`}
                   aria-current={row.id === selected.id}
-                  onClick={() => selectRow(row)}
+                  onClick={() => setSelectedId(row.id)}
                 >
                   <span className={classes.dateText}>{longDate(row.date)}</span>
                   <span className={classes.dateType}>
