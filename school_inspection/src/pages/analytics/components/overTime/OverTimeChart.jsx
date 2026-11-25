@@ -14,6 +14,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { Card, MultiSelectField, MultiSelectOption, NoticeBox } from "@dhis2/ui";
+import { useMediaQuery } from "../../../../utils/useMediaQuery";
 import { CONDITION_LABELS, DE } from "../../../../api/constants";
 import { conditionsHistory, invalidConditions } from "../../../../api/inspections/helpers";
 
@@ -44,6 +45,10 @@ function LegendWithMinimum(props) {
 // width is only given for print. The printed copy is hidden on screen, so it can't measure its own width.
 // showLegend is false when the chart has the item as its heading, so the legend would only repeat it.
 function Chart({ data, items, minimum = 3, width, height = 300, showLegend = true }) {
+  // RESPONSIVE: a narrower axis on phones, so the chart gets the room. Not for print, which has a fixed width.
+  const isPhone = useMediaQuery("(max-width: 600px)");
+  const axisWidth = isPhone && !width ? 88 : 130;
+
   const chart = (
     <LineChart
       data={data}
@@ -57,7 +62,8 @@ function Chart({ data, items, minimum = 3, width, height = 300, showLegend = tru
         domain={[1, 4]}
         ticks={[1, 2, 3, 4]}
         tickFormatter={(v) => CONDITION_LABELS[v]}
-        width={130}
+        width={axisWidth}
+        tick={{ fontSize: axisWidth < 130 ? 12 : 16 }}
       />
       <ReferenceArea y1={1} y2={minimum} fill="#d32f2f" fillOpacity={0.07} />
       <ReferenceLine y={minimum} stroke="#212934" strokeDasharray="6 4" />

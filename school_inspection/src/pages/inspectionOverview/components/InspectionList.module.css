@@ -12,6 +12,11 @@
   gap: 8px;
 }
 
+/* RESPONSIVE: the text on a button stays on one line */
+.actions button {
+  white-space: nowrap;
+}
+
 /* The Follow-up planned icons: black, and the dash as big as the 24px icons */
 .followUpIcon {
   display: inline-flex;
@@ -33,6 +38,7 @@
 .selectionInfo {
   display: flex;
   align-items: center;
+  flex-wrap: wrap; /* RESPONSIVE */
   gap: 12px;
 }
 

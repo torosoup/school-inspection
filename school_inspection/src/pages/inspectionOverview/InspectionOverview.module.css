@@ -9,6 +9,7 @@
 
 .tabs {
   display: flex;
-  justify-content: center;
+  justify-content: safe center; /* RESPONSIVE: safe, so the first tab can be reached when scrolling */
+  overflow-x: auto; /* RESPONSIVE */
   margin: 16px 0;
 }

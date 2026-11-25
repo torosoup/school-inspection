@@ -140,3 +140,11 @@
     border-right: 0;
   }
 }
+
+/* RESPONSIVE: popups have smaller margins on phones (see App.module.css), so there is more room:
+   16px outside the popup and 32px padding inside it */
+@media (max-width: 600px) {
+  .content {
+    width: calc(100vw - 48px);
+  }
+}

@@ -88,3 +88,10 @@
   line-height: 1.4;
   color: inherit;
 }
+
+/* RESPONSIVE: stacked on phones */
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

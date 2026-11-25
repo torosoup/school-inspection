@@ -183,7 +183,12 @@ export function CompletedTab({
           })}
         </NoticeBox>
       )}
-      <InspectionList rows={schoolRows} dataColumns={columns} renderActions={renderActions} />
+      <InspectionList
+        cardsBelow={900} // RESPONSIVE: many columns and buttons, so cards from a larger width
+        rows={schoolRows}
+        dataColumns={columns}
+        renderActions={renderActions}
+      />
 
       {viewingRow && (
         <HistoryModal
