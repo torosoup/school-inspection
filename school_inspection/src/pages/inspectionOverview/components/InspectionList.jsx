@@ -33,6 +33,7 @@ const DEFAULT_COLUMNS = [
  * @param {string} [props.emptyMessage]               shown when there are no rows
  * @param {Object[]} [props.dataColumns]              replaces the Schools, Type and Inspection Date columns
  * @param {(row: Object) => any} [props.renderActions] the buttons for a row, instead of the one actionLabel button
+ * @param {number} [props.cardsBelow]               the rows become cards below this width
  */
 export function InspectionList({
   rows,
@@ -48,6 +49,7 @@ export function InspectionList({
   emptyMessage = "No inspections to show.",
   dataColumns = DEFAULT_COLUMNS,
   renderActions,
+  cardsBelow = 620,
 }) {
   const [typeFilter, setTypeFilter] = useState("All");
   const [requestedPage, setRequestedPage] = useState(1);
@@ -150,6 +152,7 @@ export function InspectionList({
         onClearClick={onClearAnswers ? () => setIsClearModalOpen(true) : undefined}
       />
       <Table
+        cardsBelow={cardsBelow}
         columns={columns}
         rows={pageRows}
         rowKey={(row) => row.id}

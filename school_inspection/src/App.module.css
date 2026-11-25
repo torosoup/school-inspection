@@ -159,20 +159,106 @@
   pointer-events: none;
 }
 
-@media (max-width: 600px) {
+.menuBar,
+.menuPanel {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.menuButton {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .container {
+    flex-direction: column;
+    isolation: isolate;
+  }
+
   .sidebar {
-    flex-basis: 152px;
+    z-index: 10; /* above the page and the snow */
+    align-self: stretch;
+    flex: none;
+    height: auto;
+    overflow: visible; /* so the open menu can hang below the bar */
+    border-right: 0;
+    border-bottom: 1px solid #d5dce2;
   }
 
-  .navigation {
-    padding: 12px 8px;
+  .menuButton {
+    display: flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 10px;
+    min-height: 48px; /* finger sized ish */
+    padding: 0 16px;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
   }
 
-  .navigationItem {
-    padding: 0 8px;
+  .menuButton:focus-visible {
+    outline: 2px solid #1d5e8a;
+    outline-offset: -4px;
+  }
+
+  /* display: none keeps the closed menu away from the keyboard and screen readers */
+  .menuPanel {
+    display: none;
+  }
+
+  .menuPanelOpen {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    display: flex;
+    box-sizing: border-box;
+    width: min(320px, 100%);
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    border: 1px solid #d5dce2;
+    background: #ffffff;
+    box-shadow: 0 6px 16px rgb(0 0 0 / 15%);
+  }
+
+  .christmas .menuPanelOpen {
+    background: #d8ccb5;
   }
 
   .content {
-    padding: 24px 16px;
+    box-sizing: border-box;
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding: 16px 12px;
+  }
+
+  /* DHIS2 Modal has no setting for small screens, so these change its inner elements directly.
+     They depend on how @dhis2/ui builds the Modal (tested with 10.19.4) and can break on an update. */
+  :global([data-test="dhis2-uicore-modal"]),
+  :global([data-test="dhis2-uicore-modal"] > [data-test="dhis2-uicore-card"] > div) {
+    box-sizing: border-box;
+    max-width: calc(100vw - 16px) !important;
+    max-height: calc(100vh - 32px) !important;
+  }
+
+  :global([data-test="dhis2-uicore-modal"] > [data-test="dhis2-uicore-card"] > div) {
+    padding: 16px !important;
+  }
+
+  :global([data-test="dhis2-uicore-layer"]:has([data-test="dhis2-uicore-modal"])) {
+    padding: 16px 8px !important;
+  }
+
+  :global([data-test="dhis2-uicore-buttonstrip"]) {
+    flex-wrap: wrap;
+    gap: 8px 0;
   }
 }

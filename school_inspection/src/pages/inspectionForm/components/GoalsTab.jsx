@@ -180,6 +180,7 @@ export function GoalsTab({
       )}
       <div className={`${classes.list} ${classes.comparison}`}>
         <Table
+          cardsBelow={820}
           columns={goalColumns}
           rows={rows}
           rowKey={(area) => area.id}
