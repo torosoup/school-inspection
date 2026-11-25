@@ -130,7 +130,7 @@ Each page folder has the page file at the top and the parts only it uses in `com
 
 Import rules:
 - A page never imports from another page. Anything two pages need goes in a shared folder.
-- Only `App.jsx` imports from `pages/`.
+- Only `App.jsx` imports from `pages/`, except the report for the head teacher (`components/InspectionReport.jsx`), which reuses the Analytics cards.
 - Only `api/` talks to DHIS2.
 
 ## Missing functionality and known issues
