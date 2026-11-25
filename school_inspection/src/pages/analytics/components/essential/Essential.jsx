@@ -1,6 +1,6 @@
 import React from "react";
 import classes from "./Essential.module.css";
-import { Card, colors, IconCheckmark16, IconCross16, IconQuestion16 } from "@dhis2/ui";
+import { Card, colors, IconCheckmark16, IconCross16, IconQuestion16, Tag } from "@dhis2/ui";
 
 import { DE } from "../../../../api/constants";
 
@@ -23,12 +23,12 @@ export function Essential({ inspection }) {
           {ITEMS.map((item) => {
             const value = inspection.values[item.id];
 
-            // An icon and the name, the same as the Summary and Threshold cards
+            // A grey DHIS2 Tag with an icon and the name, so each facility stands apart
             if (value === undefined) {
               return (
-                <span key={item.id} className={classes.item}>
-                  <IconQuestion16 color={colors.grey600} /> {item.label}: no data
-                </span>
+                <Tag key={item.id} icon={<IconQuestion16 color={colors.grey600} />}>
+                  {item.label}: no data
+                </Tag>
               );
             }
 
@@ -36,13 +36,13 @@ export function Essential({ inspection }) {
             const present = value === true || value > 0;
 
             return present ? (
-              <span key={item.id} className={classes.item}>
-                <IconCheckmark16 color={colors.green600} /> {item.label}
-              </span>
+              <Tag key={item.id} icon={<IconCheckmark16 color={colors.green600} />}>
+                {item.label}
+              </Tag>
             ) : (
-              <span key={item.id} className={classes.item}>
-                <IconCross16 color={colors.red600} /> {item.label}: missing
-              </span>
+              <Tag key={item.id} icon={<IconCross16 color={colors.red600} />}>
+                {item.label}: missing
+              </Tag>
             );
           })}
         </div>
